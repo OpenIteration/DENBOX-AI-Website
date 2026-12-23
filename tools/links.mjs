@@ -32,7 +32,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   for (const [name, said] of Object.entries(project.repositories)) bad.push(...compare(name, said, await look(name, Object.keys(said.files), ask)));
   const files = readFolder(path.join('build/site', site.base)), links = new Set(), hosts = new Set(site.linkHosts);
   for (const [f, text] of Object.entries(files)) if (f.endsWith('.html')) for (const [, a] of text.matchAll(/<a [^>]*href="(https:[^"#]+)/g)) links.add(a.replace(/&amp;/g, '&'));
-  // The website itself is not published yet, and a download of 330 MB is checked with the release data.
+  // The pages of this website are left out: tools/crawl.mjs walks through the built ones, which may be newer than the published ones. The large download is checked with the release data.
   const list = [...links].filter((a) => !a.startsWith(site.origin) && !a.includes('/releases/download/')).sort();
   for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(async (a) => {
     try {

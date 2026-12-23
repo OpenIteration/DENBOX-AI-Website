@@ -2,7 +2,7 @@
 
 The static website of [DENBOX AI](https://github.com/OpenIteration/DENBOX-AI), a private AI workspace for Apple Silicon.
 
-**Status: in development. The site is not published yet.**
+**Status: published at [openiteration.github.io/DENBOX-AI-Website](https://openiteration.github.io/DENBOX-AI-Website/) since 23 December 2026.** A merged change is not on the website until somebody publishes it, see [Publishing](#publishing).
 
 Markdown and JSON in this repository become plain HTML. There is no framework, and no package is needed: Node.js 22 or later is enough.
 
