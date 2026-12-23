@@ -1,0 +1,78 @@
+# Checks every pull request. Publishes only when a person starts it on main, never on a push.
+# Actions are pinned to full commit IDs. No secrets are used beyond the run's own read-only token.
+name: Pages
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Tests without a network
+        run: node --test test/*.test.mjs
+
+      # The commit must be the one in data/claims.json. A test compares the two.
+      - name: Source of the app at the described release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenIteration/DENBOX-AI
+          ref: c84a02c131cc8fef4b204766e0c4ac2765f2a290
+          path: build/app
+          persist-credentials: false
+
+      - name: Statements match that source
+        run: node tools/claims.mjs build/app
+
+      - name: Stage the site with the current release data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/stage.mjs --live
+
+      - name: Inspect the staged site
+        run: |
+          node tools/check.mjs
+          find build/site -type f | sort
+
+      - name: Keep the site for publishing
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/site/DENBOX-AI-Website
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
