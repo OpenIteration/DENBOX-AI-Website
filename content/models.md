@@ -14,7 +14,7 @@ Open the Apple menu in the top left corner and choose **About This Mac**. The li
 
 ## Models the app recommends
 
-The app shows these on its Models page. The numbers come from its documentation for version 0.16.0.
+The app shows these in **Preferences**, then **Model**. The numbers come from its documentation for version 0.16.0.
 
 | Model | Download | Suggested for |
 | --- | --- | --- |

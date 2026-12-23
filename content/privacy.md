@@ -22,7 +22,7 @@ Other people who can use your user account on this Mac can also read the folder.
 
 | You do this | Who is contacted | What is sent |
 | --- | --- | --- |
-| Open the Models page or the first start screen | Hugging Face | A request for model information. No chats or files |
+| Open the Model page in Preferences, or the first start screen | Hugging Face | A request for model information. No chats or files |
 | Download a model | Hugging Face | A request for the model’s files |
 | Ask for a web search | Wikipedia and Crossref | The words you search for |
 | Approve a web page | That website | The address of the page |

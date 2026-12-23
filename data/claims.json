@@ -108,10 +108,12 @@
     },
     "coding-agent": {
       "state": "preview",
-      "text": "A coding agent can work in a project folder and asks before it changes or runs something.",
+      "text": "A coding agent can work in a project folder. It asks before every command. You choose whether it also shows you each change first, or writes changes right away and can undo them.",
       "limit": "It needs a model on your Mac that can read pictures. With a text-only or cloud model it explains this instead of starting.",
       "evidence": [
         { "file": "README.md", "says": "A code workspace with a terminal and an approval-gated coding agent" },
+        { "file": "agent.js", "says": "Shows you every change before writing it." },
+        { "file": "agent.js", "says": "Writes changes right away and can undo them. Asks before every command and connected tool." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "The coding agent needs a local model that reads pictures" },
         { "file": "tests/test_agent.py" }
       ]

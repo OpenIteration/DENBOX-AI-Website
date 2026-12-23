@@ -47,7 +47,7 @@ If the contract said nothing about it, the answer would tell him so.
 
 Lea wants to add a note in another app and lets DENBOX AI do it.
 
-1. She chooses **In Mac apps** for this one message and writes what she wants. A normal message never starts this.
+1. She chooses **Task in Mac apps** for this one message and writes what she wants. A normal message never starts this.
 2. The app asks whether it may use the other app at all. Then it reads the buttons and fields there and proposes a step, for example to press “New note”.
 3. A question appears with the exact button and the exact text. Nothing has happened yet.
 4. She approves it, or she says no. If she says no, the app doesn’t look for a way around it.
