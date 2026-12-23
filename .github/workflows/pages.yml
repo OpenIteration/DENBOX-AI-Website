@@ -44,6 +44,9 @@ jobs:
       - name: Statements match that source
         run: node tools/claims.mjs build/app
 
+      - name: The memory estimate gives the same figures as that source
+        run: node tools/fit.mjs build/app
+
       - name: Stage the site with the current release data
         env:
           GITHUB_TOKEN: ${{ github.token }}

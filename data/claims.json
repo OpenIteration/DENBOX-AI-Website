@@ -398,6 +398,11 @@
         { "file": "models.py", "lacks": "lm studio" }
       ]
     },
+    "plan-fit": {
+      "state": "planned",
+      "text": "Showing the memory a model needs as a range, with a part for pictures.",
+      "evidence": [{ "file": "models.py", "lacks": "def fit(" }]
+    },
     "plan-perflimiter": {
       "state": "planned",
       "text": "Taking the limits you set in PerfLimiter, a separate app, into account when a model is chosen.",

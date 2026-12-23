@@ -19,8 +19,9 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | `data/models.json` | Catalog of models: publisher, license, format, sizes, numbers for the memory estimate, what DENBOX AI did with them. What nobody verified says `unknown` |
 | `data/approved-releases.json` | Releases that were checked one by one for the website |
 | `data/releases.json` | Saved copy of the public release data, with the date of the last check |
-| `assets/` | Styles and icon. All colours and sizes are in `tokens.css` |
+| `assets/` | Styles and icon. All colours and sizes are in `tokens.css`. `fit.mjs` is the memory estimate, not on a page yet |
 | `tools/`, `test/` | Build, checks and tests. Never published |
+| `docs/FIT.md` | Where every number of the memory estimate comes from |
 | `docs/PLAN.md` | Routes, what each page answers, and the rules for the content |
 
 ## Checks
@@ -29,6 +30,7 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 node --test test/*.test.mjs                        # release rules, hostile text, build, inspection. No network
 node tools/check.mjs                               # inspects the built site: files, links, structure, private data
 node tools/claims.mjs ../DENBOX-AI --assets        # compares every statement with the source of the app at its tag
+node tools/fit.mjs ../DENBOX-AI                    # compares the memory estimate with the app’s own code at its tag. Needs python3
 node tools/models.mjs                              # compares the model catalog with the public model pages. Never reads weights
 WEB_TOOLS=/path/to/tools node test/browser.mjs     # Chrome and WebKit, four sizes, light and dark, accessibility
 ```
