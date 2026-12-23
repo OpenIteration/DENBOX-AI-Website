@@ -1,0 +1,61 @@
+/* The only place with colours, sizes and spacing. Neutral on purpose until the design specification is approved.
+   Names follow that specification, so its values can replace these without touching site.css. */
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --side: #f0f1f2;
+  --card: #ffffff;
+  --text: #1d2024;
+  --muted: #565b63;
+  --line: #d9dbdf;
+  --control: #24282e;
+  --control-hover: #3d434c;
+  --on-control: #ffffff;
+  --link: #1b4f8f;
+  --focus: #1b6ac9;
+  --ok: #1d6b45;
+  --wait: #7a5200;
+  --wait-bg: #fdf4df;
+  --offline: #555b66;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+  --size-small: .875rem;
+  --size-body: 1.0625rem;
+  --size-lead: clamp(1.1875rem, 1.1rem + .5vw, 1.4375rem);
+  --size-h3: 1.1875rem;
+  --size-h2: clamp(1.4375rem, 1.3rem + .6vw, 1.75rem);
+  --size-h1: clamp(2rem, 1.55rem + 1.9vw, 3.25rem);
+
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: .75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --radius: 13px;
+  --radius-control: 9px;
+  --text-width: 42rem;
+  --page-width: 76rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191c;
+    --side: #101214;
+    --card: #212428;
+    --text: #eeeff1;
+    --muted: #abb0b8;
+    --line: #383c43;
+    --control: #eeeff1;
+    --control-hover: #ffffff;
+    --on-control: #17191c;
+    --link: #9cc4f5;
+    --focus: #7db4ff;
+    --ok: #74d3a3;
+    --wait: #f0c56b;
+    --wait-bg: #2d2718;
+    --offline: #b4b9c3;
+  }
+}

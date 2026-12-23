@@ -1,0 +1,20 @@
+{
+  "name": "DENBOX AI",
+  "origin": "https://openiteration.github.io",
+  "base": "/DENBOX-AI-Website/",
+  "app": "https://github.com/OpenIteration/DENBOX-AI",
+  "source": "https://github.com/OpenIteration/DENBOX-AI-Website",
+  "linkHosts": ["github.com", "support.apple.com", "docs.github.com", "openiteration.github.io", "huggingface.co"],
+  "pages": [
+    { "id": "home", "path": "", "menu": "Home" },
+    { "id": "tour", "path": "tour/", "menu": "Tour", "main": true },
+    { "id": "models", "path": "models/", "menu": "Models", "main": true },
+    { "id": "downloads", "path": "downloads/", "menu": "Downloads", "main": true },
+    { "id": "help", "path": "help/", "menu": "Help", "main": true },
+    { "id": "privacy", "path": "privacy/", "menu": "Privacy" },
+    { "id": "permissions", "path": "permissions/", "menu": "Permissions" },
+    { "id": "compatibility", "path": "compatibility/", "menu": "Compatibility" },
+    { "id": "notebook", "path": "notebook/", "menu": "Notebook" }
+  ],
+  "assets": ["tokens.css", "site.css", "icon.svg"]
+}
