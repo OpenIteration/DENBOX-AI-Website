@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { APP, appAllows, appNeed, estimate, GB, oneDecimal } from '../assets/fit.mjs';
+import { amount, APP, appAllows, appNeed, capacity, estimate, GB, oneDecimal } from '../assets/fit.mjs';
 import { inputs } from '../tools/stage.mjs';
 
 const { models: { models } } = inputs();
@@ -68,4 +68,49 @@ test('rounds halves like Python', () => {
 test('only arithmetic: a browser can load it, and it cannot reach anything', () => {
   const code = readFileSync(new URL('../assets/fit.mjs', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(code, /(?<!\.)\b(?:import|require|fetch|XMLHttpRequest|WebSocket|navigator|window|document|localStorage|process|globalThis|eval|Date)\b/);
+});
+
+test('a typed limit: empty, zero and unclear are three different things', () => {
+  for (const s of ['', '  ', null, undefined]) assert.deepEqual(amount(s), { state: 'unknown', value: null });
+  assert.deepEqual(amount('0'), { state: 'known', value: 0 });
+  assert.deepEqual(['36', ' 36.5 ', '36,5'].map((s) => amount(s).value), [36, 36.5, 36.5]); assert.equal(amount('36864', 'MB').value, 36);
+  for (const s of ['-5', 'lots', '1e3', 'NaN', 'Infinity', '36 GB', '0x10', '1.234.567', '<b>']) assert.deepEqual(amount(s), { state: 'invalid', value: null }, s);
+});
+test('an unknown capacity is not a capacity of zero', () => {
+  const m = model('qwen3-1.7b-4bit'), ask = (memory, ceiling) => estimate({ model: m, memory, ceiling });
+  for (const nothing of [null, undefined, 'unknown']) {
+    assert.deepEqual(ask(16, nothing), ask(16)); assert.equal(ask(16, nothing).verdict, 'fits');
+    const e = ask(nothing); assert.equal(e.verdict, 'unknown'); assert.equal(e.limit, null); assert.equal(e.headroom, null); assert.equal(e.app, null); assert.equal(e.basis, 'unknown');
+  }
+  const zero = ask(16, 0); assert.equal(zero.verdict, 'over'); assert.equal(zero.limit, 0); assert.equal(zero.basis, 'ceiling'); assert.deepEqual(zero.notes, ['ceiling-zero']);
+  assert.equal(ask(0).verdict, 'over'); assert.equal(ask(0).limit, 0);
+  assert.equal(ask(null, 16).verdict, 'unknown', 'the memory may be smaller than the limit'); assert.equal(ask(null, 1).verdict, 'over'); assert.equal(ask(null, 0).verdict, 'over');
+  for (const wrong of [-1, NaN, Infinity, '36']) { assert.throws(() => ask(16, wrong), RangeError); assert.throws(() => ask(wrong), RangeError); }
+});
+test('graphics memory is a part of the memory, never an addition', () => {
+  assert.equal(capacity(48, 36).limit, 36); assert.equal(capacity(48, 36).headroom, 12); assert.equal(capacity(48).limit, 48 * APP.share);
+  for (const memory of [8, 16, 24, 48, 128]) for (const ceiling of [0, 1, 4, memory / 2, memory * 0.8, memory, memory * 2]) {
+    const c = capacity(memory, ceiling), at = `${memory}, ${ceiling}`;
+    assert.ok(c.limit <= capacity(memory).limit && c.limit <= ceiling, at); assert.equal(c.limit + c.headroom, memory, at);
+    assert.equal(c.notes.includes('ceiling-above-memory'), ceiling > memory, at); assert.equal(c.notes.includes('ceiling-without-effect'), ceiling >= memory * 0.8, at);
+  }
+  // Llama 70B needs 43.4 GB. 48 GB of memory and 48 GB "for graphics" are not 96.
+  assert.equal(estimate({ model: model('llama-3.3-70b-4bit'), memory: 48, ceiling: 48 }).verdict, 'over');
+  // The need is the sum of its parts, once, whatever the limit is.
+  for (const m of models) { const a = estimate({ model: m, memory: 48 }), b = estimate({ model: m, memory: 48, ceiling: 20 }); assert.deepEqual([a.parts, a.low, a.high, a.app], [b.parts, b.low, b.high, b.app]); assert.equal(a.low, a.parts.reduce((n, p) => n + p.low, 0)); }
+  const lower = estimate({ model: model('qwen3-30b-a3b-4bit'), memory: 48, ceiling: 18 }); assert.equal(lower.verdict, 'tight'); assert.equal(lower.app, true);
+});
+test('missing details are named and never count as nothing', () => {
+  const m = model('qwen3-8b-4bit'), without = (change) => estimate({ model: { ...m, ...change, architecture: { ...m.architecture, ...change.architecture } }, memory: 48 });
+  assert.deepEqual(without({}).missing, []);
+  for (const gap of ['unknown', null, undefined, 0]) {
+    const e = without({ weightBytes: gap, downloadBytes: gap }); assert.deepEqual(e.missing, ['weights']); assert.equal(e.high, null); assert.equal(e.verdict, 'unknown'); assert.equal(e.app, null);
+    const l = without({ architecture: { layers: gap } }); assert.deepEqual(l.missing, ['layers']); assert.equal(l.verdict, 'unknown'); assert.equal(l.app, true);
+  }
+  assert.deepEqual(without({ architecture: { headSize: 'unknown' } }).missing, [], 'can be worked out, as in the app');
+  assert.deepEqual(without({ architecture: { headSize: 'unknown', heads: 'unknown' } }).missing, ['headSize']);
+  const heads = without({ architecture: { kvHeads: 'unknown' } }), [, talk] = heads.parts;
+  assert.deepEqual(heads.missing, ['kvHeads']); assert.equal(talk.high, 32 * talk.low); assert.equal(heads.verdict, 'fits');
+  assert.deepEqual(estimate({ model: model('gemma-3-4b-it-4bit'), memory: 48 }).missing, ['kvHeads', 'headSize']);
+  assert.deepEqual(estimate({ model: {}, memory: 48 }).missing, ['weights', 'layers', 'kvHeads', 'headSize']);
 });

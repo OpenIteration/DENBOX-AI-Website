@@ -11,13 +11,29 @@
 | Weights | size of the weight files | size of all downloaded files × 1.08 | `estimate()` in `models.py`; the size is `info['size']` from `details()` |
 | Conversation | the same, but layers with a window count only the window | 2 × layers × key-value heads × head size × 2 bytes × tokens | `estimate()`. Head size is `head_dim`, or hidden size ÷ heads |
 | Work | 0.1 GB | 1 GB | upper end: `estimate()`. Lower end: see below |
-| Limit | | 80% of the Mac’s memory | `compatibility()` in `models.py`. The other 20% is the headroom for macOS and other apps |
+| Limit | | 80% of the Mac’s memory, or a lower limit that a person types | `compatibility()` in `models.py`. The other 20% is the headroom for macOS and other apps |
 
 The upper end, rounded to one decimal, is exactly the app’s figure “Memory while answering”. So **fits** means: the app offers the model, as far as memory is concerned. **Tight** means: only the lower end fits, and the app does not offer it. **Over** means: not even the lower end fits. **Unknown** means: the upper end cannot be calculated.
 
 The app decides with a conversation of 8,192 tokens. Another length changes our range, but not the app’s decision (`appAllows`).
 
 **Lower end of the work.** `docs/BENCHMARKS.md` of the app has two measurements: Qwen3-1.7B used 1.2 GB at most, Qwen3-VL-4B 3.3 GB. They count 1 GB as 1,000,000,000 bytes, because `modelcheck.py` divides by that number. In our unit that is 1.1 and 3.1 GB. Less the weights and a short conversation, 0.1 to 0.2 GB remain. Two small models on one Mac are little evidence, so the lower end is only a hint.
+
+## A limit for GPU memory
+
+Some people set a limit for the memory that the graphics part may use, for example with PerfLimiter. It can be typed, but nobody has to. **The released app does not know this limit.** `app` in the result therefore says what the app does without it.
+
+- **One memory.** A Mac with Apple silicon has one memory for processor and graphics. A limit of 36 GB on a Mac with 48 GB is a part of the 48, not 36 more. The smaller of the two numbers counts: 80% of the memory, or the typed limit. A higher limit adds nothing.
+- **Weights count once.** They lie in the shared memory and are not counted a second time for the graphics part.
+- **Empty is not zero.** Without a typed limit the 80% rule applies. A typed 0 means 0, so nothing fits. The note `ceiling-zero` lets a page explain that an empty field was probably meant.
+- **Unclear is not zero either.** `amount()` calls text such as “-5”, “lots” or “1e3” invalid.
+- **Memory not known.** Then nothing is said to fit. If the lower end is already above the typed limit, the answer is still “over”.
+
+macOS has a limit of its own for graphics memory. Neither the app nor the website reads it.
+
+## Missing details
+
+`missing` names what the publisher does not state. Without a size or without layers, the upper end is unknown. If only the number of key-value heads is missing, the range goes from one shared head to one for each head. The app says “unknown” if a size is missing, but it counts the conversation as nothing if layers or heads are missing. It can therefore offer a model that we call “tight” or “unknown”.
 
 ## Compared with the app
 
@@ -41,7 +57,7 @@ Figures of the app’s own code, 8,192 tokens and 32,768 tokens:
 
 ## Planned, not released
 
-A later version of the app is meant to show a range itself. It is being written and may change. As it stands, it adds a part for one picture, starts the work at 0.2 GB, and uses a limit from PerfLimiter if one is connected. For Qwen3-VL 4B its upper end is about 1.2 GB higher than today’s figure, because of the picture. Nothing of this may appear on the website as available.
+A later version of the app is meant to show a range itself. It is being written and may change. As it stands, it adds a part for one picture, starts the work at 0.2 GB, and uses a limit from PerfLimiter if one is connected. Then a limit above 80% of the memory also counts, but at least 4 GB or 10% stay with macOS. Here it does not, because the released app keeps to 80%. For Qwen3-VL 4B its upper end is about 1.2 GB higher than today’s figure, because of the picture. Nothing of this may appear on the website as available.
 
 ## What this does not say
 
