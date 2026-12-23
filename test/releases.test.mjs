@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary } from '../tools/lib/releases.mjs';
+import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved } from '../tools/lib/releases.mjs';
 import { answer, github, release, review, COMMIT, HASH, NOW, OTHER, SIZE } from './github.mjs';
 
 const approved = [review('v0.16.0'), review('v0.17.0'), review('v1.0.0', { signed: true, notarized: true })];
@@ -157,10 +157,26 @@ test('only two parts of the notes are used, and foreign links become words', () 
   assert.deepEqual(n, { changes: '- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\n- Two bad', limits: '- Three' });
   assert.ok(readNotes('## What is new\n' + 'x'.repeat(1e6)).changes.length <= 4000);
 });
-test('the copy in Git offers v0.16.0 exactly as reviewed', () => {
+test('the copy in Git offers v0.16.3 exactly as reviewed', () => {
   const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
   const s = summary(readSnapshot(read('releases.json')), read('approved-releases.json').releases, 'saved');
   assert.equal(s.stable, null);
-  assert.equal(s.preview.offer.file.sha256, '5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643');
-  assert.equal(s.preview.offer.file.size, 329904640); assert.equal(s.preview.offer.review.signed, false);
+  assert.equal(s.preview.offer.file.sha256, 'aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364');
+  assert.equal(s.preview.offer.file.size, 281847808); assert.equal(s.preview.offer.review.signed, false);
+});
+
+test('a reviewed release that no longer matches the saved copy stops the build, instead of losing its button quietly', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))), list = read('approved-releases.json').releases, copy = () => structuredClone(read('releases.json')), dmg = (c) => c.releases[0].assets.find((a) => a.name.endsWith('.dmg'));
+  assert.deepEqual(judgeApproved(copy(), list), []);
+  const wrong = (change, word) => { const c = copy(); change(c); const bad = judgeApproved(c, list); assert.ok(bad.length && bad.every((b) => b.startsWith('data/releases.json: ')), String(word)); assert.match(bad.join('\n'), word); };
+  wrong((c) => { dmg(c).digest = `sha256:${'0'.repeat(64)}`; }, /v0\.16\.3.*checksum differs/);
+  wrong((c) => { dmg(c).size += 1; }, /v0\.16\.3.*size differs/);
+  wrong((c) => { dmg(c).name = 'DENBOX-AI.dmg'; }, /v0\.16\.3.*no file named/);
+  wrong((c) => { c.releases[0].servedSize = 5; }, /v0\.16\.3.*server offers 5/);
+  wrong((c) => { delete c.releases[0].commit; }, /v0\.16\.3.*no known commit/);
+  wrong((c) => { c.releases = c.releases.filter((r) => r.tag_name !== 'v0.16.3'); }, /v0\.16\.3 is reviewed but not in the saved copy/);
+  wrong((c) => { c.repository = 'somebody/else'; }, /cannot be used/);
+  const older = copy(); older.releases.unshift(structuredClone({ ...older.releases[0], tag_name: 'v0.17.0', html_url: older.releases[0].html_url.replace('v0.16.3', 'v0.17.0'), assets: [] }));
+  assert.deepEqual(judgeApproved(older, list), [], 'a new release that nobody has reviewed yet has no button, and that is right');
+  dmg({ releases: [older.releases[1]] }).digest = `sha256:${'0'.repeat(64)}`; assert.match(judgeApproved(older, list).join(), /v0\.16\.3.*checksum differs/, 'also if it is not the newest any more');
 });

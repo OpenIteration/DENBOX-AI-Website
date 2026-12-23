@@ -42,11 +42,19 @@ test('hostile release notes and names cannot change a page', async () => {
   const body = `## What is new\n${HOSTILE}\n\n## Known limitations\n${HOSTILE}`;
   const rel = release('v0.17.0', { body }); rel.name = '</title><script>alert(1)</script>';
   const files = await build(await made([rel], [review('v0.17.0')]));
-  assert.doesNotMatch(files['downloads/index.html'], /<script|<img src=x|<iframe|<svg|example\.org"/);
+  for (const p of ['downloads/index.html', 'versions/index.html']) assert.doesNotMatch(files[p], /<script|<img src=x|<iframe|<svg|example\.org"/);
+  assert.match(files['versions/index.html'], /&lt;script&gt;/);
   assert.deepEqual(judge(files, { approved: [review('v0.17.0')] }).filter((b) => !/slogan/.test(b)), []);
 });
 
 test('the real site passes the inspection', async () => assert.deepEqual(judge(await build()), []));
+test('the menu needs no script and marks the current page', async () => {
+  const files = await build(), shown = given.site.pages.filter((p) => !p.hidden);
+  for (const p of shown) {
+    const html = files[`${p.path}index.html`], menu = /<button type="button" class="menu-button" popovertarget="main-menu">Menu<\/button><nav aria-label="Main" id="main-menu" popover>(.*?)<\/nav>/.exec(html)[1];
+    assert.equal((menu.match(/<a /g)).length, shown.length); assert.deepEqual([...menu.matchAll(/aria-current="page">([^<]*)/g)].map((m) => m[1]), [p.menu]);
+  }
+});
 test('another base path works everywhere', async () => {
   for (const base of ['/', '/a/b/']) { const files = await build({ base }); assert.deepEqual(judge(files, { base }), []); assert.doesNotMatch(files['index.html'], /href="\/DENBOX-AI-Website\//); }
   await assert.rejects(build({ base: 'x' })); await assert.rejects(build({ base: '/x' })); await assert.rejects(build({ base: '/"><script>/' }));
@@ -54,9 +62,13 @@ test('another base path works everywhere', async () => {
 test('the download page: warning, name, size and checksum before the button', async () => {
   const html = (await build())['downloads/index.html'];
   const at = (s) => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; };
-  const button = at('Download the preview for Mac (330 MB)');
-  for (const s of ['There is no stable version yet.', 'not notarized by Apple', '329,904,640 bytes', '5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643']) assert.ok(at(s) < button, s);
-  assert.match(html, /<h2 id="dl-windows">Windows<\/h2><p>In development, nothing to download\.<\/p>/);
+  const button = at('Download the preview for Mac (282 MB)');
+  for (const s of ['No Apple Developer ID signature, not notarized', '<dt>Channel</dt><dd>Developer preview</dd>', 'Apple silicon (M1 or later). It doesn’t run on Macs with an Intel processor', 'macOS 14 or later', 'not notarized by Apple', '281,847,808 bytes', 'aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364']) assert.ok(at(s) < button, s);
+  assert.match(html, /There is no stable version yet\./); assert.match(html, /<h2 id="dl-windows">Windows<\/h2><p>There is no Windows version to download\.<\/p>/);
+  // Windows: no address, size, checksum or button. The steps name the size and the list with the same checksum.
+  const windows = html.slice(html.indexOf('aria-labelledby="dl-windows"')).split('</section>')[0]; assert.doesNotMatch(windows, /<a |\d (?:MB|GB)|[0-9a-f]{64}|<code>/);
+  assert.match(html, /<th scope="row">Windows<\/th><td>There is no version to download<\/td><td>–<\/td><td>–<\/td><td>–<\/td>/); assert.match(html, /<th scope="row">Mac, stable<\/th><td>Nothing yet<\/td><td>–/);
+  assert.match(html, /The size must be 281,847,808 bytes/); assert.match(html, /<code>SHA256SUMS\.txt<\/code> on <a href="https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases\/tag\/v0\.16\.3">/);
   assert.match(html, /last checked against GitHub on \d+ \w+ 20\d\d/);
 });
 test('no match, no download button: every page keeps the way to the official page', async () => {
@@ -70,7 +82,7 @@ test('no match, no download button: every page keeps the way to the official pag
   for (const c of cases) {
     const files = await build(c), html = files['downloads/index.html'];
     assert.doesNotMatch(Object.values(files).join(), /releases\/download\/|class="button" href="https:/);
-    assert.match(html, /https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases/);
+    assert.match(html, /https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases/); assert.doesNotMatch(html, /<th scope="row">Mac[^<]*<\/th><td>[^<]*<\/td><td>[^–]/, 'the table names no chip, size or signature');
     assert.deepEqual(judge(files), []);
   }
 });
@@ -78,7 +90,7 @@ test('a signed and notarized stable release has no warning', async () => {
   const ok = [review('v1.0.0', { signed: true, notarized: true })];
   const files = await build(await made([release('v1.0.0', { prerelease: false })], ok)), html = files['downloads/index.html'];
   const box = html.slice(html.indexOf('<h2 id="dl-stable"'), html.indexOf('<h2 id="dl-preview"'));
-  assert.match(box, new RegExp(HASH)); assert.doesNotMatch(box, /class="warning"/); assert.match(box, /Download DENBOX AI for Mac/);
+  assert.match(box, new RegExp(HASH)); assert.doesNotMatch(box, /class="warning"/); assert.match(box, /Download DENBOX AI for Mac/); assert.match(box, /Signed with an Apple Developer ID, notarized by Apple/);
 });
 
 test('the inspection finds what must not be published', async () => {
@@ -90,6 +102,7 @@ test('the inspection finds what must not be published', async () => {
   broken((f) => { delete f['help/index.html']; }, /missing|leads nowhere/);
   broken(edit('index.html', 'href="/DENBOX-AI-Website/tour/"', 'href="/DENBOX-AI-Website/Tour/"'), /leads nowhere/);
   broken(edit('index.html', '#find-a-passage-in-your-documents', '#nothing'), /no such place/);
+  broken(edit('help/index.html', end, '<img src="/DENBOX-AI-Website/assets/none.png" alt="" width="1" height="1"></main>'), /picture is missing/);
   broken(edit('help/index.html', end, '<script src="https://example.org/t.js"></script></main>'), /script/);
   broken(edit('help/index.html', end, '<img src="https://example.org/t.gif" alt="" width="1" height="1"></main>'), /loads/);
   broken(edit('help/index.html', end, '<a href="https://example.org/">x</a></main>'), /link to example.org/);
@@ -100,7 +113,7 @@ test('the inspection finds what must not be published', async () => {
   broken(edit('help/index.html', end, '<p>Run xattr -d first</p></main>'), /switching off protection/);
   broken(edit('help/index.html', end, '<p>10,000 downloads</p></main>'), /count/);
   broken(edit('index.html', given.claims.claims['plan-gguf'].text, `</p></li></ul><p>${given.claims.claims['plan-gguf'].text}`), /not labelled/);
-  broken(edit('downloads/index.html', '/releases/download/v0.16.0/', '/releases/download/v0.15.0/'), /not reviewed/);
+  broken(edit('downloads/index.html', '/releases/download/v0.16.3/', '/releases/download/v0.15.0/'), /not reviewed/);
   broken((f) => { f['downloads/index.html'] = f['downloads/index.html'].replaceAll('not notarized by Apple', 'fine'); }, /no warning/);
   broken((f) => { f['help/index.html'] = f['privacy/index.html']; }, /title also used/);
 });

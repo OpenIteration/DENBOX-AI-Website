@@ -1,9 +1,50 @@
 // Turns content/*.md and data/*.json into pages. Pure: takes everything as arguments, returns { path: text }.
+import { outside } from './address.mjs';
+import { judgeMarkup } from './markup.mjs';
 import { escapeHtml, day, megabytes, grouped, cleanText } from './text.mjs';
 import { markdown, inline } from './markdown.mjs';
+import { modelCards } from './cards.mjs';
+import { calculator, ceilingExample, usualCases } from './calculator.mjs';
+import { approvals, trace } from './example.mjs';
+import { EMPTY, allScripts, filmBlock, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles } from './media.mjs';
+import { SHEET, sign, styleBlock } from './design.mjs';
 import { RELEASES_PAGE, officialLink } from './releases.mjs';
 
 const STATE = { available: 'Available', preview: 'Preview', planned: 'Planned' };
+
+/**
+ * The only script a page may have. Files that load others (.mjs) are modules.
+ * early: the script shows a part of the page, such as the calculator. The browser then draws the page once, with that part, and nothing moves.
+ */
+export const scriptTag = (base, name, early = false) => `<script ${name.endsWith('.mjs') ? 'type="module" ' : ''}src="${base}assets/${name}"${name.endsWith('.mjs') ? '' : ' defer'}${early ? ' blocking="render"' : ''}></script>`;
+/** Files that an early script takes functions from. Named in the page, they travel together with it instead of after it. */
+export const alongside = (assets, page) => page?.early ? [...(assets[page.script] ?? '').matchAll(/^import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';$/gm)].map((m) => m[1]) : [];
+
+/** Style and script files without the comments on lines of their own and without indents. The full files are in the repository. */
+export function lean(name, text) {
+  if (name.endsWith('.css')) return text.replace(/\/\*[^]*?\*\//g, '').replace(/^\s+|[ \t]+$/gm, '');
+  if (/\.m?js$/.test(name)) return text.replace(/^[ \t]*\/\*[^]*?\*\/[ \t]*\n/gm, '').replace(/^[ \t]*\/\/.*\n/gm, '');
+  return text;
+}
+
+/** How much disk space a model takes, from the smallest to the largest download in our list that the app can run. */
+export function modelSizes(list) {
+  const sizes = list.filter((m) => m.denbox.state !== 'not-supported' && Number.isFinite(m.downloadBytes)).map((m) => Math.max(1, Math.round(m.downloadBytes / 1e9)));
+  if (!sizes.length) throw new Error('models.json: no model with a known size');
+  return `${Math.min(...sizes)} to ${Math.max(...sizes)} GB`;
+}
+
+/** Lines for some cases only: "?name text" stays while the case is given, "!name text" while it is not. {word} is replaced by a value of the case, on every line also by one of values. */
+export function pick(source, cases, name, values = {}) {
+  source = source.replace(/\{([a-z]+)\}/g, (whole, k) => (Object.hasOwn(values, k) ? values[k] : whole));
+  return source.split('\n').flatMap((l) => {
+    const m = /^([?!])([a-z]+(?:-[a-z]+)*)(?: (.*))?$/.exec(l);
+    if (!m) return [l];
+    if (!Object.hasOwn(cases, m[2])) throw new Error(`${name}: unknown case "${m[2]}"`);
+    if ((m[1] === '?') !== Boolean(cases[m[2]])) return [];
+    return [(m[3] ?? '').replace(/\{([a-z]+)\}/g, (_, k) => { if (cases[m[2]]?.[k] === undefined) throw new Error(`${name}: unknown value {${k}}`); return cases[m[2]][k]; })];
+  }).join('\n');
+}
 
 export function readPage(source, name) {
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.replace(/\r\n?/g, '\n'));
@@ -18,10 +59,33 @@ export function readPage(source, name) {
   return { ...head, claims: (head.claims ?? '').split(/[\s,]+/).filter(Boolean), body: m[2] };
 }
 
-export function buildSite({ site, claims, releases, sources, assets, base = site.base, build = {} }) {
+/** Marks each link that fills its paragraph, list entry or cell. On a touch screen it gets more room (assets/site.css). */
+const alone = (html) => html.replace(/<(p|li|td|dd)(?: class="([^"]*)")?>(<a [^>]*>(?:[^<]|<(?!\/a>))*<\/a>)<\/\1>/g, (_, tag, c, link) => `<${tag} class="${c ? `${c} ` : ''}alone">${link}</${tag}>`);
+
+/** Fields of our data that become part of an address, a class or an id. They have a fixed form, so nothing else can hide in them. */
+function judgeFields({ claims, models, experiments, development }) {
+  const bad = [], need = (ok, where, v) => { if (!ok) bad.push(`${where}: ${JSON.stringify(v ?? null).slice(0, 60)}`); }, NAME = /^[A-Za-z0-9._-]+$/, FILE = /^(?!.*\.\.)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/, { repository, tag } = claims.source;
+  need(/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(repository), 'claims.json, repository', repository); need(NAME.test(tag), 'claims.json, tag', tag);
+  for (const [set, list] of [['claims.json', claims.claims], ['experiments.json', experiments.experiments]]) for (const [id, x] of Object.entries(list)) {
+    if (set === 'claims.json') need(Object.hasOwn(STATE, x.state), `${set}, state of ${id}`, x.state);
+    for (const e of x.evidence ?? []) need(e.asset === undefined ? FILE.test(e.file) : NAME.test(e.asset), `${set}, source of ${id}`, e.file ?? e.asset);
+  }
+  for (const m of models.models) { need(/^[a-z0-9][a-z0-9.-]*$/.test(m.id), 'models.json, id', m.id); need(NAME.test(m.format), `models.json, format of ${m.id}`, m.format); need(/^[a-z-]+$/.test(m.denbox.state), `models.json, state of ${m.id}`, m.denbox.state); }
+  for (const c of development.changes) { need(/^[0-9a-f]{7,40}$/.test(c.commit), 'development.json, commit', c.commit); need(FILE.test(c.file), 'development.json, file', c.file); }
+  return bad;
+}
+
+export function buildSite({ site, claims, releases, sources, assets, models, example, experiments, development, project, notices = { news: {}, replaced: {} }, media = EMPTY, mediaContent = {}, base = site.base, build = {} }) {
   if (!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(base)) throw new Error(`The base path must start and end with "/": ${base}`);
   const byId = new Map(site.pages.map((p) => [p.id, p]));
-  const files = {};
+  const files = {}, wrong = judgeMedia(media, mediaContent, claims.source.tag);
+  if (wrong.length) throw new Error(`film, screenshots:\n${wrong.join('\n')}`);
+  const odd = judgeFields({ claims, models, experiments, development }); if (odd.length) throw new Error(`data that cannot be used:\n${odd.join('\n')}`);
+
+  // Lines of a text that stand only in one case, see pick(). There is no case at the moment.
+  const cases = {};
+  // A version that was replaced is never offered, whatever its review says.
+  for (const r of [releases.stable, releases.preview]) if (r?.offer.ok && notices.replaced[r.tag_name]) throw new Error(`${r.tag_name} was replaced by ${notices.replaced[r.tag_name].by} and must not be offered (data/notices.json)`);
 
   const address = (target, page) => {
     const m = /^page:([a-z]+)(#[a-z0-9-]+)?$/.exec(target);
@@ -30,8 +94,7 @@ export function buildSite({ site, claims, releases, sources, assets, base = site
       return base + byId.get(m[1]).path + (m[2] ?? '');
     }
     if (/^#[a-z0-9-]+$/.test(target)) return target;
-    const u = new URL(target);          // throws on anything that is not a full address
-    if (u.protocol !== 'https:' || !site.linkHosts.includes(u.hostname)) throw new Error(`${page}: address not allowed: ${target}`);
+    if (!outside(target, site.linkHosts)) throw new Error(`${page}: address not allowed: ${target}`);
     return target;
   };
 
@@ -40,6 +103,16 @@ export function buildSite({ site, claims, releases, sources, assets, base = site
     return e.asset ? { words: `${e.asset} in ${tag}`, href: `https://github.com/${repository}/releases/tag/${tag}` }
       : { words: e.file, href: `https://github.com/${repository}/blob/${tag}/${e.file}` };
   };
+  /** One experiment: the result comes from the statement in claims.json, so no number stands in two places. */
+  function experiment(id, page, used) {
+    const x = experiments.experiments[id];
+    if (!x) throw new Error(`${page}: unknown experiment "${id}"`);
+    const c = claimOf(x.claim, page); used.add(x.claim);
+    const records = new Map([...c.evidence, ...x.evidence].map((e) => { const l = evidenceLink(e); return [l.href, `<a href="${escapeHtml(l.href)}">${escapeHtml(l.words)}</a>`]; }));
+    const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    return `<div class="experiment"><p>${escapeHtml(c.text)}</p>${x.also ? `<p>${escapeHtml(x.also)}</p>` : ''}
+<dl class="facts">${row('When', `<time datetime="${x.date}">${day(x.date)}</time>, version ${escapeHtml(x.version)}`)}${row('How', escapeHtml(x.method))}${row('Mac', escapeHtml(experiments.mac))}${row('Limits', escapeHtml(c.limit))}${row('Public record', [...records.values()].join(', '))}</dl></div>`;
+  }
   const claimOf = (id, page) => { const c = claims.claims[id]; if (!c) throw new Error(`${page}: unknown statement "${id}"`); return c; };
   const badge = (state, label) => `<span class="state state-${label ? 'record' : state}">${escapeHtml(label ?? STATE[state])}</span>`;
 
@@ -49,9 +122,23 @@ export function buildSite({ site, claims, releases, sources, assets, base = site
     : releases.state === 'live' ? `<p class="fine">Checked against GitHub on ${day(releases.verifiedAt)}.</p>`
       : `<p class="fine">From our saved copy, last checked against GitHub on ${day(releases.verifiedAt)}. There may be something newer on ${official}.</p>`;
 
+  /** Signature and notarization in words, from the review of the release. */
+  const signing = (review) => `${review.signed ? 'Signed with an Apple Developer ID' : 'No Apple Developer ID signature'}, ${review.notarized ? 'notarized by Apple' : 'not notarized'}`;
+
+  /** All channels side by side. Only a file that passed every check has a chip, a size and a signature here. */
+  function overview() {
+    const row = (name, r, none) => {
+      const o = r?.offer?.ok ? r.offer : null, cells = o ? [escapeHtml(o.review.chip), megabytes(o.file.size), signing(o.review)] : ['–', '–', '–'];
+      const state = o ? `Version ${escapeHtml(r.tag_name.slice(1))}` : r ? `Version ${escapeHtml(r.tag_name.slice(1))}, no verified file` : releases.state === 'none' ? 'Not known right now' : none;
+      return `<tr><th scope="row">${name}</th><td>${state}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    };
+    return `<div class="table wide" role="region" aria-label="Table: all downloads" tabindex="0"><table><thead><tr>${['Channel', 'What there is', 'Chip', 'Size', 'Signature'].map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${
+      row('Mac, stable', releases.stable, 'Nothing yet')}${row('Mac, developer preview', releases.preview, 'Nothing at the moment')}<tr><th scope="row">Windows</th><td>There is no version to download</td><td>–</td><td>–</td><td>–</td></tr></tbody></table></div>`;
+  }
+
   function download(channel) {
     const r = releases[channel];
-    if (channel === 'windows') return `<section class="box" aria-labelledby="dl-windows"><h2 id="dl-windows">Windows</h2><p>In development, nothing to download.</p></section>`;
+    if (channel === 'windows') return `<section class="box" aria-labelledby="dl-windows"><h2 id="dl-windows">Windows</h2><p>There is no Windows version to download.</p><p>If another website offers DENBOX AI for Windows, it doesn’t come from this project. Don’t open it.</p></section>`;
     const name = channel === 'stable' ? 'Stable version for Mac' : 'Developer preview for Mac';
     const open = `<section class="box${r?.offer?.ok ? ' box-main' : ''}" aria-labelledby="dl-${channel}"><h2 id="dl-${channel}">${name}</h2>`;
     if (releases.state === 'none') return `${open}<p>We can’t show verified release data right now. You can look at ${official}.</p></section>`;
@@ -62,25 +149,78 @@ export function buildSite({ site, claims, releases, sources, assets, base = site
     const warning = review.signed && review.notarized ? '' : `<div class="warning" role="note"><p><strong>Read this first.</strong> This file is ${review.signed ? 'signed but' : 'not signed with an Apple Developer ID, and it is'} not notarized by Apple. Apple has not checked it. macOS will probably refuse to open it at first.</p><p>It is meant for developers and technical testers. If you are not sure, wait for a stable version.</p></div>`;
     const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
     return `${open}<p>Version ${version}, published on ${day(r.published_at)}.</p>${warning}
-<dl class="facts">${fact('Needs', `Mac with ${escapeHtml(review.chip)} and macOS ${escapeHtml(review.minimumMacOS)} or later`)}${fact('Tested on', escapeHtml(review.testedOn))}${fact('File', `<code>${escapeHtml(file.name)}</code>`)}${fact('Size', `${megabytes(file.size)} (${grouped(file.size)} bytes)`)}${fact('SHA-256', `<code>${file.sha256}</code>`)}${fact('Source', `<a href="https://github.com/${claims.source.repository}/tree/${r.commit}">${escapeHtml(r.tag_name)}, commit ${r.commit.slice(0, 7)}</a>`)}</dl>
+<dl class="facts">${fact('Channel', channel === 'stable' ? 'Stable' : 'Developer preview')}${fact('Chip', `${escapeHtml(review.chip)}. It doesn’t run on Macs with an Intel processor`)}${fact('System', `macOS ${escapeHtml(review.minimumMacOS)} or later`)}${r.tag_name === claims.source.tag ? fact('Memory', escapeHtml(claims.claims['free-memory'].short)) : ''}${fact('Signature', signing(review))}${fact('Tested on', escapeHtml(review.testedOn))}${fact('File', `<code>${escapeHtml(file.name)}</code>`)}${fact('Size', `${megabytes(file.size)} (${grouped(file.size)} bytes)`)}${fact('SHA-256', `<code>${file.sha256}</code>`)}${fact('Source', `<a href="https://github.com/${claims.source.repository}/tree/${r.commit}">${escapeHtml(r.tag_name)}, commit ${r.commit.slice(0, 7)}</a>`)}</dl>
 <p class="actions"><a class="button" href="${escapeHtml(file.url)}">Download ${channel === 'stable' ? 'DENBOX AI' : 'the preview'} for Mac (${megabytes(file.size)})</a> <a href="${escapeHtml(r.html_url)}">All files and notes on GitHub</a></p>
+<p><a href="#check-the-file">Check the file before you open it</a></p>
 ${checked()}</section>`;
   }
 
   function checksum(page) {
     const r = [releases.stable, releases.preview].find((x) => x?.offer.ok);
     if (!r) return `<p>The checksum is listed with each file on ${official}.</p>`;
-    const { name, sha256 } = r.offer.file;
-    return markdown(`1. Open the Terminal app. It comes with every Mac.\n2. Copy this line, paste it there and press Return:\n\n\`\`\`\nshasum -a 256 ~/Downloads/${name}\n\`\`\`\n\nAfter a moment you see a long row of letters and numbers. It must be exactly this one:\n\n\`\`\`\n${sha256}\n\`\`\`\n\nIf a single character is different, delete the file and don’t open it.`, { link: (t) => address(t, page) }).html;
+    const { name, size, sha256 } = r.offer.file, list = [`${name}.sha256`, 'SHA256SUMS.txt'].find((n) => r.assets.some((a) => a.name === n));
+    return markdown(`1. Click the file in Finder and press Command-I. The size must be ${grouped(size)} bytes.\n2. Open the Terminal app. It comes with every Mac.\n3. Copy this line, paste it there and press Return:\n\n\`\`\`\nshasum -a 256 ~/Downloads/${name}\n\`\`\`\n\nAfter a moment you see a long row of letters and numbers. It must be exactly this one:\n\n\`\`\`\n${sha256}\n\`\`\`\n\nIf a single character is different, delete the file and don’t open it.${list ? `\n\nThe file \`${list}\` on [the release page](${r.html_url}) lists the same number.` : ''}`, { link: (t) => address(t, page) }).html;
   }
 
   function history() {
     if (!releases.history.length) return `<p>The list of versions is on ${official}.</p>`;
     return releases.history.map((r) => {
       const words = (s) => markdown(s, { link: officialLink, top: 4 }).html;
+      const old = notices.replaced[r.tag_name], news = notices.news[r.tag_name];
       return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a></p>${
-        r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
+        old?.safe ? `<div class="note" role="note"><p><strong>Please use ${escapeHtml(old.by.slice(1))} instead.</strong> This is not about your safety: ${escapeHtml(r.tag_name.slice(1))} has the same security corrections. ${contains(r.tag_name, old)}</p></div>`
+          : old ? `<div class="warning" role="note"><p><strong>Don’t use this version any more.</strong> ${replacedBy(r.tag_name, old)}</p></div>` : ''}${
+        news ? news.map((p) => `<h4>${escapeHtml(p.title)}</h4><ul>${p.changes.map((c) => `<li>${escapeHtml(c.text)}</li>`).join('')}</ul>`).join('') : r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
     }).join('\n') + checked();
+  }
+
+  /** Why a version was replaced, with a link to each public notice. */
+  const reasons = (why) => { const all = why.map((w) => `<a href="${escapeHtml(address(w.url, 'notices'))}">${escapeHtml(w.text)}</a>`); return all.length < 3 ? all.join(', and ') : `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}`; };
+  const whatToDo = `<a href="${address('page:help#i-still-have-an-older-version', 'notices')}">What to do</a>`;
+  const replacedBy = (tag, old) => `Please replace it with ${escapeHtml(old.by.slice(1))}. In ${escapeHtml(tag.slice(1))}, ${reasons(old.why)}. ${whatToDo}`;
+  /** What a version contains that its successor does not. Not a matter of safety. */
+  const contains = (tag, old) => `But ${escapeHtml(tag.slice(1))} contains ${reasons(old.why)}.`;
+  /** For people who still have a version that was replaced: one note for all versions with the same successor. What they have in common is said once, and a version that is safe has a line of its own. "short" is for the page about security: it leaves the reasons to the Help page. */
+  const outdated = (kind) => [...new Set(Object.values(notices.replaced).map((o) => o.by))].map((by) => {
+    const all = Object.entries(notices.replaced).filter(([, o]) => o.by === by).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })), number = (tag) => escapeHtml(tag.slice(1));
+    const olds = all.filter(([, o]) => !o.safe), safe = all.filter(([, o]) => o.safe), lines = [];
+    if (olds.length) {
+      const ask = `<strong>Do you still have version ${olds.map(([tag]) => number(tag)).join(' or ')}?</strong> Please replace it with ${number(by)}.`;
+      const shared = olds[0][1].why.filter((w) => olds.every(([, o]) => o.why.some((x) => x.url === w.url)));
+      const own = olds.map(([tag, o]) => [tag, o.why.filter((w) => !shared.some((x) => x.url === w.url))]).filter(([, why]) => why.length);
+      lines.push(kind === 'short' ? `${ask} ${olds.length > 1 ? 'These versions have' : 'It has'} known security problems. ${whatToDo}`
+        : `${ask} ${[...(shared.length ? [`In ${olds.map(([tag]) => number(tag)).join(' and ')}, ${reasons(shared)}.`] : []), ...own.map(([tag, why]) => `In ${number(tag)}${shared.length ? ' also' : ''}, ${reasons(why)}.`)].join(' ')} ${whatToDo}`);
+    }
+    for (const [tag, o] of safe) lines.push(kind === 'short' ? `Version ${number(tag)} has the same security corrections as ${number(by)}.` : `<strong>Do you have version ${number(tag)}?</strong> It is as safe as ${number(by)}, but please use ${number(by)} instead. ${contains(tag, o).replace(/^But /, '')}`);
+    return `<div class="note">${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
+  }).join('\n');
+
+  /** The way to report a security problem, as far as GitHub offers one today. data/project.json says what there is. */
+  function security(render) {
+    const app = project.repositories['OpenIteration/DENBOX-AI'], policy = `[security page of the app](${site.app}/blob/main/SECURITY.md)`;
+    if (!app.files['SECURITY.md']) throw new Error('the app has no SECURITY.md: the text about security has to be written again');
+    const way = app.privateReporting ? `1. Open the [form for private reports](${site.app}/security/advisories/new) on GitHub. You need a free account. Only the people who look after the app can read what you write.
+2. Write the version of the app, what you did and what happened.`
+      : `1. Open an [issue of the app](${site.app}/issues) with the title “Security contact”. Write no details, because issues are public. You need a free GitHub account.
+2. Wait for the answer. It tells you a private way to send the details. We can’t promise how fast it comes.
+3. Send the version of the app, what you did and what happened.`;
+    return render(`:::note\n**Don’t describe a security problem in public.** Others could use it before it is fixed. That goes for issues, comments and proposed changes.\n:::\n\n${way}\n\nLeave out real chats, documents, passwords and tokens. The ${policy} describes the same way.${
+      app.privateReporting ? '' : ` It also names a button, “Report a vulnerability”, on the [Security tab](${site.app}/security). The button was not there on ${day(project.checked)}. If you see it, use it instead of the issue.`}\n\n**Is it about this website?** Use the same way, and say that it is about the website.`);
+  }
+  function contributing(render) {
+    const has = (f) => Object.entries(project.repositories).find(([, r]) => r.files[f])?.[0], guide = has('CONTRIBUTING.md');
+    return render(`You can report mistakes, propose changes to the source, or try the app on a Mac that nobody has tested yet. [What has been tested](page:compatibility)\n\n${
+      guide ? `[The guide for contributors](https://github.com/${guide}/blob/main/CONTRIBUTING.md) says how.` : 'There is no written guide for contributors yet. Before you put much work into a change, open an issue and ask whether it fits.'}\n\n- [Issues and ideas for the app](${site.app}/issues)\n- [Proposed changes to the app](${site.app}/pulls)\n- [Issues of this website](${site.source}/issues), for example a mistake on a page or a link that leads nowhere`);
+  }
+
+  /** Changes that are in no download. Shown on one page only, and only while the release they come after is the newest one. */
+  function underDevelopment(claimList) {
+    const newest = releases.history[0]?.tag_name;
+    if (newest && newest !== development.after) return `<p>Version ${escapeHtml(newest.slice(1))} has just been published. We are going through this list again. Until then, <a href="${escapeHtml(releases.history[0].html_url)}">its release page</a> says what is in it.</p>`;
+    const list = (stage) => `<ul class="claims">${development.changes.filter((c) => c.stage === stage).map((c) => `<li>${badge('planned')}<p>${escapeHtml(c.text)}</p></li>`).join('')}</ul>`;
+    return `${development.changes.some((c) => c.stage === 'source') ? `<h3>In the source, not in a download yet</h3>${list('source')}` : ''}
+<h3>Drafts</h3><p>Drafts can be read by anyone. They have not been accepted into the app yet.</p>${claimList(['plan-gguf', 'plan-servers', 'plan-fit', 'plan-perflimiter'])}${list('draft')}
+<p class="fine">This is a selection, as of ${day(development.checked)}. What is in the published version stands in <a href="https://github.com/${claims.source.repository}/blob/${claims.source.tag}/docs/CHANGELOG.md">its list of changes</a>, written for developers.</p>`;
   }
 
   /** The one line under the main button of the home page. */
@@ -92,7 +232,7 @@ ${checked()}</section>`;
 
   // ---------- pages ----------
   for (const page of [...site.pages, { id: '404', path: null }]) {
-    const doc = readPage(sources[page.id] ?? '', `content/${page.id}.md`);
+    const doc = readPage(pick(sources[page.id] ?? '', cases, `content/${page.id}.md`, { models: modelSizes(models.models) }), `content/${page.id}.md`);
     const ids = new Set(['content', 'main-menu', 'dl-stable', 'dl-preview', 'dl-windows', 'sources']);
     const link = (t) => address(t, page.id);
     const used = new Set(doc.claims);
@@ -100,19 +240,56 @@ ${checked()}</section>`;
       const c = claimOf(id, page.id); used.add(id);
       return `<li>${badge(c.state, c.label)}<p>${escapeHtml(c.text)}</p>${c.limit ? `<p class="fine">${escapeHtml(c.limit)}</p>` : ''}</li>`;
     }).join('')}</ul>`;
+    const chapters = [];
     const block = (name, argument, inner) => {
       const list = argument.split(/\s+/).filter(Boolean);
       switch (name) {
         case 'claims': return claimList(list);
-        case 'download': return download(argument);
+        case 'film': return filmBlock({ media, base, files: mediaContent, render, words: (s) => markdown(s, { link: () => null, top: 3 }).html });
+        case 'screenshot': return screenshot(argument, { media, base, page: page.id });
+        case 'media-loads': return loads(media);
+        case 'security': return security(render);
+        case 'contributing': return contributing(render);
+        case 'development': return underDevelopment(claimList);
+        case 'experiment': return experiment(argument, page.id, used);
+        // What can be downloaded comes first.
+        case 'download': return argument === 'overview' ? overview() : argument === 'mac' ? (releases.stable?.offer.ok ? ['stable', 'preview'] : ['preview', 'stable']).map(download).join('\n') : download(argument);
         case 'checksum': return checksum(page.id);
         case 'history': return history();
+        case 'outdated': return outdated(argument);
         case 'ready': return ready();
         case 'states': return `<dl class="states">${Object.keys(STATE).map((s) => `<div><dt>${badge(s)}</dt><dd>${escapeHtml(claims.states[s])}</dd></div>`).join('')}</dl>`;
         case 'actions': return `<p class="actions">${argument.split(' | ').map((a, i) => inline(a, link).replace('<a ', i ? '<a class="button button-quiet" ' : '<a class="button" ')).join(' ')}</p>`;
         case 'glance': return `<aside class="glance" aria-label="At a glance"><dl class="facts">${inner.trim().split('\n').map((l) => { const [k, v] = l.split(/:\s+(.*)/); return `<div><dt>${escapeHtml(k)}</dt><dd>${inline(v, link)}</dd></div>`; }).join('')}</dl></aside>`;
         case 'lead': return `<p class="lead">${inline(argument, link)}</p>`;
-        case 'cards': return `<div class="cards">${inner.split(/^(?=### )/m).filter((s) => s.trim()).map((s) => `<section class="card">${render(s)}</section>`).join('')}</div>`;
+        case 'tasks': return `<div class="tasks">${inner.split(/^(?=### )/m).filter((s) => s.trim()).map((s, i) => {
+          const [, id, rest] = /^### .*\nstate: ([a-z-]+)\n([^]*)$/.exec(s) ?? [];
+          if (!id) throw new Error(`${page.id}: a task without the state of its statement`);
+          const c = claimOf(id, page.id); used.add(id);
+          return `<section class="task">${sign(i)}${render(s.slice(0, s.indexOf('\n')))}${badge(c.state)}${render(rest)}</section>`;
+        }).join('')}</div>`;
+        // A guide in chapters. Its lines are the only place where a caption is written: list, chapter and steps all take it from here.
+        case 'guide':
+          chapters.push(...inner.trim().split('\n').map((l) => { const [, title, href, caption] = /^\[([^\]]+)\]\((#[a-z-]+)\) \| (.+)$/.exec(l) ?? []; if (!title) throw new Error(`${page.id}: a chapter needs [title](#place) | caption`); return { title, href, caption }; }));
+          return `<nav class="guide" aria-label="Chapters"><ol>${chapters.map((c, i) => `<li>${sign(i)}<a href="${c.href}">${escapeHtml(c.title)}</a><p>${escapeHtml(c.caption)}</p></li>`).join('')}</ol></nav>`;
+        case 'chapter': { const c = chapters[argument - 1]; return `<div class="chapter">${sign(argument - 1)}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(c.caption)}</p></div>`; }
+        case 'steps': {
+          const step = (c, word) => (c ? `<a class="button button-quiet" href="${c.href}">${word}${escapeHtml(c.title)}</a>` : ''), n = argument - 1;
+          return `<nav class="steps" aria-label="Chapter ${argument} of ${chapters.length}">${step(chapters[n - 1], 'Back: ')}${step(chapters[+argument], 'Next: ')}</nav>`;
+        }
+        // Other words for an answer, for the search on the Help page only.
+        case 'also': return `<span hidden data-also="${escapeHtml(argument)}"></span>`;
+        case 'ask': return `<div class="filter find" id="help-search" role="search" aria-label="Help" hidden><label class="wide">What do you want to know?<input type="search" autocomplete="off" placeholder="For example: download stopped"></label><div class="result"><p class="count"></p><p class="unseen" role="status"></p><button type="button" class="button button-quiet" hidden>Clear</button></div><ol></ol></div>
+<nav class="often" aria-label="Often asked"><p>Often asked</p><ul>${inner.trim().split('\n').map((l) => `<li>${inline(l, link)}</li>`).join('')}</ul></nav>`;
+        // A band over the whole width. The one at the top has a drawing beside the text.
+        case 'scene': if (!['top', 'band'].includes(argument)) throw new Error(`${page.id}: unknown scene "${argument}"`); return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div>${argument === 'top' ? SHEET : ''}</section>`;
+        case 'models': return modelCards(models, link);
+        case 'calculator': return calculator(models, link);
+        case 'cases': return usualCases(models);
+        case 'ceiling': return ceilingExample(models);
+        case 'trace': for (const id of ['passage-1', 'passage-2', 'statement-1', 'statement-2']) ids.add(id); return trace(example);
+        case 'approvals': return approvals(inner, render, page.id);
+        case 'style': return styleBlock(argument, { css: assets['tokens.css'] });
         case 'note': return `<div class="note">${render(inner)}</div>`;
         default: throw new Error(`${page.id}: unknown block "${name}"`);
       }
@@ -129,8 +306,13 @@ ${checked()}</section>`;
       return `<li>${escapeHtml(c.text)} <span class="fine">${escapeHtml(c.label ?? STATE[c.state])}. ${[...links].map(([w, h]) => `<a href="${escapeHtml(h)}">${escapeHtml(w)}</a>`).join(', ')}</span></li>`;
     }).join('')}</ul></details>` : '';
 
-    const menu = (list, label, id) => `<nav aria-label="${label}"${id ? ` id="${id}"` : ''}><ul>${list.map((p) => `<li><a href="${base + p.path}"${p.id === page.id ? ' aria-current="page"' : ''}>${p.menu}</a></li>`).join('')}</ul></nav>`;
-    const canonical = page.path === null ? '' : `<link rel="canonical" href="${site.origin + base + page.path}">\n`;
+    // The menu of a phone is a "popover": the browser itself opens it, closes it with Escape and gives the focus back. No script.
+    const menu = (label, main) => `<nav aria-label="${label}"${main ? ' id="main-menu" popover' : ''}><ul>${site.pages.filter((p) => !p.hidden).map((p) => `<li${main && !p.main ? ' class="more"' : ''}><a href="${base + p.path}"${p.id === page.id ? ' aria-current="page"' : ''}>${p.menu}</a></li>`).join('')}</ul></nav>`;
+    const own = site.origin + base + page.path, canonical = page.path === null || page.hidden ? '' : `<link rel="canonical" href="${own}">\n`;
+    // What other websites show next to a link to this page.
+    const card = canonical && Object.entries({ 'og:type': 'website', 'og:site_name': site.name, 'og:title': doc.title, 'og:description': doc.description, 'og:url': own,
+      ...site.share ? { 'og:image': `${site.origin}${base}assets/${site.share.file}`, 'og:image:width': site.share.width, 'og:image:height': site.share.height, 'og:image:alt': site.share.alt } : {} })
+      .map(([k, v]) => `<meta property="${k}" content="${escapeHtml(v)}">\n`).join('') + `<meta name="twitter:card" content="${site.share ? 'summary_large_image' : 'summary'}">\n`;
     const title = page.id === 'home' ? doc.title : `${doc.title} · ${site.name}`;
     files[page.path === null ? '404.html' : `${page.path}index.html`] = `<!DOCTYPE html>
 <html lang="en">
@@ -139,32 +321,37 @@ ${checked()}</section>`;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(doc.description)}">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="${policy(site, media, page)}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-${page.path === null ? '<meta name="robots" content="noindex">\n' : ''}${canonical}<link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">
+${page.path === null || page.hidden ? '<meta name="robots" content="noindex">\n' : ''}${canonical}${card}<link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${base}assets/tokens.css">
-<link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/site.css">${alongside(assets, page).map((s) => `\n<link rel="modulepreload" href="${base}assets/${s}">`).join('')}${allScripts(site, media, page).map((s) => `\n${scriptTag(base, s, page.early && s === page.script)}`).join('')}
 </head>
 <body class="page-${page.id === '404' ? 'missing' : page.id}">
 <a class="skip" href="#content">Skip to the content</a>
-<header class="top"><div class="wrap"><a class="brand" href="${base}"${page.id === 'home' ? ' aria-current="page"' : ''}><img src="${base}assets/icon.svg" alt="" width="28" height="28">${escapeHtml(site.name)}</a>${menu(site.pages.filter((p) => p.main), 'Main', 'main-menu')}</div></header>
-<div class="wrap">
+<header class="top"><div class="wrap"><a class="brand" href="${base}"${page.id === 'home' ? ' aria-current="page"' : ''}><img src="${base}assets/icon.svg" alt="" width="28" height="28">${escapeHtml(site.name)}</a><button type="button" class="menu-button" popovertarget="main-menu">Menu</button>${menu('Main', true)}</div></header>
+${page.id === 'home' ? '<div>' : '<div class="wrap">'}
 <main id="content" tabindex="-1"${toc ? ' class="with-toc"' : ''}>
-${toc ? body.replace(/(<p class="lead">.*?<\/p>)/, (lead) => `${lead}\n${toc}`) : body}
+${alone(toc ? body.replace(/(<p class="lead">.*?<\/p>)/, (lead) => `${lead}\n${toc}`) : body)}
 ${proof}
 </main></div>
-<footer><div class="wrap">${menu(site.pages, 'All pages')}
-<p>DENBOX AI is open source. <a href="${site.app}">Source of the app</a>, <a href="${site.source}">source of this website</a>, <a href="${site.app}/blob/main/SECURITY.md">report a security problem</a>.</p>
-<p class="fine">This website sets no cookies, runs no scripts and counts no visitors. <a href="${base}privacy/#this-website">More about that</a>. Apple, Mac and macOS are trademarks of Apple Inc. DENBOX AI is not made, reviewed or endorsed by Apple.</p></div></footer>
+<footer><div class="wrap">${menu('All pages')}
+<p>DENBOX AI is open source. <a href="${site.app}">Source of the app</a>, <a href="${site.source}">source of this website</a>, <a href="${site.app}/blob/main/LICENSE">MIT License</a>, <a href="${base}project/#report-a-security-problem">report a security problem</a>.</p>
+<p class="fine">This website sets no cookies and counts no visitors. <a href="${base}privacy/website/">More about that</a>. Apple, Mac and macOS are trademarks of Apple Inc. DENBOX AI is not made, reviewed or endorsed by Apple.</p></div></footer>
 </body>
 </html>
 `;
   }
 
-  for (const name of site.assets) files[`assets/${name}`] = assets[name];
+  // The last word: a page with anything this website does not use is never written.
+  const strange = Object.entries(files).flatMap(([f, html]) => judgeMarkup(html, { base, hosts: site.linkHosts, origin: site.origin }).map((b) => `${f}: ${b}`));
+  if (strange.length) throw new Error(`a finished page holds something foreign:\n${strange.join('\n')}`);
+  for (const name of site.assets) files[`assets/${name}`] = lean(name, assets[name]);
+  for (const name of scriptFiles(media)) files[`assets/${name}`] = lean(name, mediaContent[name]);
+  for (const name of mediaFiles(media)) files[`assets/${name}`] = mediaContent[name.slice(6)];
   files['robots.txt'] = `User-agent: *\nAllow: /\nSitemap: ${site.origin}${base}sitemap.xml\n`;
-  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${site.pages.map((p) => `<url><loc>${site.origin + base + p.path}</loc></url>`).join('\n')}\n</urlset>\n`;
+  files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${site.pages.filter((p) => !p.hidden).map((p) => `<url><loc>${site.origin + base + p.path}</loc></url>`).join('\n')}\n</urlset>\n`;
   files['build.json'] = JSON.stringify({ commit: cleanText(build.commit ?? 'unknown', 60), base, releases: { state: releases.state, checked: releases.verifiedAt } }, null, 1) + '\n';
   return files;
 }

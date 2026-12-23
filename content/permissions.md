@@ -1,5 +1,5 @@
 ---
-title: Permissions
+title: macOS permissions
 description: Which macOS permissions DENBOX AI may ask for, what each one is for, and what still works if you say no.
 claims: no-full-disk computer-use browse keychain no-media-engines
 toc: yes

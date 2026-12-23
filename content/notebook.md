@@ -1,46 +1,47 @@
 ---
-title: Notebook
-description: What we measured in DENBOX AI, on which Mac, with which limits, and what we have not measured yet.
+title: Notebook: what was measured
+description: Five experiments with DENBOX AI, each with its date, method, Mac, limits and public record. Open questions stand apart, without numbers.
 toc: yes
 ---
 # Notebook
 
-::lead What we measured, how, and where the limits are. All numbers come from one Mac: an M4 Max with 48 GB of memory and macOS 27. Your Mac will give other numbers.
+::lead What we tried, how, and what came out. Every number here is in the public source of the app. All of them come from one Mac, so yours will give others.
 
-## 14 December 2026: how fast two small models answer
+None of this was measured again for version 0.16.3. Only how Stop ends a moving slider was measured once more, for 0.16.2. Each experiment names the version it was made with.
 
-We downloaded two models with the app, let each write a longer answer and noted speed and memory. A token is a piece of a word.
+## How fast do two small models answer?
 
-::claims speed-models
+::experiment models
 
-The app had estimated 5.3 GB and 2.9 GB for them. So the estimate was too high for both, which is the safer side to be wrong on.
+## How long does the app take to open?
 
-## 15 December 2026: how long the app takes to open
+::experiment start
 
-::claims speed-start issue-idle
+## What does the app use when it does nothing?
 
-## 15 December 2026: how quickly Stop works
+::experiment idle
 
-If the app works in another app for you, Stop has to work at once. We pressed Stop while a step was under way, again and again, and measured the time.
+## How quickly does Stop work?
 
-::claims speed-stop
+::experiment stop
 
-## 15 December 2026: searching a long document
+## Does it find the right place in a document?
 
-::claims speed-knowledge
+::experiment knowledge
 
-## What we don’t know yet
+## Questions we haven’t measured
 
-- How the app runs on Macs with 8, 16 or 24 GB of memory
-- How it runs on macOS 14, 15 and 26
-- How well it finds things in hundreds of documents
-- How good the answers of different models are
-- How well computer use works in most real apps
+These are ideas, not results. That is why there are no numbers here, and we don’t know when we will get to them.
 
-## A known problem
-
-::claims issue-voice-stop
+- **Smaller Macs.** How does the app run with 8, 16, 24 or 32 GB of memory? For this we need such Macs.
+- **Older systems.** Does everything work on macOS 14, 15 and 26?
+- **Better answers.** Which model answers which kind of question better? We would need the same questions for every model, and people who judge the answers without knowing the model.
+- **Smaller files.** How much does an answer lose when a model is compressed more strongly?
+- **Many documents.** Does Knowledge still find the right place in hundreds of documents?
+- **Long conversations.** How close is our [memory estimate](page:fit) when a conversation gets very long?
+- **A limit for GPU memory.** What happens when a model comes close to [a limit set in PerfLimiter](page:gpu)?
+- **Real apps.** How often does computer use reach its goal in the apps people use every day?
 
 ## Where the records are
 
-The [benchmarks](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.0/docs/BENCHMARKS.md), the [test list](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.0/docs/TEST_MATRIX.md) and the [known issues](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.0/docs/KNOWN_ISSUES.md) are kept with the source of the app. They are written for developers.
+The [benchmarks](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/docs/BENCHMARKS.md), the [test list](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/docs/TEST_MATRIX.md) and the [known issues](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/docs/KNOWN_ISSUES.md) are kept with the source of the app. They are written for developers.

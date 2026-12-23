@@ -1,0 +1,14 @@
+{
+  "about": "Changes that are not in any download, for the section \"Under development\" on the Versions page and for no other page. Each names a public commit and a sentence there. tools/development.mjs looks it up. The list belongs to the release in \"after\": as soon as a newer one is published, the build stops showing it until somebody has gone through it again.",
+  "after": "v0.16.3", "checked": "2026-12-23",
+  "changes": [
+    { "stage": "draft", "commit": "e6672c75ab385c133f6453269ef4ccede55a09ae", "file": "docs/CHANGELOG.md", "says": "A restore ended half way could leave the app with an empty history.",
+      "text": "If your Mac switches off while a backup is being restored, the next start finishes the restore." },
+    { "stage": "draft", "commit": "e6672c75ab385c133f6453269ef4ccede55a09ae", "file": "docs/CHANGELOG.md", "says": "scans and pictures with a lot of small print lost lines without a word",
+      "text": "Scans with a lot of small print are read more completely." },
+    { "stage": "draft", "commit": "e6672c75ab385c133f6453269ef4ccede55a09ae", "file": "docs/CHANGELOG.md", "says": "A PowerPoint slide is named by its number in the presentation",
+      "text": "Answers name the right slide of a presentation and the right row of a table." },
+    { "stage": "draft", "commit": "e6672c75ab385c133f6453269ef4ccede55a09ae", "file": "docs/CHANGELOG.md", "says": "Stop now really ends a call to a connected tool.",
+      "text": "Stop also ends a call to a connected tool that is still running." }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "about": "The experiments on the Notebook page. The result and its limits are the statement named in \"claim\" (data/claims.json). Here stand the date, the version, the method, and where the public record is. tools/claims.mjs checks every quotation in the tagged source.",
+  "mac": "One Mac: M4 Max, 48 GB of memory, macOS 27.2.1",
+  "experiments": {
+    "models": {
+      "claim": "speed-models", "date": "2026-12-14", "version": "0.10.0",
+      "method": "Each model was downloaded with the app and wrote an answer of at least 218 tokens. Speed and the highest use of memory were noted. A token is a piece of a word.",
+      "also": "The app had estimated 5.3 GB and 2.9 GB. Both estimates were too high, which is the safer side to be wrong on.",
+      "evidence": [
+        { "file": "docs/BENCHMARKS.md", "says": "0.10.0 models on the bundled runtime (M4 Max 48 GB only; other Macs will be slower)" },
+        { "file": "docs/BENCHMARKS.md", "says": "Generation (≥ 218 tokens)" }
+      ]
+    },
+    "start": {
+      "claim": "speed-start", "date": "2026-12-15", "version": "0.11.0",
+      "method": "The packaged app was opened 20 times. We measured the time until its window was on the screen.",
+      "also": "Only the summary is public. The file with the single measurements is not, so you can’t check them one by one.",
+      "evidence": [{ "file": "docs/BENCHMARKS.md", "says": "Packaged 0.11.0, no model, 200 made-up chats" }]
+    },
+    "idle": {
+      "claim": "issue-idle", "date": "2026-12-15", "version": "0.10.8 and 0.11.0",
+      "method": "The app stood open with its window on the screen, without a model and without a task. We noted how much of the processor it used.",
+      "also": "Helper programs of macOS that draw the window were not counted in the second test. Here too, only the summary is public.",
+      "evidence": [
+        { "file": "docs/BENCHMARKS.md", "says": "Idle processor use 4.2 to 4.4% of one core on screen, above the 2% target (open)" },
+        { "file": "docs/BENCHMARKS.md", "says": "WebKit helpers not measured" }
+      ]
+    },
+    "stop": {
+      "claim": "speed-stop", "date": "2026-12-15", "version": "0.11.0",
+      "method": "The app worked in a made-up test app. We gave the stop signal 30 times while a step was under way, and measured the time until the step was given up.",
+      "evidence": [
+        { "file": "docs/COMPUTER_AGENT.md", "says": "Measured on this Mac (M4 Max, macOS 27.2.1) | median | 95% | worst" },
+        { "file": "docs/TEST_MATRIX.md", "says": "Computer agent (2026-12-15, branch claude/sup-01)" }
+      ]
+    },
+    "knowledge": {
+      "claim": "speed-knowledge", "date": "2026-12-15", "version": "0.13.0",
+      "method": "A made-up PDF with 200 pages was added and searched. Apart from that, 18 questions with a known answer were asked about a few small made-up files.",
+      "also": "For all 18 questions the right passage was among the ones found, for 16 it was the first. In the version before, adding the PDF took 133 seconds.",
+      "evidence": [
+        { "file": "docs/TEST_MATRIX.md", "says": "37 s; right passage 18 of 18, first 16" },
+        { "file": "docs/CHANGELOG.md", "says": "a 200-page PDF: 37 s instead of 133 s" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Tested with 7 small made-up files, not with hundreds of documents" }
+      ]
+    }
+  }
+}

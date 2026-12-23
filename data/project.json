@@ -1,0 +1,10 @@
+{
+  "about": "What the public repositories on GitHub offer, for the page \"Open source and contact\". tools/links.mjs compares it with GitHub. Change it when GitHub changes, never before.",
+  "checked": "2026-12-23",
+  "repositories": {
+    "OpenIteration/DENBOX-AI": { "license": "MIT", "issues": true, "discussions": false, "privateReporting": false,
+      "files": { "LICENSE": true, "SECURITY.md": true, "THIRD_PARTY_NOTICES.md": true, "CONTRIBUTING.md": false, "SUPPORT.md": false, "CODE_OF_CONDUCT.md": false } },
+    "OpenIteration/DENBOX-AI-Website": { "license": "MIT", "issues": true, "discussions": false, "privateReporting": false,
+      "files": { "LICENSE": true, "SECURITY.md": false, "CONTRIBUTING.md": false, "SUPPORT.md": false, "CODE_OF_CONDUCT.md": false } }
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="Inter">
+<rect width="1200" height="630" fill="#FBF8F1"/>
+<text x="80" y="128" font-size="36" font-weight="700" fill="#1E2126">DENBOX AI</text>
+<g font-size="76" font-weight="750" fill="#1E2126" letter-spacing="-2.4"><text x="76" y="290">Private AI</text><text x="76" y="376">that runs on</text><text x="76" y="462">your Mac</text></g>
+<text x="80" y="552" font-size="30" fill="#5B5F67">For Macs with Apple silicon</text>
+<rect x="742" y="96" width="330" height="438" rx="16" fill="#FFFFFF" stroke="#1E2126" stroke-width="4"/>
+<g fill="#D9D3C5"><rect x="786" y="150" width="170" height="16" rx="8"/><rect x="786" y="202" width="242" height="12" rx="6"/><rect x="786" y="234" width="226" height="12" rx="6"/><rect x="786" y="266" width="242" height="12" rx="6"/><rect x="786" y="394" width="242" height="12" rx="6"/><rect x="786" y="426" width="198" height="12" rx="6"/><rect x="786" y="458" width="226" height="12" rx="6"/></g>
+<rect x="772" y="302" width="270" height="68" rx="8" fill="#F5B72B"/><g fill="#1E2126"><rect x="786" y="318" width="242" height="12" rx="6"/><rect x="786" y="342" width="150" height="12" rx="6"/></g>
+<path d="M1042 336H1106" stroke="#1E2126" stroke-width="4"/><circle cx="1126" cy="336" r="26" fill="#1E2126"/><text x="1126" y="347" font-size="30" font-weight="700" fill="#FBF8F1" text-anchor="middle">1</text>
+</svg>

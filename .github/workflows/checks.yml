@@ -1,0 +1,65 @@
+# Builds every pull request from nothing and checks the result. It publishes nothing, needs no secret and may only read.
+# The release data comes from the saved copy in Git, so the same commit always gives the same result.
+# The same commands on your own computer: node tools/gate.mjs <folder of the app>
+name: Checks
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Tests without a network
+        run: node --test test/*.test.mjs
+
+      # The commit must be the one in data/claims.json. A test compares the two.
+      - name: Source of the app at the described release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenIteration/DENBOX-AI
+          ref: 5c8d5638ae576a46f5ae603e0ee8a96c3d148cad
+          path: build/app
+          persist-credentials: false
+
+      - name: Statements match that source
+        run: node tools/claims.mjs build/app && node tools/labels.mjs build/app && node tools/example.mjs build/app
+
+      - name: The memory estimate gives the same figures as that source
+        run: node tools/fit.mjs build/app
+
+      - name: Build the site from the saved release data
+        run: node tools/stage.mjs
+
+      - name: Files, links, places, release data and private data
+        run: node tools/check.mjs
+
+      - name: Walk through every page
+        run: node tools/crawl.mjs
+
+      # Playwright (Apache 2.0) is for this test only. The versions and checksums are in test/tools/package-lock.json.
+      - name: Tools for the browsers
+        run: npm ci --prefix test/tools --ignore-scripts --no-audit --no-fund && node test/tools/node_modules/playwright/cli.js install --with-deps chromium webkit
+
+      - name: From the home page to the download, by keyboard and by touch
+        run: node test/journey.mjs

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "c84a02c131cc8fef4b204766e0c4ac2765f2a290",
+  "app": "5c8d5638ae576a46f5ae603e0ee8a96c3d148cad",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "models": [
     {
@@ -35,7 +35,7 @@
       "source": { "repo": "mlx-community/Qwen3-1.7B-4bit", "commit": "3b1b1768f8f8cf8351c712464f906e86c2b8269e", "url": "https://huggingface.co/mlx-community/Qwen3-1.7B-4bit/tree/3b1b1768f8f8cf8351c712464f906e86c2b8269e", "checked": "2026-12-23" },
       "denbox": {
         "state": "tested",
-        "text": "Downloaded in the app and used for answers with app version 0.10.0. The app suggests it for Macs with 8 GB.",
+        "text": "Downloaded in the app and used for answers with app version 0.10.0. The app suggests it for Macs with 8 GB, but there it may not find enough free memory for an answer.",
         "test": {
           "app": "0.10.0",
           "mac": "M4 Max, 48 GB",
@@ -45,7 +45,8 @@
         "evidence": [
           { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "pinned to commit 3b1b1768f8f8, every file checked, test answer \"ready\", state READY" },
           { "file": "docs/BENCHMARKS.md", "says": "326 tokens/s | 1.2 GB | 2.9 GB (conservative)" },
-          { "file": "models.py", "says": "repo='mlx-community/Qwen3-1.7B-4bit', min_gb=8" }
+          { "file": "models.py", "says": "repo='mlx-community/Qwen3-1.7B-4bit', min_gb=8" },
+          { "file": "docs/KNOWN_ISSUES.md", "says": "With 8 GB, do not count on answers" }
         ]
       }
     },
@@ -341,7 +342,7 @@
       "source": { "repo": "Qwen/Qwen3-0.6B-GGUF", "commit": "23749fefcc72300e3a2ad315e1317431b06b590a", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a", "checked": "2026-12-23", "file": "Qwen3-0.6B-Q8_0.gguf" },
       "denbox": {
         "state": "not-supported",
-        "text": "Version 0.16.0 recognizes this format but cannot run it.",
+        "text": "Version 0.16.3 recognizes this format but cannot run it.",
         "evidence": [
           { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
         ]
@@ -378,7 +379,7 @@
       "source": { "repo": "Qwen/Qwen3-8B-GGUF", "commit": "7c41481f57cb95916b40956ab2f0b139b296d974", "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974", "checked": "2026-12-23", "file": "Qwen3-8B-Q4_K_M.gguf" },
       "denbox": {
         "state": "not-supported",
-        "text": "Version 0.16.0 recognizes this format but cannot run it.",
+        "text": "Version 0.16.3 recognizes this format but cannot run it.",
         "evidence": [
           { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
         ]

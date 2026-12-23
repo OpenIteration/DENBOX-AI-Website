@@ -38,7 +38,7 @@ export function judgeClaims(claims, read, readAsset) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const folder = process.argv[2];
   if (!folder || folder.startsWith('--')) { console.error('Usage: node tools/claims.mjs <clone of OpenIteration/DENBOX-AI> [--assets]'); process.exit(2); }
-  const [claims, { models }] = ['claims', 'models'].map((n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url))));
+  const [claims, { models }, { experiments }, { news }] = ['claims', 'models', 'experiments', 'notices'].map((n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url))));
   const git = (...a) => execFileSync('git', ['-C', folder, ...a], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
   const kept = new Map();
   const read = (f) => { if (!kept.has(f)) { try { kept.set(f, git('show', `${claims.source.commit}:${f}`)); } catch { kept.set(f, null); } } return kept.get(f); };
@@ -51,8 +51,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     }
     readAsset = (n) => texts[n];
   }
-  const bad = [...judgeClaims(claims, read, readAsset), ...models.flatMap((m) => judgeEvidence(m.id, m.denbox.evidence, claims.source.tag, read, readAsset))];
+  const bad = [...judgeClaims(claims, read, readAsset), ...Object.entries(experiments).flatMap(([id, x]) => judgeEvidence(`experiment ${id}`, x.evidence, claims.source.tag, read, readAsset)), ...models.flatMap((m) => judgeEvidence(m.id, m.denbox.evidence, claims.source.tag, read, readAsset))];
+  bad.push(...(news[claims.source.tag] ?? []).flatMap((p) => p.changes).flatMap((c) => judgeEvidence(`news "${c.text}"`, c.evidence, claims.source.tag, read, readAsset)));
   const all = Object.values(claims.claims), count = (s) => all.filter((c) => c.state === s).length;
-  console.log(bad.length ? bad.join('\n') : `OK: ${all.length} statements (${Object.keys(claims.states).map((s) => `${count(s)} ${s}`).join(', ')}) and ${models.length} models match ${claims.source.tag}, commit ${claims.source.commit.slice(0, 7)}${readAsset ? '' : '. Release attachments were not read'}`);
+  console.log(bad.length ? bad.join('\n') : `OK: ${all.length} statements (${Object.keys(claims.states).map((s) => `${count(s)} ${s}`).join(', ')}), ${models.length} models and ${Object.keys(experiments).length} experiments match ${claims.source.tag}, commit ${claims.source.commit.slice(0, 7)}${readAsset ? '' : '. Release attachments were not read'}`);
   process.exitCode = bad.length ? 1 : 0;
 }

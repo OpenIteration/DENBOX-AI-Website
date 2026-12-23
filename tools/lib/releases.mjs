@@ -122,6 +122,21 @@ export function offer(rel, approved) {
   return { ok: true, reasons, file: { name: want, url: dmg.browser_download_url, size: dmg.size, sha256 }, review };
 }
 
+/** Every reviewed release has to match the saved copy. Otherwise its button would vanish without a word. A release that nobody has reviewed yet is no problem here. */
+export function judgeApproved(data, approved, now = Date.now()) {
+  const saved = readSnapshot(data, now);
+  if (!saved) return ['data/releases.json: the saved copy cannot be used'];
+  const current = Object.values(choose(saved.releases)).filter(Boolean);
+  return approved.flatMap((review) => {
+    const rel = saved.releases.find((r) => r.tag_name === review.tag);
+    if (!rel) return [`data/releases.json: ${review.tag} is reviewed but not in the saved copy`];
+    // Only the newest release of a channel is asked for its commit and for what the server offers.
+    const file = rel.assets.find((a) => a.name === dmgName(rel)), reasons = current.includes(rel) ? offer(rel, approved).reasons : !file ? [`no file named ${dmgName(rel)}`]
+      : [file.digest !== null && file.digest !== `sha256:${review.sha256}` && 'the checksum differs from the reviewed one', file.size !== review.size && 'the size differs from the reviewed one'].filter(Boolean);
+    return reasons.length ? [`data/releases.json: ${review.tag}: ${reasons.join('; ')}`] : [];
+  });
+}
+
 // ---------- network ----------
 
 /** Asks GitHub for the published releases. Throws Unreachable if any needed answer is missing. */

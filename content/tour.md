@@ -1,64 +1,158 @@
 ---
-title: Tour
-description: Three short examples of DENBOX AI at work: choosing a model, finding a passage in a document and approving an action.
-claims: memory-estimate model-hub knowledge computer-use browse no-model-code
+title: A short tour with examples
+description: Worked examples with an invented project: ask about a file, trace an answer to its page, keep a project together, approve an action.
+claims: local-chat free-memory attachments knowledge projects chats computer-use browse coding-agent tools
 toc: yes
 ---
 # A short tour
 
-::lead Three situations, step by step. The people and documents in them are made up. The words in bold are the ones you see in the app.
+::lead Three steps to begin with, then more examples. The people, projects and documents in them are made up. The words in bold are the ones you see in the app.
 
-## Choose a model that fits
-
-Mara opens the app for the first time. It has no AI model yet, so it can’t answer anything. The start screen offers three ways: a recommended model, a list to browse, or a cloud service.
-
-1. She looks at **Recommended local AI**. The app has read how much memory her Mac has and suggests one model for it.
-2. Next to the model she sees the download size, the memory it is estimated to need, and its license.
-3. She presses **Download and set up**. She can pause the download and continue later.
-4. The app compares every file with the checksum its publisher lists. Then it asks the model a test question.
-5. Now she can chat, also without an internet connection.
-
-:::note
-**If a model is too big**, the app says so and names both numbers: the memory the model needs and the memory the Mac has. A smaller model is the better choice then.
+:::guide
+[Choose a model](#choose-a-model) | The app looks at your Mac and suggests models that fit.
+[Find a passage in your documents](#find-a-passage-in-your-documents) | The answer names the file and the page, so you can check it yourself.
+[Approve an action on your Mac](#approve-an-action-on-your-mac) | The app asks before it presses or types. You can say no.
 :::
 
-::claims model-hub memory-estimate no-model-code
+## Choose a model
 
-[More about choosing a model](page:models)
+::chapter 1
+
+The app can’t answer without a model, so this comes first. The app looks at your Mac and suggests some that fit. [How to set one up](page:start#set-up-a-recommended-model)
+
+Every answer also needs free memory: about 4 GB with the smallest recommended model, more with a larger one. [How much is enough](page:fit)
+
+Most examples on this page work with any model on your Mac. Some need one that can also read pictures.
+
+| You want to | Model you need |
+| --- | --- |
+| Chat, or ask about a text, PDF or Office file | Any model on your Mac |
+| Get answers from your documents, with the page | Any model on your Mac. The app refuses cloud models here |
+| Ask about a picture | A model on your Mac that reads text and pictures |
+| Let the app work in other Mac apps, on the web or in a project folder | A model on your Mac that reads text and pictures |
+
+Under **Preferences**, then **Model**, the app shows next to each model whether it reads “text” or “text and pictures”. A small model makes more mistakes than a large one.
+
+[Compare the models](page:models#compare-models)
+
+::steps 1
 
 ## Find a passage in your documents
 
-Jon has a 40-page rental contract and one question: how early must he give notice?
+::chapter 2
 
-1. He opens **Preferences**, then **Knowledge**, and adds the PDF. The app makes a copy for itself. The original isn’t changed.
+Osric has the project brief as a PDF with four pages. He remembers 12 March, but somebody told him that the deadline has changed.
+
+1. He opens **Preferences**, then **Knowledge**, presses **Add files…** and chooses `brief.pdf`. The app makes a copy for itself. The original isn’t changed.
 2. In the chat he switches on **Knowledge** below the message box and asks his question.
-3. The answer carries small numbers. Under it, **Sources** lists the file and the page for each number.
-4. He opens the page and reads the sentence himself.
+3. The answer carries a number after each statement. Under it, **Sources** lists the file and the page.
+4. He opens the file at that page and reads the sentence himself.
 
-If the contract said nothing about it, the answer would tell him so.
+::trace
+
+::screenshot answer
+
+Choose [1] in the answer above to jump to the sentence it comes from, and the sentence to jump back.
+
+**Why the page matters.** Page 1 of the same file still says: “The deadline is Friday 12 March 2027.” Only page 3 says that it moved. If an answer names page 1 here, you see at once that it is out of date.
+
+**When the documents don’t tell.** Ask “Which company insures the footbridge?” and there is nothing to find in this file. The app tells the model to say exactly that. If an answer names no source, the app writes below it: “This answer cites no passage.”
 
 :::note
 **Always look at the source for something that matters.** The app checks that numbers and quotations really appear in the passage. It can’t check whether the answer understood the passage correctly.
 :::
 
-::claims knowledge attachments scanned-text
+::claims knowledge
+
+::steps 2
 
 ## Approve an action on your Mac
 
-Lea wants to add a note in another app and lets DENBOX AI do it.
+::chapter 3
 
-1. She chooses **Task in Mac apps** for this one message and writes what she wants. A normal message never starts this.
-2. The app asks whether it may use the other app at all. Then it reads the buttons and fields there and proposes a step, for example to press “New note”.
-3. A question appears with the exact button and the exact text. Nothing has happened yet.
-4. She approves it, or she says no. If she says no, the app doesn’t look for a way around it.
-5. At the end the app shows a list of what was done, what was refused and what it couldn’t confirm.
+Mirela wants a note about the crane in the team’s planner, an app on her Mac. She lets DENBOX AI type it.
 
-She can press Stop at any time, or Control-Option-Command-period from any app.
+1. Below the message box she opens the menu **Let the agent work in Mac apps or on the web** and chooses **Task in Mac apps**. This counts for one message only. A normal message never starts such a task.
+2. She writes: “Put a note in Quay Planner: the crane comes on 9 February, the quay is closed to cars until noon.”
+3. From now on the app asks her before it uses the other app, types or presses something.
 
-:::note
-**This part is a preview.** It has been tried in a few apps only, and it needs two macOS permissions. Leave them off if you don’t want to use it. Everything else keeps working.
+:::approvals
+### Let the agent use Quay Planner?
+answer: approved
+The question says what a yes means: the app can then read everything in the windows of Quay Planner during this task, also private content. She presses **Allow this app**.
+
+### Type into “Note” in Quay Planner?
+answer: approved
+Below the question she sees the exact text. She presses **Type it**. Then the app looks at the field again. The text is there, so the step is marked **Confirmed**.
+
+### Press “Send to everyone” in Quay Planner?
+answer: declined
+She wanted a note, not a message to the whole team. She presses **Decline**. The button is not pressed, and the step is marked **Declined**.
 :::
 
-::claims computer-use browse coding-agent
+::screenshot approval
 
-[Which permissions the app asks for](page:permissions)
+**What a no does in the app.** The step isn’t done, and the app doesn’t ask for it again in this task. If you write under **What should change? (optional)** what you want instead, it can come back with a different proposal. The task itself may go on with other steps, and the app asks before them too.
+
+**How to end everything.** Press **Stop**, or Control-Option-Command-period from any app. The app begins no further step, but a click that has already begun can still go out. With **Pause** you can work in the app yourself and then press **Continue**.
+
+**Being asked less often.** For ordinary buttons you can allow the rest of a task at once. For buttons such as Send, Save or Delete the app always asks.
+
+:::note
+**This part is a preview.** It has been tried in a few apps only, and it needs a macOS permission. Leave it off if you don’t want to use it. Everything else keeps working. [Which permissions the app asks for](page:permissions)
+:::
+
+::claims computer-use browse
+
+::steps 3
+
+## Ask about a file
+
+Mirela has notes from a meeting, `meeting.txt`, and wants to know one thing.
+
+1. She presses **Attach** below the message box and chooses the file. The app reads it only when she sends the message.
+2. She types “When is the crane booked?” and presses **Send**.
+3. The model reads the text of the file together with her question. The notes say: “The crane is booked for 9 February at seven in the morning.” That is what the answer should say.
+
+This is good for one file and one chat. The app adds no source to the answer. If you want one, or have many documents, use Knowledge.
+
+::claims local-chat attachments scanned-text
+
+## Keep a project together
+
+Everything about Lantern Quay should be in one place.
+
+1. Osric presses **New project** in the sidebar and types the name. A new chat in this project opens.
+2. An older chat belongs there too. He opens its menu, chooses **Move to project** and picks the name.
+3. The sidebar now shows both chats together under the name of the project.
+
+A project groups chats. Knowledge is separate from it: the documents there are for all chats in which you switch it on.
+
+::claims projects chats
+
+## Let it work on code
+
+The coding agent works in a project folder that you open under **Code**. You choose how much it may do:
+
+| Mode | What it does with files | When it asks |
+| --- | --- | --- |
+| **Ask** and **Plan** | Only reads | Not needed |
+| **Edit** | Shows each change first | Before each change |
+| **Agent** | Writes changes right away. **Undo these changes** brings the files back | Before each command and each call of a connected tool |
+
+Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network and can’t reach your other files. In the project it can’t read files with the usual names for passwords and keys, such as `.env`. Undo doesn’t cover files that a command changed, so read it before you say yes. You can also allow exactly this command for the rest of the task.
+
+::claims coding-agent
+
+## Add tools and plugins
+
+A plugin is a folder with instructions, ready-made prompts and connections to other tools. The app doesn’t download any. You add a folder you already have.
+
+1. Open **Preferences**, then **Plugins**, and press **Add from a folder**. The app lists what is inside before it adds anything.
+2. Press **Add, switched off**. The plugin does nothing until you switch it on.
+3. Its connections are listed under **Tools**. Every tool in them starts off too. Switch on only what you need.
+4. When the coding agent wants to use a tool, you see everything it would send. You press **Use once** or **Decline**. After a no you aren’t asked again about the same content in this task.
+
+If a tool changes after you allowed it, the app refuses it until you have looked at it again.
+
+::claims tools

@@ -1,10 +1,10 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. v0.16.0, v0.16.1 and v0.16.2 were taken off this list on purpose (data/notices.json): the first two have security problems, and all three contain parts whose licenses their notes named wrongly or not at all.",
   "releases": [
     {
-      "tag": "v0.16.0",
-      "sha256": "5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643",
-      "size": 329904640,
+      "tag": "v0.16.3",
+      "sha256": "aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364",
+      "size": 281847808,
       "signed": false,
       "notarized": false,
       "chip": "Apple silicon (M1 or later)",

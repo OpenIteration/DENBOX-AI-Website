@@ -1,0 +1,8 @@
+{
+  "about": "Made-up files for the tests: test patterns. Never published. tools/stage.mjs --media test/media builds a website with them.",
+  "madeUp": true,
+  "film": { "title": "Test film", "text": "Three seconds of a test pattern.", "seconds": 3, "version": "v0.16.3", "width": 640, "height": 360, "video": ["film.mp4"], "poster": "poster.webp", "captions": "film-en.vtt", "transcript": "film.md", "tone": true },
+  "screenshots": {
+    "answer": { "light": "shot-light.webp", "dark": "shot-dark.webp", "width": 800, "height": 500, "alt": "Test pattern with colored bars", "caption": "Stands for a picture of an answer with its source.", "version": "v0.16.3" }
+  }
+}

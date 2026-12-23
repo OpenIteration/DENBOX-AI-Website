@@ -1,31 +1,42 @@
-/* The only place with colours, sizes and spacing. Neutral on purpose until the design specification is approved.
-   Names follow that specification, so its values can replace these without touching site.css. */
+/* The only place with colours, sizes and spacing.
+   Yellow is for the one main action and always carries dark text. Cyan is for focus and live information.
+   Every pair of text and ground is measured in test/design.test.mjs and shown on the style page. */
 :root {
   color-scheme: light dark;
-  --bg: #fafafa;
-  --side: #f0f1f2;
+  --bg: #fbf8f1;
+  --side: #f0eadd;
   --card: #ffffff;
-  --text: #1d2024;
-  --muted: #565b63;
-  --line: #d9dbdf;
-  --control: #24282e;
-  --control-hover: #3d434c;
-  --on-control: #ffffff;
-  --link: #1b4f8f;
-  --focus: #1b6ac9;
+  --stage: #f1e8d9;
+  --text: #1e2126;
+  --muted: #5b5f67;
+  --line: #1e212626;
+  --veil: #1e212640;
+  --control: #f5b72b;
+  --control-hover: #e9a817;
+  --control-edge: #8a5f00;
+  --on-control: #1b1d21;
+  --live: #00677a;
+  --focus: #00798f;
   --ok: #1d6b45;
   --wait: #7a5200;
-  --wait-bg: #fdf4df;
+  --wait-bg: #fdf1d3;
+  --problem: #a92b26;
   --offline: #555b66;
+  --part-1: #3a3f48;
+  --part-2: #7d828c;
+  --part-3: #b9b4a8;
+  --shadow: 0 1px 3px #2a210e14, 0 2px 5px #2a210e0a;
 
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-large: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
   --size-small: .875rem;
   --size-body: 1.0625rem;
   --size-lead: clamp(1.1875rem, 1.1rem + .5vw, 1.4375rem);
   --size-h3: 1.1875rem;
   --size-h2: clamp(1.4375rem, 1.3rem + .6vw, 1.75rem);
-  --size-h1: clamp(2rem, 1.55rem + 1.9vw, 3.25rem);
+  --size-h1: clamp(2.125rem, 1.6rem + 2.1vw, 3.375rem);
+  --size-hero: clamp(2.625rem, 1.7rem + 3.7vw, 4.75rem);
 
   --s1: .25rem;
   --s2: .5rem;
@@ -35,6 +46,7 @@
   --s6: 2rem;
   --s7: 3rem;
   --s8: 4.5rem;
+  --s9: 7rem;
   --radius: 13px;
   --radius-control: 9px;
   --text-width: 42rem;
@@ -42,20 +54,28 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17191c;
-    --side: #101214;
-    --card: #212428;
-    --text: #eeeff1;
-    --muted: #abb0b8;
-    --line: #383c43;
-    --control: #eeeff1;
-    --control-hover: #ffffff;
-    --on-control: #17191c;
-    --link: #9cc4f5;
-    --focus: #7db4ff;
+    --bg: #16181c;
+    --side: #101215;
+    --card: #212429;
+    --stage: #0a1018;
+    --text: #f3f0e8;
+    --muted: #a9adb5;
+    --line: #f3f0e82b;
+    --veil: #00000073;
+    --control: #ffc53d;
+    --control-hover: #ffd366;
+    --control-edge: #ffc53d;
+    --on-control: #1b1d21;
+    --live: #53ddf0;
+    --focus: #53ddf0;
     --ok: #74d3a3;
-    --wait: #f0c56b;
+    --wait: #f3c25a;
     --wait-bg: #2d2718;
+    --problem: #ff938b;
     --offline: #b4b9c3;
+    --part-1: #d9d5cb;
+    --part-2: #969ba5;
+    --part-3: #5d626c;
+    --shadow: 0 0 0 1px #f3f0e814;
   }
 }

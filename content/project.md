@@ -1,0 +1,36 @@
+---
+title: Open source and contact
+description: Where to find the source code and the license of DENBOX AI, how to ask a question or take part, and how to report a security problem.
+claims: open-source
+toc: yes
+---
+# Open source and contact
+
+::lead Anyone can read, use and change the source code. Questions and ideas go to GitHub, where everyone can read them. Details of a security problem don’t belong there.
+
+## Source code and license
+
+| What | App | This website |
+| --- | --- | --- |
+| Source code | [DENBOX-AI](https://github.com/OpenIteration/DENBOX-AI) | [DENBOX-AI-Website](https://github.com/OpenIteration/DENBOX-AI-Website) |
+| License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) |
+
+The app also contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/main/THIRD_PARTY_NOTICES.md), which keeps its own licenses. [Where the license texts are](page:downloads#what-you-get). AI models are not part of the app. [Every model has a license of its own](page:models#licenses).
+
+## Get help
+
+1. Look for your question on the [Help](page:help) page.
+2. Look at the [open issues](https://github.com/OpenIteration/DENBOX-AI/issues). Perhaps somebody has asked already.
+3. If not, open a new issue there. [What to write](page:help#report-a-problem)
+
+You need a free GitHub account to write. Issues are public, so leave out chats, documents, passwords and tokens. There is no other address for support, and we can’t promise how fast an answer comes.
+
+## Report a security problem
+
+::outdated short
+
+::security
+
+## Take part
+
+::contributing
