@@ -1,0 +1,16 @@
+{
+  "about": "Releases a person has reviewed for this website. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md.",
+  "releases": [
+    {
+      "tag": "v0.16.0",
+      "sha256": "5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643",
+      "size": 329904640,
+      "signed": false,
+      "notarized": false,
+      "chip": "Apple silicon (M1 or later)",
+      "minimumMacOS": "14",
+      "testedOn": "M4 Max with 48 GB of memory, macOS 27",
+      "reviewed": "2026-12-23"
+    }
+  ]
+}

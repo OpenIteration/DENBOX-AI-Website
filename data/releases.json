@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "repository": "OpenIteration/DENBOX-AI",
+  "verifiedAt": "2026-12-23T07:23:22.799Z",
+  "releases": [
+    {
+      "tag_name": "v0.16.0",
+      "name": "DENBOX AI v0.16.0 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-17T06:14:44.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.16.0",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 6137,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/BUILD_VERIFICATION.md",
+          "digest": "sha256:f4865a47b7c53847f359fd26b2a1aacb4c0146198aa105e36283c73aaeb1c636"
+        },
+        {
+          "name": "DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg",
+          "size": 329904640,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643"
+        },
+        {
+          "name": "DENBOX-AI-v0.16.0-SBOM.cdx.json",
+          "size": 45387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/DENBOX-AI-v0.16.0-SBOM.cdx.json",
+          "digest": "sha256:76496d6a59d2dacd1d5f408624646a20fb1b57ac1cbfa5f0d3a29888cde88fbd"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 3584,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/RELEASE_NOTES.md",
+          "digest": "sha256:9a43eb951170590f6e48cbc46fcb7d1e8fe4cc58517ba31d39d85cde1dda1f47"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 216,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/SHA256SUMS.txt",
+          "digest": "sha256:9bc74a337b8f2669e3645905de96e65b5f74d20045839f817078a8cdd62d7b46"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 1748,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:544eec47a39d9cf43df92c6260fb824299ef8c22abfa427d9743ae7ed6b3c3f6"
+        }
+      ],
+      "notes": {
+        "changes": "- **Check a model folder**: Preferences → Models reads any model folder without running anything and lists every problem, each with what to do.\n- **Safer diagnostic reports**: tokens, passwords, e-mail addresses and personal folder names are removed.\n- **Remove data from this Mac**: choose what to move to the Trash. Uninstalling the app keeps your data.\n- **Back up and restore** your chats, files, cases and knowledge documents, checked file by file.\n- The About page states the licence. Full list: docs/CHANGELOG.md.",
+        "limits": "- Unsigned and not notarized (see above). Signing needs an Apple Developer Program membership, which the project does not have yet.\n- No automatic updates. To update, download a newer release and replace the app; your data folder is kept.\n- Picture, video and speech engines are optional and are not included in this download.\n- Voice chat: rarely, if the speech helper ends at the same moment voice chat is stopped, the session may not close and voice chat stays busy until DENBOX AI is restarted. Found by CI after this build; fixed for the next version.\n- Test results for this exact build are in `BUILD_VERIFICATION.md`, attached to this release."
+      },
+      "commit": "c84a02c131cc8fef4b204766e0c4ac2765f2a290",
+      "checksums": {
+        "DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg": "5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643",
+        "DENBOX-AI-v0.16.0-SBOM.cdx.json": "76496d6a59d2dacd1d5f408624646a20fb1b57ac1cbfa5f0d3a29888cde88fbd"
+      },
+      "servedSize": 329904640
+    }
+  ]
+}

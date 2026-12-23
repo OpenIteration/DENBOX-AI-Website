@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary } from '../tools/lib/releases.mjs';
+import { answer, github, release, review, COMMIT, HASH, NOW, OTHER, SIZE } from './github.mjs';
+
+const approved = [review('v0.16.0'), review('v0.17.0'), review('v1.0.0', { signed: true, notarized: true })];
+const live = (list, options, ok = approved) => collect({ snapshot: null, approved: ok, live: true, fetch: github(list, options), now: NOW });
+/** What must be true whenever something is wrong: no file, but the reasons and the release page. */
+const refused = (r, word) => { assert.equal(r.offer.ok, false); assert.equal(r.offer.file, undefined); assert.match(r.offer.reasons.join('; '), word); };
+
+test('a good preview is offered with name, size and checksum', async () => {
+  const s = await live([release('v0.16.0')]);
+  assert.equal(s.state, 'live'); assert.equal(s.stable, null);
+  assert.deepEqual(s.preview.offer.file, { name: 'DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg', url: 'https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.0/DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg', size: SIZE, sha256: HASH });
+});
+test('only a stable release', async () => {
+  const s = await live([release('v1.0.0', { prerelease: false })]);
+  assert.equal(s.preview, null); assert.equal(s.stable.offer.ok, true);
+});
+test('stable and preview are chosen separately', async () => {
+  const s = await live([release('v0.17.0'), release('v1.0.0', { prerelease: false }), release('v1.1.0-beta.1')]);
+  assert.equal(s.stable.tag_name, 'v1.0.0'); assert.equal(s.preview.tag_name, 'v1.1.0-beta.1');
+  refused(s.preview, /not reviewed/);
+});
+test('a preview older than the stable release is not offered next to it', async () => {
+  const s = await live([release('v0.17.0'), release('v1.0.0', { prerelease: false })]);
+  assert.equal(s.preview, null); assert.equal(s.history.length, 2);
+});
+test('no releases', async () => { const s = await live([]); assert.deepEqual([s.state, s.stable, s.preview, s.history.length], ['live', null, null, 0]); });
+test('drafts are dropped, also when they are the newest', async () => {
+  const s = await live([release('v0.18.0', { draft: true }), release('v0.16.0')]);
+  assert.equal(s.preview.tag_name, 'v0.16.0'); assert.equal(s.history.length, 1);
+  const { draft, ...unclear } = release('v0.18.0'); assert.equal(readRelease(unclear, NOW), null);
+});
+test('order: by version, not by list, spelling or late publishing', () => {
+  const sorted = ['v0.9.0', 'v0.10.0-beta.2', 'v0.10.0-beta.10', 'v0.10.0-rc.1', 'v0.10.0', 'v0.16.0', 'v1.0.0'];
+  assert.deepEqual([...sorted].reverse().sort(compareTags), sorted);
+  const list = [release('v0.9.0', { at: '2027-01-30T00:00:00Z' }), release('v0.16.0'), release('v0.10.0')];
+  assert.equal(choose(list).preview.tag_name, 'v0.16.0');
+});
+test('a version with a suffix is never the stable one', () => {
+  assert.equal(choose([release('v1.0.0-rc.1', { prerelease: false })]).stable, null);
+});
+test('unusual tags and future dates are ignored', () => {
+  for (const tag of ['0.16.0', 'v0.16', 'windows-0.1.0', 'latest', 'v0.16.0/../../x', 'v01.0.0', 'v0.16.0\n']) assert.equal(readRelease(release(tag), NOW), null, tag);
+  assert.equal(readRelease(release('v0.16.0', { at: '2030-01-01T00:00:00Z' }), NOW), null);
+  assert.equal(readRelease(release('v0.16.0', { at: 'soon' }), NOW), null);
+});
+test('another repository is refused, also with the same name', async () => {
+  for (const repo of ['somebody/DENBOX-AI', 'OpenIteration/denbox-ai', 'OpenIteration/DENBOX-AI-Website']) {
+    assert.equal(readRelease(release('v0.16.0', { repo }), NOW), null, repo);
+    const mixed = release('v0.16.0'); mixed.assets = release('v0.16.0', { repo }).assets;
+    refused((await live([mixed])).preview, /no file named/);
+  }
+  const lookalike = release('v0.16.0');
+  lookalike.assets[0].browser_download_url = lookalike.assets[0].browser_download_url.replace('github.com', 'github.com.example.org');
+  refused((await live([lookalike])).preview, /no file named/);
+});
+test('a file of another version is refused', async () => {
+  refused((await live([release('v0.16.0', { name: 'DENBOX-AI-v0.15.0-macOS-arm64-Developer-Preview.dmg' })])).preview, /no file named/);
+  const old = release('v0.16.0'); old.assets[0].browser_download_url = old.assets[0].browser_download_url.replace('download/v0.16.0', 'download/v0.15.0');
+  refused((await live([old])).preview, /no file named/);
+});
+test('missing checksum: neither digest nor file', async () => {
+  refused((await live([release('v0.16.0', { digest: null, sums: null })])).preview, /no checksum/);
+  refused((await live([release('v0.16.0', { digest: null })], { sums: 'nothing useful' })).preview, /no checksum/);
+});
+test('the checksum file alone, or the digest alone, is enough', async () => {
+  assert.equal((await live([release('v0.16.0', { digest: null })])).preview.offer.ok, true);
+  assert.equal((await live([release('v0.16.0', { sums: null })])).preview.offer.ok, true);
+  assert.equal((await live([release('v0.16.0', { digest: null, sums: 'DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg.sha256' })])).preview.offer.ok, true);
+});
+test('two different checksums are refused', async () => {
+  refused((await live([release('v0.16.0', { digest: `sha256:${OTHER}` })])).preview, /differs/);
+});
+test('a wrong size is refused', async () => {
+  refused((await live([release('v0.16.0')], { served: SIZE - 1 })).preview, /offers 329999999 bytes instead/);
+  refused((await live([release('v0.16.0', { size: SIZE + 5 })], { served: SIZE + 5 })).preview, /size differs from the reviewed one/);
+  refused((await live([release('v0.16.0', { size: 12 })], { served: 12 })).preview, /unlikely size/);
+});
+test('a file that is gone, a tag without a commit, two disk images', async () => {
+  refused((await live([release('v0.16.0')], { served: null })).preview, /offers no bytes/);
+  refused((await live([release('v0.16.0')], { commit: null })).preview, /no known commit/);
+  const two = release('v0.16.0'); two.assets.push({ ...two.assets[0], name: 'Other.dmg', browser_download_url: two.assets[0].browser_download_url.replace(/[^/]+$/, 'Other.dmg') });
+  refused((await live([two])).preview, /more than one/);
+});
+test('review: unknown release, changed file, unsigned stable release', async () => {
+  refused((await live([release('v0.16.0')], {}, [])).preview, /not reviewed/);
+  refused((await live([release('v0.16.0')], {}, [review('v0.16.0', { sha256: OTHER })])).preview, /reviewed one/);
+  refused((await live([release('v1.0.0', { prerelease: false })], {}, [review('v1.0.0')])).stable, /must be signed and notarized/);
+});
+test('all pages of the list are read', async () => {
+  const many = Array.from({ length: 230 }, (_, i) => release(`v0.1.${i}`)); many.push(release('v0.16.0'));
+  const fetch = github(many), data = await fetchReleases({ fetch, now: NOW });
+  assert.equal(data.releases.length, 231); assert.equal(data.releases[0].tag_name, 'v0.16.0');
+  assert.equal(fetch.asked.filter((a) => a.url.includes('/releases?')).length, 3);
+});
+
+const saved = () => ({ schema: 1, repository: 'OpenIteration/DENBOX-AI', verifiedAt: '2027-01-15T08:00:00Z',
+  releases: [{ ...release('v0.16.0'), commit: COMMIT, servedSize: SIZE, checksums: { 'DENBOX-AI-v0.16.0-macOS-arm64-Developer-Preview.dmg': HASH }, notes: { changes: '', limits: '' } }] });
+const failures = {
+  'no network': () => { throw new TypeError('fetch failed'); },
+  'no answer in time': () => { throw new DOMException('late', 'TimeoutError'); },
+  'rate limit': () => answer(403, '{"message":"API rate limit exceeded"}'),
+  'too many requests': () => answer(429, ''),
+  'server error': () => answer(502, '<html>'),
+  'half an answer': () => answer(200, '[{"tag_name":"v0.1'),
+  'not a list': () => answer(200, '{"message":"hello"}'),
+  'moved repository': () => answer(301, null, { location: 'https://api.github.com/repositories/1/releases' }),
+  'redirect to another host': () => answer(302, null, { location: 'https://example.org/releases' }),
+  'redirect without encryption': () => answer(302, null, { location: 'http://api.github.com/x' }),
+  'huge answer': () => answer(200, new Uint8Array(3_000_000)),
+  'huge answer by its own account': () => answer(200, '[]', { 'content-length': '99999999' }),
+};
+for (const [name, fail] of Object.entries(failures)) test(`fallback to the saved copy: ${name}`, async () => {
+  const log = [];
+  const s = await collect({ snapshot: saved(), approved, live: true, now: NOW, log: (l) => log.push(l), fetch: github([], { override: (u) => (u.includes('/releases?') || u.includes('repositories') ? fail() : undefined) }) });
+  assert.equal(s.state, 'saved'); assert.equal(s.verifiedAt, '2027-01-15T08:00:00.000Z'); assert.equal(s.preview.offer.ok, true); assert.equal(log.length, 1);
+});
+test('an outage in the middle also leads to the saved copy, never to half a result', async () => {
+  for (const part of ['/commits/', 'SHA256SUMS', 'macOS-arm64']) {
+    const s = await collect({ snapshot: saved(), approved, live: true, now: NOW, fetch: github([release('v0.17.0')], { override: (u) => (u.includes(part) ? answer(503, '') : undefined) }) });
+    assert.equal(s.state, 'saved', part); assert.equal(s.preview.tag_name, 'v0.16.0');
+  }
+});
+test('a repository that is no longer public offers nothing, even with a saved copy', async () => {
+  const s = await collect({ snapshot: saved(), approved, live: true, now: NOW, fetch: github([], { override: () => answer(404, '{}') }) });
+  assert.equal(s.state, 'live'); assert.equal(s.preview, null);
+});
+test('a withdrawn release disappears, even with a saved copy', async () => {
+  const s = await collect({ snapshot: saved(), approved, live: true, now: NOW, fetch: github([]) });
+  assert.equal(s.preview, null);
+});
+test('an unusable saved copy offers nothing', async () => {
+  for (const bad of [null, {}, { ...saved(), schema: 2 }, { ...saved(), repository: 'somebody/DENBOX-AI' }, { ...saved(), verifiedAt: 'yesterday' }, { ...saved(), verifiedAt: '2031-01-01' }]) {
+    const s = await collect({ snapshot: bad, approved, now: NOW }); assert.deepEqual([s.state, s.stable, s.preview], ['none', null, null]);
+  }
+});
+test('a saved copy is checked like an answer from GitHub', () => {
+  const edited = saved(); edited.releases[0].assets[0].browser_download_url = 'https://example.org/DENBOX.dmg';
+  assert.equal(summary(readSnapshot(edited, NOW), approved, 'saved').preview.offer.ok, false);
+  const drafted = saved(); drafted.releases[0].draft = true;
+  assert.equal(summary(readSnapshot(drafted, NOW), approved, 'saved').preview, null);
+});
+test('the token goes to api.github.com only', async () => {
+  const fetch = github([release('v0.16.0')]); await fetchReleases({ fetch, token: 'not-a-real-token', now: NOW });
+  const api = fetch.asked.filter((a) => a.url.startsWith('https://api.github.com/')), rest = fetch.asked.filter((a) => !a.url.startsWith('https://api.github.com/'));
+  assert.ok(api.length >= 2 && api.every((a) => a.headers.authorization)); assert.ok(rest.length >= 2 && rest.every((a) => !a.headers.authorization && !JSON.stringify(a).includes('not-a-real-token')));
+});
+test('checksum files', () => {
+  assert.deepEqual(readChecksums(`${HASH}  a.dmg\r\n${OTHER.toUpperCase()} *b.zip\nshort  c\n${HASH}  ../d\n`), { 'a.dmg': HASH, 'b.zip': OTHER });
+  assert.deepEqual(readChecksums(`${HASH}  a.dmg\n${OTHER}  a.dmg\n`), {});
+});
+test('only two parts of the notes are used, and foreign links become words', () => {
+  const n = readNotes('Intro <script>\r\n\r\n## What is new in 9\r\n- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\r\n- Two [bad](https://example.org/x)\r\n\r\n## Other\r\nno\r\n\r\n## Known limitations\r\n- Three\u202e\u200b');
+  assert.deepEqual(n, { changes: '- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\n- Two bad', limits: '- Three' });
+  assert.ok(readNotes('## What is new\n' + 'x'.repeat(1e6)).changes.length <= 4000);
+});
+test('the copy in Git offers v0.16.0 exactly as reviewed', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
+  const s = summary(readSnapshot(read('releases.json')), read('approved-releases.json').releases, 'saved');
+  assert.equal(s.stable, null);
+  assert.equal(s.preview.offer.file.sha256, '5d4976c246616541650ae9278f7a5ce8baea46147d8f6d7d65a1ccdbbda7a643');
+  assert.equal(s.preview.offer.file.size, 329904640); assert.equal(s.preview.offer.review.signed, false);
+});
