@@ -39,6 +39,12 @@ The star also read as a pair of antennae, and its thin fins lost their tips.
 
 The test also takes away one fin at a time and has to notice it.
 
-**Keep it so.** No wheel, no tracks, no antenna, no hazard stripes, no second eye. These would make him look like robots that exist already. A person should compare him with other characters before he is published.
+**Keep it so.** No wheel, no tracks, no antenna, no hazard stripes, no second eye. These would make him look like robots that exist already.
+
+**Compared with other characters.** On 23 December 2026 the project compared him with well-known robots from games and films, from descriptions and pictures on public pages. The owner chose this look afterwards. Small screen robots were not compared one by one, and nobody outside the project was asked.
+
+**The name.** Denbo was looked up on the same day in the App Store, PyPI, npm, on GitHub and on the web, but in no trademark register. The App Store, PyPI and npm had nothing of that name. On GitHub a few small projects have it.
+
+Both are our own look around, not legal advice.
 
 **Not measured:** whether people who see the small icon recognize him, and whether the icon says "hovering". The gap below the cube is visible in the large drawings only.
