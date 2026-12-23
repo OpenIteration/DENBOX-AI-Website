@@ -1,0 +1,253 @@
+---
+title: Help and answers
+description: Answers for setting up DENBOX AI, slow answers, failed downloads, missing permissions, lost chats, updates and backups.
+claims: requirements free-memory model-hub no-updates backup remove-data diagnostics no-media-engines
+toc: yes
+---
+# Help
+
+::lead Find your question below. All answers are for version 0.16.3, the developer preview.
+
+:::ask
+[How do I set up a model?](#set-up-a-model)
+[It says that a model needs more memory. What helps?](#it-says-that-a-model-needs-more-memory)
+[Why are the answers slow?](#answers-are-slow)
+[Why can’t it press anything in another app?](#it-cant-press-anything-in-another-app)
+[The download of a model stopped. What now?](#the-download-stopped)
+[The app closed by itself. Are my chats lost?](#the-app-closed-by-itself)
+:::
+
+## Getting started
+
+### Can my Mac run it?
+
+::also requirements compatible intel m1 m2 m3 m4 memory ram version supported windows
+
+It needs an Apple chip (M1 or later) and macOS 14 or later. [Here is how to check](page:compatibility#find-out-which-mac-you-have). With 8 GB of memory you may get no answer from a model. [How much is enough](page:fit)
+
+### macOS won’t open the app. What should I do?
+
+::also unidentified developer unverified blocked gatekeeper signed notarized security warning cannot be opened malware install start launch
+
+That is expected with this preview, because Apple has not checked it. Read [why macOS stops this app](page:downloads#why-macos-stops-this-app) and then decide. Don’t switch off any protection of your Mac for it.
+
+### Do I need an account?
+
+::also login sign register hugging face password free cost price
+
+No. You need a Hugging Face account only for cloud models, and for models whose publisher asks for one.
+
+### The app says “No model chosen”
+
+::also choose missing none answer nothing first
+
+The app can’t answer without an AI model, and none is included. Open **Preferences**, then **Model**. Download the recommended one, or choose a folder with a model you already have. [Step by step](page:start).
+
+## Downloading a model
+
+### Set up a model
+
+::also setup install add choose start begin first new llm ai
+
+Here is the short version. [The guide](page:start) has every step, also for a model folder you already have.
+
+1. Open **Preferences**, then **Model**.
+2. Press **Download and set up** next to a recommended model. For another one, type its name into the search field under **Browse Hugging Face** and open it.
+3. Look at the download size, the memory and the license. Then press **Download**.
+4. The app checks every file and asks the model a test question. When it says **Ready**, press **Use this model**.
+
+### The download stopped
+
+::also failed fails interrupted stuck resume pause slow internet connection space disk full continue error
+
+Open **Preferences**, then **Model**, and press **Resume**. The app continues where it stopped. Check your internet connection and the free space on your disk. The app wants 2 GB to stay free on top of the model. What has arrived is kept, so you don’t start from zero.
+
+### It says a file is wrong
+
+::also checksum match damaged corrupt failed download verify error
+
+The app compares every file with the checksum on Hugging Face. If they differ, it deletes the file and doesn’t use it. Start the download again. If it happens again, choose another model.
+
+### The model is not offered, or says it can’t be used
+
+::also janus deepseek sapiens d1 minicpm opencv gguf unsupported too large big refused missing format ollama approval gated
+
+The app shows the reason next to the model. The usual ones are:
+
+- It needs more memory than your Mac can spare. Choose a smaller one.
+- It has a format the app can’t run, such as GGUF.
+- It needs its own program code. The app never runs that. Since version 0.16.1 it also refuses such a model if you added it earlier.
+- It needs parts that are not in the app. Since version 0.16.3 that goes for Janus, DeepSeek-VL and other models of the type `multi_modality`, for D1 models of Liquid AI and for Sapiens2.
+- Its publisher has to approve you first on Hugging Face.
+
+## Using the app
+
+### Answers are slow
+
+::also speed faster lag hang takes long time waiting performance hot heat battery fan
+
+1. Open **Preferences**, then **Performance**. You see the memory, the heat and the speed of your last answers.
+2. If the memory is nearly full, close other apps.
+3. Choose a smaller model. This helps the most.
+4. Plug in your Mac. The app saves power when the battery is at 20% or less, or when the Mac is hot.
+
+### It says that a model needs more memory
+
+::also insufficient memory pressure elevated short ram full low error free disk space close other apps try again smaller qwen4 8 16 24 32 gb no answer
+
+Before every answer the app works out how much memory the chosen model needs. The message says how much that is and how much is free now.
+
+1. Close apps and browser tabs you don’t need. Wait a minute and ask again.
+2. Begin a new chat. A long one needs more memory.
+3. If it keeps happening, choose a smaller model in **Preferences**, then **Model**.
+4. Does it name the space on the disk? Then free up at least 5 GB there.
+
+Does it say that the model needs more than your Mac can give? Then closing apps doesn’t help, only a smaller model does. With 8 GB of memory even the smallest recommended one may not find enough. [What fits your Mac](page:fit)
+
+Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, and about 11 GB with Qwen3-VL 4B or Qwen3 8B. If the app can’t work out what a model needs, it asks for 25 GB.
+
+### An answer never finishes
+
+::also stuck hang frozen freeze endless forever stop engine restart no answer nothing happens
+
+1. Press **Stop**. Your chats stay.
+2. Open **Preferences**, then **Diagnostics**, and press **Restart AI Engine**.
+3. Ask again with a short question. If that works, the first one was probably too long.
+4. If not, press **Verify Model Files** in the same place. It finds a damaged model. Download that model again.
+
+### The answer is wrong
+
+::also false mistake hallucination invented incorrect lies bad quality
+
+AI models make mistakes, and they sound sure of themselves when they do. Ask again in other words, or try a larger model. For facts from your own documents, use Knowledge and open the source it names.
+
+### It didn’t read my whole document
+
+::also pdf file long pages cut missing attachment attach knowledge
+
+The app gives the model up to 18,000 characters of each attached document, and the answer says so. For a long document, add it in **Preferences**, then **Knowledge**, and ask your questions there.
+
+### Voice, video or pictures don’t work
+
+::also microphone speak talk image audio sound recording transcribe engine
+
+This download has no engine for them, and the app tells you so. Voice chat and making pictures are not possible with it. It also can’t read videos or recordings, because that needs a decoder the app doesn’t contain. Pictures you attach are not affected.
+
+### It can’t press anything in another app
+
+::also permission permissions missing accessibility screen recording computer control click type allow denied agent
+
+Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, for example password managers and browsers.
+
+### I said no to a permission and want to change that
+
+::also permission permissions denied declined allow accessibility screen recording microphone missing grant settings
+
+1. In the app, open **Preferences**, then **Setup**. Every permission is listed there with what it is for.
+2. Press **Open System Settings** next to the one you want. macOS opens the right page.
+3. Switch it on there. Then go back to the app and press **Check now**.
+
+You don’t need any of them for chatting or for documents. [What each permission is for](page:permissions)
+
+### How do I stop it at once?
+
+::also halt cancel abort emergency keyboard shortcut agent click slider
+
+Press **Stop** in the chat, or Control-Option-Command-period from any app. The app begins no further step.
+
+What has already begun is different. A click that is under way can still go out, and a step on a web page can still finish. If a slider is moving in another app, Stop cuts the movement off.
+
+## When something breaks
+
+### The app closed by itself
+
+::also crash crashed crashes quit unexpectedly lost chats recover safe
+
+Open it again. Your chats are saved, but the last half second of typing can be lost. If it happens three times within half an hour, the app offers a safe mode.
+
+### My chats are gone
+
+::also lost missing deleted disappeared history recover recovery restore find old conversation
+
+1. Look at the filter above the list of chats. It may show only some of them. Choose **All chats**.
+2. Open **Archived** and **Trash** in the sidebar. You can restore a chat from both.
+3. Did the app say that your history file was damaged? Then it started with an empty list and kept the old file. It can’t repair that file. If you have a backup, [restore it](#how-do-i-restore-it).
+
+A temporary chat is different. It is removed when you leave it or quit, and nothing brings it back.
+
+### What is the safe mode?
+
+::also recovery start crash loop diagnostics
+
+It starts the app without scheduled tasks, connected tools and extra skills. Your chats, files and the model still work. You turn it on and off in **Preferences**, then **Diagnostics**. Nothing is deleted.
+
+### How do I look for the cause?
+
+::also diagnostics report log logs check error find problem
+
+Open **Preferences**, then **Diagnostics**, and run the check. You can save a report. It contains no chats and stays on your Mac until you give it to someone.
+
+## Updates, backups and removal
+
+### How do I update the app?
+
+::also new version upgrade latest newer release
+
+The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
+
+### I still have an older version
+
+::also 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+
+You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
+
+**You have 0.16.2?** It is as safe as 0.16.3, so the questions below are not for you. Please update all the same. Like the two versions before it, 0.16.2 contains parts made by others whose licenses our notes named wrongly or not at all. Did you pass on a copy? Then please pass on 0.16.3 instead. [What was wrong](page:versions#published-versions)
+
+**You have 0.16.0 or 0.16.1?** Make a backup, then [update the app](#how-do-i-update-the-app). Your chats, files, models and settings stay. After that, go through these questions:
+
+1. Did you approve commands of the coding agent in a project, or let a connected tool change one? The update doesn’t clean a project that was changed before. If you don’t fully trust where the project, a document or the tool came from, don’t go on in that folder. Get a fresh copy from its source and take over only your own files. Change passwords and keys that were in it. If you saw something you can’t explain, check this Mac too. More is in [the notice about commands](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr).
+2. Did you drop a web page file (`.html`) from someone else on the preview beside a chat, and did the window then show a strange page or stay empty? If you don’t trust the file, check this Mac and change important passwords. More is in [the notice about dropped files](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf).
+3. Did you open a page that a model made in a chat, after the model had read a text from someone else? What was written in the page or typed into it may have been sent out. More is in [the notice about pages made in a chat](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-f7r7-9v27-c97h).
+
+These are only for people who had version 0.16.0:
+
+1. Did you add a picture model from a folder that somebody gave you? Then read [the notice about model folders](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-956j-7v5w-892j). It says how to look for a program in it, and what to do if you find one.
+2. Did you use a cloud model in a chat that had a legal case, Knowledge, files, spoken words or a report of the agent in it? Then read [the notice about cloud models](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-m265-3jxg-w9wc). What was sent can’t be called back.
+3. Did you use **Remove data from this Mac…**? Some things stayed behind. Do it once more in the new version.
+
+**You can’t update yet?** Until then, approve no commands in projects from others. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
+
+If you know someone else with 0.16.0 or 0.16.1, please tell them.
+
+### How do I make a backup?
+
+::also save copy export move another transfer
+
+Open **Preferences**, then **General**, and choose **Back up chats, files and cases…**. You get one file. Models, passwords and tokens are not in it. The backup can be read by anyone who has the file, so keep it in a safe place.
+
+### How do I restore it?
+
+::also restore backup recover recovery bring back import
+
+In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups.
+
+### How do I remove everything?
+
+::also uninstall delete erase remove data clean trash
+
+1. In the app, open **Preferences**, then **Privacy**, and choose **Remove data from this Mac…**.
+2. Tick what should go. The app closes, opens again and moves it to the Trash.
+3. Quit the app and drag it from **Applications** to the Trash.
+4. Empty the Trash when you’re sure.
+
+Passwords and tokens stay in the Keychain. [How to remove them](page:privacy#remove-your-data)
+
+## Report a problem
+
+Look at the [open issues on GitHub](https://github.com/OpenIteration/DENBOX-AI/issues) first. If yours is new, open an issue. You need a free GitHub account. Tell us the version, which you find in **Preferences**, then **About**, what you did and what happened.
+
+**Issues are public.** Don’t post chats, documents, passwords or tokens.
+
+**Is it a security problem?** Then don’t describe it in public. [How to report it](page:project#report-a-security-problem)
+
+**Is something wrong on this website?** Write it on the [issues page of the website](https://github.com/OpenIteration/DENBOX-AI-Website/issues).

@@ -1,0 +1,20 @@
+{
+  "about": "The worked example of the tour. Project, people, file and answer are invented. The answer was written for the website, not by a model. tools/example.mjs runs the check of the released app on it.",
+  "project": "Lantern Quay",
+  "question": "What is the deadline for Lantern Quay now?",
+  "file": "brief.pdf",
+  "outdated": { "page": 1, "text": "The deadline is Friday 12 March 2027. On that evening the lamps are switched on for the first time." },
+  "passage": {
+    "page": 3,
+    "title": "Changes since the first version",
+    "sentences": [
+      "The lamp glass arrives two weeks later than planned.",
+      "The deadline therefore moved from 12 March to Friday 26 March 2027.",
+      "The budget does not change."
+    ]
+  },
+  "answer": [
+    { "text": "The deadline is Friday 26 March 2027.", "from": 2 },
+    { "text": "It moved from 12 March, because the lamp glass arrives two weeks later than planned.", "from": 1 }
+  ]
+}

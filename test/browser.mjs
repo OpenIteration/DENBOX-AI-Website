@@ -1,0 +1,301 @@
+// Looks at every page of a staged site in Chromium (Google Chrome) and WebKit.
+//   node tools/stage.mjs && WEB_TOOLS=<folder with playwright and axe-core> node test/browser.mjs [build/site] [folder for pictures]
+// These tools are only for checking; nothing of them is part of the website.
+import { createRequire } from 'node:module';
+import { mkdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { readSite } from '../tools/lib/address.mjs';
+import { serve } from '../tools/preview.mjs';
+
+const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url);
+const { chromium, webkit } = req('playwright');
+const axe = readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8');
+const site = readSite();
+const folder = process.argv[2] ?? 'build/site', pictures = process.argv[3];
+if (pictures) mkdirSync(pictures, { recursive: true });
+const server = await serve(folder), base = `http://127.0.0.1:${server.address().port}${site.base}`;
+const pages = [...site.pages.map((p) => [p.id, p.path]), ['missing', 'help/no/such/page/']];
+const SIZES = [[390, 844], [820, 1180], [1440, 900], [1920, 1080]];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+let passed = 0; const failed = [];
+const is = (ok, name, extra = '') => { if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
+const engines = [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n);
+
+for (const [engine, type, launch] of engines) {
+  const browser = await type.launch(launch);
+  const open = async (options, url, name) => {
+    const context = await browser.newContext(options), errors = [];
+    const page = await context.newPage();
+    // WebKit draws the icons of its own film player from blob addresses that it makes itself. They are not requests.
+    page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith(`blob:${new URL(base).origin}/`)) errors.push(`outside request ${r.url()}`); });
+    page.on('response', (r) => { if (r.status() >= 400 && !(name === 'missing' && r.url() === base + url)) errors.push(`${r.status()} ${r.url()}`); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !(name === 'missing' && /404/.test(m.text()))) errors.push(m.text()); });
+    await page.goto(base + url);
+    return { page, context, errors };
+  };
+  for (const [width, height] of SIZES) for (const colorScheme of ['light', 'dark']) {
+    await Promise.all(pages.map(async ([name, url]) => {
+      const label = `${engine} ${width} ${colorScheme} ${name}`;
+      const { page, context, errors } = await open({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' }, url, name);
+      const sideways = await page.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth > w ? [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > w + 1).slice(0, 3).map((e) => e.tagName + '.' + e.className).join(' ') || 'yes' : ''; });
+      is(!sideways, `no sideways scrolling: ${label}`, sideways);
+      // Counted now: WebKit reports the test tool's own style for pictures as an error of the page.
+      is(!errors.length, `no errors, nothing loaded from elsewhere: ${label}`, errors.join(' | '));
+      if (pictures && (colorScheme === 'light' || ['home', 'downloads'].includes(name))) await page.screenshot({ path: path.join(pictures, `${engine}-${width}-${colorScheme}-${name}.png`), fullPage: true });
+      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+      // The page's own rules forbid scripts, so axe is started from the outside.
+      await page.evaluate(axe);
+      const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`), TAGS);
+      is(!found.length, `accessibility: ${label}`, found.join(' | '));
+      is(await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.brand')); return c.display === 'flex'; }), `styles loaded: ${label}`);
+      await context.close();
+    }));
+  }
+  for (const [width, scale] of [[390, 3], [1440, 2], [1920, 2]]) for (const colorScheme of ['light', 'dark']) { // Weight of the first view
+    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, colorScheme }), page = await context.newPage(), got = [];
+    page.on('response', (r) => got.push(r)); await page.goto(base, { waitUntil: 'load' });
+    let bytes = 0; for (const r of got) bytes += (await r.body().catch(() => '')).length;
+    is(bytes > 20_000 && bytes < 250_000, `${engine} ${width}@${scale} ${colorScheme}: first view of the home page under 250 kB`, `${bytes}`);
+    console.log(`  ${engine} ${width}@${scale} ${colorScheme}: ${Math.round(bytes / 1000)} kB, ${got.length} files, uncompressed`);
+    await context.close();
+  }
+  { // Touch targets on a phone, and text at 200%
+    const { page, context } = await open({ viewport: { width: 390, height: 844 } }, '');
+    await page.click('.menu-button');
+    const small = await page.$$eval('header a, .menu-button, #model-filter input, #model-filter select, .fields input:not([type=radio]), .fields select, footer nav a, .button, summary', (a) => a.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent));
+    is(!small.length, `${engine}: menu entries and buttons are at least 40 px high`, small.join());
+    await context.close();
+    for (const [name, url] of pages) {
+      const { page: p, context: c } = await open({ viewport: { width: 320, height: 640 } }, url, name);
+      is(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${engine}: ${name} fits 320 px (400% zoom)`);
+      await c.close();
+    }
+  }
+  { // Keyboard: the first stop is the skip link, it leads to the content, the next stops are the brand and the menu
+    const { page, context } = await open({ viewport: { width: 1440, height: 900 } }, '');
+    const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab';     // Safari's way to reach links
+    const at = () => page.evaluate(() => document.activeElement?.textContent.trim());
+    await page.keyboard.press(tab); is(await at() === 'Skip to the content', `${engine}: skip link comes first`, await at());
+    is(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.width > 50 && r.height > 20; }), `${engine}: skip link can be seen`);
+    const order = [];
+    for (let i = 0; i < 6; i++) { await page.keyboard.press(tab); order.push(await at()); }
+    is(order.join() === 'DENBOX AI,Tour,Models,Downloads,Help,Get DENBOX AI', `${engine}: order of the first stops`, order.join());
+    await page.focus('.skip'); await page.keyboard.press('Enter');
+    is(await page.evaluate(() => location.hash === '#content' && document.activeElement.id === 'content'), `${engine}: skip link moves the focus`);
+    await context.close();
+  }
+  { // The menu of a phone, by keyboard and by touch, on every page
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage();
+    const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', at = () => page.evaluate(() => document.activeElement?.textContent.trim());
+    const menu = page.locator('#main-menu'), shown = site.pages.filter((p) => !p.hidden);
+    for (const [name, url] of pages) {
+      await page.goto(base + url);
+      await page.keyboard.press(tab); await page.keyboard.press(tab); await page.keyboard.press(tab);
+      is(await at() === 'Menu' && !(await menu.isVisible()), `${engine} ${name}: the third stop is the closed menu`, await at());
+      await page.keyboard.press('Enter'); is(await menu.isVisible(), `${engine} ${name}: Return opens the menu`);
+      const stops = []; for (let i = 0; i < shown.length; i++) { await page.keyboard.press(tab); stops.push(await at()); }
+      is(stops.join() === shown.map((p) => p.menu).join(), `${engine} ${name}: every page is in the menu, in order`, stops.join());
+      await page.keyboard.press('Escape'); is(!(await menu.isVisible()) && await at() === 'Menu', `${engine} ${name}: Escape closes it and the focus is back`, await at());
+      const marked = await page.$$eval('#main-menu a[aria-current="page"], footer a[aria-current="page"]', (a) => a.map((e) => e.textContent)), own = shown.find((p) => p.id === name);
+      is(marked.join() === (own ? `${own.menu},${own.menu}` : ''), `${engine} ${name}: the current page is marked at the top and at the bottom`, marked.join());
+    }
+    await page.goto(base); await page.click('.menu-button'); is(await menu.isVisible(), `${engine}: a tap opens the menu`);
+    await page.setViewportSize({ width: 844, height: 390 }); is(await page.evaluate(() => document.querySelector('#main-menu ul').getBoundingClientRect().left > document.querySelector('.brand').getBoundingClientRect().right), `${engine}: turning the phone with an open menu covers nothing`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.mouse.click(200, 700); is(!(await menu.isVisible()), `${engine}: a tap elsewhere closes it`);
+    await page.focus('.menu-button'); await page.keyboard.press('Enter'); for (let i = 0; i < shown.length + 1; i++) await page.keyboard.press(tab);
+    is(!(await menu.isVisible()) && await at() === 'Get DENBOX AI', `${engine}: leaving the menu with Tab does not hide the focus`, await at());
+    // Links into the middle of a page
+    for (const link of ['help/#downloading-a-model', 'downloads/#why-macos-stops-this-app', 'privacy/#this-website', 'privacy/website/#what-github-sees', 'tour/#approve-an-action-on-your-mac']) for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 }); await page.goto('about:blank'); await page.goto(base + link);
+      const y = await page.evaluate(() => document.querySelector(':target')?.getBoundingClientRect().y);
+      is(y >= 0 && y < 300, `${engine} ${width}: ${link} shows its section`, `${y}`);
+    }
+    await context.close();
+  }
+  { // The list of models: filters by keyboard, empty result, reset, help. Nothing leaves the page while filtering
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'models/#compare-models', 'models');
+    const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim());
+    const names = () => page.$$eval('.model', (a) => a.filter((e) => e.checkVisibility()).map((e) => e.querySelector('h3').textContent)), count = () => page.innerText('#model-filter .count');
+    const total = (await names()).length; is(await count() === `${total} of ${total} models`, `${engine}: all models at first`, await count());
+    let requests = 0; page.on('request', () => requests++);
+    await page.focus('#model-filter input'); const order = ['search'];
+    for (let i = 0; i < 4; i++) { await page.keyboard.press(tab); order.push(await at()); }
+    is(order.join() === 'search,use,format,size,state', `${engine}: order of the filters`, order.join());
+    // Typing in a select chooses the entry that starts with these letters, on the keyboard only.
+    const choose = async (name, letters) => { await page.focus(`#model-filter [name=${name}]`); if (engine === 'webkit') await page.selectOption(`#model-filter [name=${name}]`, { label: letters }); else await page.keyboard.type(letters); };
+    await choose('format', 'MLX'); await choose('size', '2 to 10 GB'); const two = await names();
+    is(two.length === 4 && two.every((n) => /MLX/.test(n)), `${engine}: two filters together`, two.join());
+    await choose('state', 'Tested'); is((await names()).join() === 'Qwen3-VL 4B MLX, 4-bit', `${engine}: three filters together`, (await names()).join());
+    await page.focus('#model-filter input'); await page.keyboard.type('llama'); is((await names()).length === 0 && await page.isVisible('#no-model') && /No model/.test(await count()), `${engine}: an empty result says so`);
+    await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => v.id), TAGS); is(!found.length, `${engine}: accessibility of the empty result`, found.join());
+    await page.focus('#no-model button'); await page.keyboard.press('Enter');
+    is((await names()).length === total && !(await page.isVisible('#no-model')) && await at() === 'search', `${engine}: reset shows all and the focus is in the search field`, await at());
+    await page.keyboard.type('OPENAI apache'); is((await names()).join() === 'gpt-oss 20B MLX, 4-bit', `${engine}: several words, any case`, (await names()).join());
+    is(requests === 0 && !errors.length, `${engine}: filtering asks no server`, `${requests} ${errors.join()}`);
+    await page.click('.model:not([hidden]) a >> nth=0'); is(page.url() === base + 'start/#set-up-a-recommended-model', `${engine}: the card leads to the setup guide`, page.url());
+    await page.goBack(); const back = await names(), typed = await page.inputValue('#model-filter input'); is(typed ? back.length === 1 : back.length === total, `${engine}: after going back the list matches the field`, `${typed} ${back.length}`);
+    await context.close();
+  }
+  { // The calculator, by keyboard only. Every change shows at once, and nothing leaves the page
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'fit/', 'fit');
+    const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', text = (s) => page.innerText(`#calculator ${s}`), press = async (...keys) => { for (const k of keys) await page.keyboard.press(k); };
+    const at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim()), cell = (id) => text(`#part-${id} td`), asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => asked.push(r.url()));
+    is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '1.9 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
+    await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer/.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
+    await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 4; i++) { await press(tab); order.push(await at()); }
+    is(order.join() === 'memory,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
+    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('48 GB'); is(await text('.verdict') === 'Fits' && /80% of 48 GB/.test(await cell('limit')), `${engine}: the unit may be typed too`, await text('.verdict')); await press('Meta+a'); await page.keyboard.type('48 cats'); is(await text('.verdict') === 'Not readable', `${engine}: but not something else`); await press('Meta+a'); await page.keyboard.type('36');
+    // Typing the first letters in the closed list chooses a model in both browsers. After a second a new word begins.
+    const pick = async (word) => { await page.focus('[name=model]'); await page.waitForTimeout(1200); await page.keyboard.type(word); };
+    await pick('Llama'); is(await page.inputValue('[name=model]') === 'llama-3.3-70b-4bit' && await text('.verdict') === 'Doesn’t fit', `${engine}: a model chosen by typing`, await page.inputValue('[name=model]'));
+    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('52'); is(await text('.verdict') === 'Tight', `${engine}: 52 GB is tight`, await text('.verdict'));
+    is(/3-bit/.test(await text('#change h2')) && /What it costs: answers get less precise/.test(await text('#change p')), `${engine}: a tight fit offers one change with its price`, await text('#change'));
+    await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await at() === 'bits' && await page.inputValue('[name=bits]:checked') === '3', `${engine}: the change makes it fit, and the focus is on the field that changed`, await at());
+    await press('ArrowRight'); await page.focus('[name=memory]');
+    await press('Meta+a'); await page.keyboard.type('72'); const before = [await cell('conversation'), await cell('total'), await cell('weights')];
+    await page.focus('[name=context]'); await press('ArrowRight', 'ArrowRight'); const after = [await cell('conversation'), await cell('total'), await cell('weights')];
+    is(before[0] !== after[0] && before[1] !== after[1] && before[2] === after[2] && after[1] === '47.1 to 51.7 GB' && await text('.verdict') === 'Fits', `${engine}: a longer conversation changes its part and the sum`, `${before} | ${after}`);
+    is(/^32,768 tokens/.test(await page.getAttribute('[name=context]', 'aria-valuetext')), `${engine}: the slider speaks tokens`);
+    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('60'); is(/16,384 tokens/.test(await text('#change h2')), `${engine}: too long a conversation: a shorter one is offered first`, await text('#change')); await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && await at() === 'context', `${engine}: the shorter conversation fits`); await press('ArrowRight');
+    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('64');
+    await page.focus('[name=bits]:checked'); await press('ArrowRight'); await page.focus('[name=context]'); await press('ArrowLeft', 'ArrowLeft'); is(await page.inputValue('[name=bits]:checked') === '6' && await text('.verdict') === 'Doesn’t fit' && /calculated/.test(await text('.notes')), `${engine}: another compression is marked as calculated`);
+    await pick('Gemma'); is(await text('.verdict') === 'Not known' && /don’t know/.test(await text('.reason')), `${engine}: missing details say so`, await text('.reason'));
+    await pick('DeepSeek'); is(/Doesn’t run/.test(await text('.verdict')) && /refuses/.test(await text('.reason')) && !(await page.isVisible('#change')), `${engine}: a model with its own code stays marked`, await text('.reason'));
+    await pick('Another'); await press(tab); is(await at() === 'files', `${engine}: own numbers come next`, await at());
+    await page.keyboard.type('4,6'); await press(tab, tab); is(await at() === 'For the conversation', `${engine}: details can be reached`, await at()); await press('Enter');
+    for (const n of ['36', '8', '128']) { await press(tab); await page.keyboard.type(n); } is(await cell('total') === '5.5 to 8.6 GB' && /bfloat16/.test(await text('.notes')) && await text('.verdict') === 'Fits', `${engine}: own numbers give the figure of the app, with double the space where a detail is not known`, await cell('total'));
+    await press(tab, 'ArrowRight'); is(/Doesn’t run/.test(await text('.verdict')) && /GGUF format, whatever/.test(await text('.reason')), `${engine}: GGUF stays marked`, await text('.reason')); await press('ArrowLeft'); await page.focus('[name=headSize]'); await press('End');
+    await press('x'); is(await text('.verdict') === 'Not readable' && await page.getAttribute('[name=headSize]', 'aria-invalid') === 'true', `${engine}: a wrong number is named`);
+    await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility with own numbers`, found.join());
+    const kept = await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length, location.search + location.hash].join('|'));
+    is(!asked.length && kept === '|0|0|' && page.url() === `${base}fit/` && !errors.length, `${engine}: nothing typed is sent, stored or put into the address`, `${asked} ${kept} ${errors}`);
+    await context.close();
+  }
+  { // The worked example: from a statement to its sentence in the passage and back, by keyboard and without a script
+    const { page, context } = await open({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }, 'tour/');
+    for (const [n, words] of [[1, 'to Friday 26 March 2027'], [2, 'two weeks later']]) {
+      await page.focus(`#statement-${n} .cite`); await page.keyboard.press('Enter'); const at = page.locator('.trace blockquote :target');
+      is(await at.count() === 1 && (await at.innerText()).includes(words) && await at.isVisible(), `${engine}: statement ${n} leads to its sentence`, page.url());
+      await at.focus(); await page.keyboard.press('Enter'); is(page.url().endsWith(`#statement-${n}`), `${engine}: and the sentence back to statement ${n}`, page.url());
+    }
+    is((await page.innerText('.trace figcaption')).startsWith('Illustration.'), `${engine}: the example is marked as an illustration`); await context.close();
+  }
+  // The guide of the tour: list, Back, Next, keyboard and direct link show the same pose and caption, with and without scripts and motion
+  for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } }]) {
+    const { page, context, errors } = await open({ viewport: { width: 1280, height: 900 }, ...more }, 'tour/'), name = `${engine}: tour ${JSON.stringify(more)}`;
+    const places = ['choose-a-model', 'find-a-passage-in-your-documents', 'approve-an-action-on-your-mac'], pose = (i) => page.locator(`#${places[i]} + .pose`);
+    const shows = async (i, how) => {
+      await page.waitForURL(`**/tour/#${places[i]}`); await page.waitForTimeout(50); const h = await page.locator(`#${places[i]}`).boundingBox(), p = await pose(i).boundingBox(), height = page.viewportSize().height;
+      is(h.y >= 0 && p.y + p.height <= height && (await pose(i).innerText()).startsWith(`${i + 1} of 3`), `${name}, ${how}: chapter ${i + 1} with its pose and caption is in view`, `${h.y} ${p.y}`);
+    };
+    const enter = async (link) => { await link.focus(); await page.keyboard.press('Enter'); };
+    for (const i of [0, 1, 2]) { await page.click(`.guide li:nth-child(${i + 1}) a`); await shows(i, 'list'); await page.goto(`${base}tour/#${places[i]}`); await shows(i, 'direct link'); }
+    const steps = page.locator('.steps'); await page.goto(`${base}tour/#${places[0]}`);
+    await steps.nth(0).getByText('Next').click(); await shows(1, 'Next'); await enter(steps.nth(1).getByText('Next')); await shows(2, 'Next by keyboard');
+    await steps.nth(2).getByText('Back').click(); await shows(1, 'Back'); await enter(steps.nth(1).getByText('Back')); await shows(0, 'Back by keyboard'); await page.goBack();
+    // The browser's own Back returns to where the reader was: at the top of chapter 2 or at its links.
+    await page.waitForURL(`**/tour/#${places[1]}`); await page.waitForTimeout(200);
+    is(await page.evaluate((id) => [document.querySelector(`#${id} + .pose`), document.querySelectorAll('.steps')[1]].some((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), places[1]), `${name}: the browser’s own Back returns to chapter 2`);
+    const moves = await page.evaluate(() => [...document.querySelectorAll('.guide *, .pose *, .steps *')].some((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || (e.closest('.pose') && s.transitionDuration !== '0s'); }) || getComputedStyle(document.documentElement).scrollBehavior !== 'auto').catch(() => false);
+    is(!moves && !errors.length, `${name}: nothing moves by itself, scrolling is the browser’s own`, errors.join()); await context.close();
+  }
+  if (site.mascot.shown) { // The mascot's outline at thumbnail size: three separate fins above the cube, and the test notices when one is missing
+    const page = await browser.newPage(), icon = readFileSync(new URL('../assets/icon.svg', import.meta.url), 'utf8'), fins = icon.match(/<path d="M(?:8\.6|16\.5|22) [^>]*>/g); is(fins.length === 3, `${engine}: the icon has three fins`);
+    const separate = (svg, size) => page.evaluate(async ([s, n]) => {
+      const i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(s.replace('<svg ', `<svg width="${n}" height="${n}" `))}`; await i.decode();
+      const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.drawImage(i, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data;
+      const rows = Array.from({ length: Math.floor(n * 0.32) }, (_, y) => Array.from({ length: n }, (_, q) => (d[(y * n + q) * 4 + 3] > 127 ? '#' : ' ')).join('')); return Math.max(...rows.map((r) => r.match(/#+/g)?.length ?? 0));
+    }, [svg, size]);
+    for (const size of [24, 32]) { is(await separate(icon, size) === 3, `${engine}: three separate fins at ${size} px`); for (const f of fins) is(await separate(icon.replace(f, ''), size) < 3, `${engine}: a missing fin is noticed at ${size} px`); }
+    await page.close();
+  }
+  { // The open menu of a phone passes the same rules
+    const { page, context } = await open({ viewport: { width: 390, height: 844 } }, 'models/', 'models'); await page.click('.menu-button'); await page.evaluate(axe);
+    const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility of the open menu`, found.join()); await context.close();
+  }
+  /** The largest difference between two screenshots, 0 to 255. */
+  const apart = async (a, b) => {
+    const page = await browser.newPage(), far = await page.evaluate(async (both) => {
+      const [x, y] = await Promise.all(both.map(async (s) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+      let most = x.length === y.length ? 0 : 255; for (let i = 0; i < x.length; i++) most = Math.max(most, Math.abs(x[i] - y[i])); return most;
+    }, [a, b].map((s) => s.toString('base64'))); await page.close(); return far;
+  };
+  if (site.mascot.shown) for (const [width, height] of [[375, 812], [1440, 900]]) for (const colorScheme of ['light', 'dark']) { // The mascot unfolds: only after a click, and only as an extra
+    const at = `${engine} ${width} ${colorScheme} motion`, { page, context, errors } = await open({ viewport: { width, height }, colorScheme }, ''), asked = [];
+    page.on('request', (r) => asked.push(r.url())); await page.waitForLoadState('networkidle');
+    await page.evaluate(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); }).catch(() => {});
+    const boxes = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.scene-awake, .scene-awake img, .scene-awake .button, .glance, h2')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y + scrollY, b.width, b.height].map(Math.round); })));
+    const scene = page.locator('.scene-awake'), button = page.locator('#unfold');
+    is(await button.isVisible() && !asked.some((u) => u.includes('unfold-')) && !(await page.locator('canvas').count()), `${at}: nothing moves or loads before the click`);
+    const over = await page.evaluate(() => { const b = document.querySelector('#unfold').getBoundingClientRect(); return [...document.querySelectorAll('.scene-awake .scene-text > *')].some((e) => { const t = e.getBoundingClientRect(); return t.right > b.left && t.left < b.right && t.bottom > b.top && t.top < b.bottom; }); });
+    is(!over, `${at}: the button covers no text`);
+    await button.scrollIntoViewIfNeeded(); await page.mouse.move(0, 0); const before = await boxes(), still = await scene.screenshot(), top = await page.evaluate(() => scrollY);
+    await button.focus(); await page.keyboard.press('Enter'); await page.waitForSelector('canvas');
+    const same = await page.evaluate(() => { const [a, b] = ['.scene-awake img', 'canvas'].map((s) => document.querySelector(s).getBoundingClientRect()); return ['x', 'y', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) < 1); });
+    is(same && await boxes() === before, `${at}: it plays exactly over the picture, nothing shifts`);
+    await page.waitForTimeout(600); const folded = await scene.screenshot(); if (pictures) await scene.screenshot({ path: path.join(pictures, `${engine}-${width}-${colorScheme}-folded.png`) });
+    is(!folded.equals(still), `${at}: he folds up`);
+    await page.waitForSelector('canvas', { state: 'detached', timeout: 6000 });
+    is(await boxes() === before && await page.evaluate(() => scrollY) === top && await page.evaluate(() => document.activeElement.id) === 'unfold', `${at}: it ends on the still picture, focus and place on the page stay`);
+    await page.evaluate(() => document.activeElement.blur()); const far = await apart(still, await scene.screenshot()); is(far <= 1, `${at}: the end is the still picture (no dot differs by more than 1 of 255)`, `${far}`);
+    is(asked.filter((u) => u.includes('unfold-')).length === 1 && asked.every((u) => u.startsWith(base)), `${at}: one file, from this website`, asked.join());
+    is(await page.evaluate(() => window.moved) === 0, `${at}: no layout shift`); await context.close();
+  }
+  if (site.mascot.shown) { // Without screenshots, because taking one puts a style into the page, which WebKit reports
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, ''); await page.click('#unfold'); await page.waitForSelector('canvas'); await page.waitForSelector('canvas', { state: 'detached' });
+    is(!errors.length, `${engine}: the motion runs without an error`, errors.join()); await context.close();
+  }
+  if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him: a drawing of a page beside the text, the same for everyone
+    const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}, without the mascot`, box = async (s) => page.locator(s).boundingBox();
+    const [text, sheet, scene] = [await box('.scene-awake .scene-text'), await box('.sheet'), await box('.scene-awake')]; is(sheet.width > 120 && sheet.y >= scene.y && sheet.y + sheet.height <= scene.y + scene.height + 1 && (width < 768 ? sheet.y >= text.y + text.height - 1 : sheet.x >= text.x + text.width), `${at}: the drawing stands in its place and covers no text`, JSON.stringify([text, sheet]));
+    is(!(await page.locator('main button, canvas, main img').count()) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: no button without a use`, errors.join()); await context.close();
+  }
+  if (site.mascot.shown) { // With Reduce Motion, and when the file does not come
+    const { page, context } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, '');
+    is(!(await page.isVisible('#unfold')) && await page.isVisible('.scene-awake img'), `${engine}: with Reduce Motion there is only the still picture`); await context.close();
+    const none = await open({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, '');
+    is(!(await none.page.isVisible('#unfold')) && await none.page.isVisible('.scene-awake img') && await none.page.isVisible('text=Get DENBOX AI'), `${engine}: without scripts there is only the still picture`); await none.context.close();
+    const lost = await open({ viewport: { width: 1440, height: 900 } }, ''); await lost.page.route('**/mascot-unfold-*', (r) => r.abort());
+    await lost.page.click('#unfold'); await lost.page.waitForSelector('text=Try again');
+    is(!(await lost.page.locator('canvas').count()) && await lost.page.isVisible('.scene-awake img'), `${engine}: if the file does not load, the still picture stays and the button says so`); await lost.context.close();
+  }
+  { // Help: the search lists what fits, sends nothing, hides no answer
+    const { page, context, errors } = await open({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }, 'help/'), asked = []; await page.waitForLoadState('networkidle');
+    page.on('request', (r) => { if (r.url() !== `${base}assets/icon.svg`) asked.push(r.url()); }); // Chrome asks for the icon of the page late
+    const all = await page.locator('main h3').count(), field = page.locator('#help-search input'), first = page.locator('#help-search li a').first();
+    for (const [question, id] of [['How do I install a model for the first time?', 'set-up-a-model'], ['why is it so slow', 'answers-are-slow'], ['It cannot click buttons in other apps, is a permission missing?', 'it-cant-press-anything-in-another-app'], ['My model download failed', 'the-download-stopped'], ['the app crashed, are my chats lost?', 'the-app-closed-by-itself']]) {
+      await field.fill(question); is(await first.getAttribute('href') === `#${id}`, `${engine}: help answers "${question}"`, await first.getAttribute('href'));
+    }
+    is(/^\d answers, the best first$/.test(await page.innerText('#help-search .count')) && await page.locator('main h3:visible').count() === all, `${engine}: the search says how many fit, and all answers stay on the page`);
+    await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility of the search with results`, found.join());
+    await field.focus(); if (engine === 'webkit') await first.focus(); else { await page.keyboard.press('Tab'); if (await page.evaluate(() => document.activeElement.tagName) === 'BUTTON') await page.keyboard.press('Tab'); }
+    await page.keyboard.press('Enter'); await page.waitForFunction(() => location.hash === '#the-app-closed-by-itself');
+    is(await page.evaluate(() => { const y = document.getElementById('the-app-closed-by-itself').getBoundingClientRect().top; return y >= 0 && y < innerHeight; }), `${engine}: a result opened with the keyboard shows its answer`);
+    await field.fill('zebra'); is((await page.innerText('#help-search .count')).startsWith('No answer') && !(await page.locator('#help-search li').count()), `${engine}: the search says when nothing fits`);
+    await page.click('#help-search button'); is(await field.inputValue() === '' && await page.evaluate(() => document.activeElement.type) === 'search', `${engine}: clearing the search puts the focus back`);
+    is(!asked.length && !errors.length, `${engine}: the search sends nothing`, [...asked, ...errors].join()); await context.close();
+    const plain = await open({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }, 'help/'); is(!(await plain.page.isVisible('#help-search')) && await plain.page.locator('main h3:visible').count() === all && await plain.page.locator('.often a:visible').count() === 6, `${engine}: without scripts every answer can be read`); await plain.context.close();
+  }
+  { // A first visit without JavaScript: home, compatibility, download
+    const { page, context } = await open({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }, '');
+    await page.click('text=Check your Mac first'); is(page.url() === base + 'compatibility/', `${engine}: home leads to compatibility`);
+    await page.click('main a[href$="fit/"]'); is(page.url() === base + 'fit/' && !(await page.isVisible('#calculator')) && (await page.innerText('main')).includes('needs JavaScript') && /Mac with 16.GB/.test(await page.innerText('.cases')), `${engine}: compatibility leads to the usual cases, which answer without scripts`);
+    await page.click('.menu-button'); await page.click('header a[href$="models/"]'); is(page.url() === base + 'models/', `${engine}: the phone menu leads to the models`);
+    is(await page.locator('.model').count() === await page.locator('.model:visible').count() && !(await page.locator('#model-filter').isVisible()), `${engine}: without scripts all models are there and no filter`);
+    is(!(await page.locator('#main-menu').isVisible()), `${engine}: the phone menu is closed at first`);
+    await page.click('.menu-button'); await page.click('header a[href$="downloads/"]');
+    const y = async (s) => (await page.locator(s).first().boundingBox())?.y ?? NaN;
+    const button = await page.locator('.box-main .button').count();
+    if (button) is(await y('.box-main .warning') < await y('.box-main .button'), `${engine}: the warning stands before the download button`);
+    is((await page.innerText('main')).includes('There is no Windows version to download.'), `${engine}: Windows has nothing to download`);
+    await page.reload(); is(await page.locator('h1').innerText() === 'Downloads', `${engine}: a nested page can be reloaded`);
+    await context.close();
+  }
+  await browser.close();
+}
+server.close();
+console.log(failed.length ? `${failed.length} failed, ${passed} passed` : `all ${passed} checks passed`);
+process.exit(failed.length ? 1 : 0);

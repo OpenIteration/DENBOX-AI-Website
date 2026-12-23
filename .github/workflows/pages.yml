@@ -1,0 +1,72 @@
+# Publishes the website. Only a person can start it, on main. A push or a pull request never does.
+# Everything in checks.yml has to pass first. Then the site is built with the current release data and checked again.
+# Actions are pinned to full commit IDs. No secrets are used beyond the run's own read-only token.
+name: Pages
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
+  build:
+    name: Build for publishing
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Stage the site with the current release data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        id: site
+        run: node tools/stage.mjs --live && echo "folder=$(node tools/lib/address.mjs)" >> "$GITHUB_OUTPUT"
+
+      - name: Inspect the staged site
+        run: |
+          node tools/check.mjs
+          node tools/crawl.mjs
+          find build/site -type f | sort
+
+      - name: Keep the site for publishing
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ steps.site.outputs.folder }}
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: [check, build]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

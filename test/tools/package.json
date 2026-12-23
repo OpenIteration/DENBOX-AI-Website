@@ -1,0 +1,6 @@
+{
+  "name": "browser-tests",
+  "description": "Playwright for test/journey.mjs. Not part of the website, and not needed to build it.",
+  "private": true,
+  "dependencies": { "playwright": "1.66.1" }
+}

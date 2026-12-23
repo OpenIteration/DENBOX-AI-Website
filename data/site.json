@@ -1,0 +1,31 @@
+{
+  "name": "DENBOX AI",
+  "address": "https://openiteration.github.io/DENBOX-AI-Website/",
+  "share": { "file": "share.png", "width": 1200, "height": 630, "alt": "DENBOX AI. Private AI that runs on your Mac. A drawing of a page with one marked sentence." },
+  "app": "https://github.com/OpenIteration/DENBOX-AI",
+  "source": "https://github.com/OpenIteration/DENBOX-AI-Website",
+  "linkHosts": ["github.com", "support.apple.com", "docs.github.com", "openiteration.github.io", "huggingface.co"],
+  "mascot": { "shown": true, "name": "Denbo" },
+  "pages": [
+    { "id": "home", "path": "", "menu": "Home", "script": "unfold.mjs" },
+    { "id": "tour", "path": "tour/", "menu": "Tour", "main": true },
+    { "id": "start", "path": "start/", "menu": "Get started" },
+    { "id": "models", "path": "models/", "menu": "Models", "main": true, "script": "models.js", "early": true },
+    { "id": "fit", "path": "fit/", "menu": "Will it run?", "script": "calculator.mjs", "early": true },
+    { "id": "gpu", "path": "gpu-memory/", "menu": "GPU memory" },
+    { "id": "downloads", "path": "downloads/", "menu": "Downloads", "main": true },
+    { "id": "versions", "path": "versions/", "menu": "Versions" },
+    { "id": "help", "path": "help/", "menu": "Help", "main": true, "script": "help.mjs", "early": true },
+    { "id": "privacy", "path": "privacy/", "menu": "App privacy" },
+    { "id": "web", "path": "privacy/website/", "menu": "Website privacy" },
+    { "id": "permissions", "path": "permissions/", "menu": "Permissions" },
+    { "id": "compatibility", "path": "compatibility/", "menu": "Compatibility" },
+    { "id": "notebook", "path": "notebook/", "menu": "Notebook" },
+    { "id": "project", "path": "project/", "menu": "Open source and contact" },
+    { "id": "style", "path": "style/", "menu": "Style sheet", "hidden": true }
+  ],
+  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs",
+    "mascot-awake-light-800.webp", "mascot-awake-light-1600.webp", "mascot-awake-dark-800.webp", "mascot-awake-dark-1600.webp",
+    "mascot-folded-light-800.webp", "mascot-folded-light-1600.webp", "mascot-folded-dark-800.webp", "mascot-folded-dark-1600.webp",
+    "mascot-unfold-light-small.webp", "mascot-unfold-light-large.webp", "mascot-unfold-dark-small.webp", "mascot-unfold-dark-large.webp"]
+}

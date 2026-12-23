@@ -1,0 +1,389 @@
+{
+  "format": 1,
+  "version": "2026-12-23",
+  "app": "5c8d5638ae576a46f5ae603e0ee8a96c3d148cad",
+  "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
+  "models": [
+    {
+      "id": "qwen3-1.7b-4bit",
+      "name": "Qwen3 1.7B",
+      "publisher": "mlx-community",
+      "original": "Qwen/Qwen3-1.7B",
+      "license": "apache-2.0",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 968080210,
+      "downloadBytes": 984013244,
+      "architecture": {
+        "source": { "repo": "mlx-community/Qwen3-1.7B-4bit", "commit": "3b1b1768f8f8cf8351c712464f906e86c2b8269e", "url": "https://huggingface.co/mlx-community/Qwen3-1.7B-4bit/tree/3b1b1768f8f8cf8351c712464f906e86c2b8269e" },
+        "type": "qwen3",
+        "layers": 28,
+        "heads": 16,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 2048,
+        "contextLimit": 40960,
+        "window": 0,
+        "windowLayers": 0,
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "tested", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/Qwen3-1.7B-4bit", "commit": "3b1b1768f8f8cf8351c712464f906e86c2b8269e", "url": "https://huggingface.co/mlx-community/Qwen3-1.7B-4bit/tree/3b1b1768f8f8cf8351c712464f906e86c2b8269e", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "tested",
+        "text": "Downloaded in the app and used for answers with app version 0.10.0. The app suggests it for Macs with 8 GB, but there it may not find enough free memory for an answer.",
+        "test": {
+          "app": "0.10.0",
+          "mac": "M4 Max, 48 GB",
+          "day": "2026-12-14",
+          "commit": "3b1b1768f8f8cf8351c712464f906e86c2b8269e"
+        },
+        "evidence": [
+          { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "pinned to commit 3b1b1768f8f8, every file checked, test answer \"ready\", state READY" },
+          { "file": "docs/BENCHMARKS.md", "says": "326 tokens/s | 1.2 GB | 2.9 GB (conservative)" },
+          { "file": "models.py", "says": "repo='mlx-community/Qwen3-1.7B-4bit', min_gb=8" },
+          { "file": "docs/KNOWN_ISSUES.md", "says": "With 8 GB, do not count on answers" }
+        ]
+      }
+    },
+    {
+      "id": "qwen3-vl-4b-4bit",
+      "name": "Qwen3-VL 4B",
+      "publisher": "mlx-community",
+      "original": "Qwen/Qwen3-VL-4B-Instruct",
+      "license": "apache-2.0",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 3093767283,
+      "downloadBytes": 3109729929,
+      "architecture": {
+        "source": { "repo": "mlx-community/Qwen3-VL-4B-Instruct-4bit", "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "url": "https://huggingface.co/mlx-community/Qwen3-VL-4B-Instruct-4bit/tree/2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b" },
+        "type": "qwen3_vl_text",
+        "layers": 36,
+        "heads": 32,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 2560,
+        "contextLimit": 262144,
+        "window": "unknown",
+        "windowLayers": "unknown",
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "tested", "pictures": "tested", "tools": "unknown" },
+      "source": { "repo": "mlx-community/Qwen3-VL-4B-Instruct-4bit", "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "url": "https://huggingface.co/mlx-community/Qwen3-VL-4B-Instruct-4bit/tree/2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "tested",
+        "text": "Downloaded in a development copy of app version 0.10.0. It answered a question and read a word from a picture. The app suggests it for Macs with 16 GB or more.",
+        "test": {
+          "app": "0.10.0",
+          "mac": "M4 Max, 48 GB",
+          "day": "2026-12-14",
+          "commit": "unknown"
+        },
+        "evidence": [
+          { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "Real window, real Hugging Face download of the recommended compact model (Qwen3-VL-4B-Instruct-4bit, 3.1 GB)" },
+          { "file": "docs/TEST_MATRIX.md", "says": "The one FAIL was the test's own name pattern" },
+          { "file": "tests/fresh.html", "says": "the picture model reads the attached picture" },
+          { "file": "docs/BENCHMARKS.md", "says": "162 tokens/s | 3.3 GB | 5.3 GB (conservative)" },
+          { "file": "models.py", "says": "repo='mlx-community/Qwen3-VL-4B-Instruct-4bit', min_gb=16" }
+        ]
+      }
+    },
+    {
+      "id": "qwen3-8b-4bit",
+      "name": "Qwen3 8B",
+      "publisher": "mlx-community",
+      "original": "Qwen/Qwen3-8B",
+      "license": "apache-2.0",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 4607835174,
+      "downloadBytes": 4623782544,
+      "architecture": {
+        "source": { "repo": "mlx-community/Qwen3-8B-4bit", "commit": "545dc4251c05440727734bcd94334791f6ab0192", "url": "https://huggingface.co/mlx-community/Qwen3-8B-4bit/tree/545dc4251c05440727734bcd94334791f6ab0192" },
+        "type": "qwen3",
+        "layers": 36,
+        "heads": 32,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 4096,
+        "contextLimit": 40960,
+        "window": 0,
+        "windowLayers": 0,
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/Qwen3-8B-4bit", "commit": "545dc4251c05440727734bcd94334791f6ab0192", "url": "https://huggingface.co/mlx-community/Qwen3-8B-4bit/tree/545dc4251c05440727734bcd94334791f6ab0192", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "recommended",
+        "text": "The app suggests it for Macs with 24 GB or more. Its records show no test run with it.",
+        "evidence": [
+          { "file": "models.py", "says": "repo='mlx-community/Qwen3-8B-4bit', min_gb=24" }
+        ]
+      }
+    },
+    {
+      "id": "gemma-3-4b-it-4bit",
+      "name": "Gemma 3 4B",
+      "publisher": "mlx-community",
+      "original": "google/gemma-3-4b-it",
+      "license": "gemma",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 3400569562,
+      "downloadBytes": 3439894985,
+      "architecture": {
+        "source": { "repo": "mlx-community/gemma-3-4b-it-4bit", "commit": "93724907d4ed1745d2fe50baadf3b0b01a65abf2", "url": "https://huggingface.co/mlx-community/gemma-3-4b-it-4bit/tree/93724907d4ed1745d2fe50baadf3b0b01a65abf2" },
+        "type": "gemma3_text",
+        "layers": 34,
+        "heads": "unknown",
+        "kvHeads": "unknown",
+        "headSize": "unknown",
+        "hiddenSize": 2560,
+        "contextLimit": "unknown",
+        "window": 1024,
+        "windowLayers": "unknown",
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "declared", "tools": "unknown" },
+      "source": { "repo": "mlx-community/gemma-3-4b-it-4bit", "commit": "93724907d4ed1745d2fe50baadf3b0b01a65abf2", "url": "https://huggingface.co/mlx-community/gemma-3-4b-it-4bit/tree/93724907d4ed1745d2fe50baadf3b0b01a65abf2", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "unknown",
+        "text": "Not known. A Gemma 3 model answered in version 0.16.0, but the record does not name it, so this one does not count as tested.",
+        "evidence": []
+      }
+    },
+    {
+      "id": "gpt-oss-20b-mxfp4",
+      "name": "gpt-oss 20B",
+      "publisher": "mlx-community",
+      "original": "openai/gpt-oss-20b",
+      "license": "apache-2.0",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": true },
+      "weightBytes": 12076207568,
+      "downloadBytes": 12104215835,
+      "architecture": {
+        "source": { "repo": "mlx-community/gpt-oss-20b-MXFP4-Q8", "commit": "773a7da77e569019bb0fd17a554b263738d669a3", "url": "https://huggingface.co/mlx-community/gpt-oss-20b-MXFP4-Q8/tree/773a7da77e569019bb0fd17a554b263738d669a3" },
+        "type": "gpt_oss",
+        "layers": 24,
+        "heads": 64,
+        "kvHeads": 8,
+        "headSize": 64,
+        "hiddenSize": 2880,
+        "contextLimit": 131072,
+        "window": 128,
+        "windowLayers": 12,
+        "compressedCache": false,
+        "experts": 32,
+        "expertsUsed": 4,
+        "numbers": "unknown"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/gpt-oss-20b-MXFP4-Q8", "commit": "773a7da77e569019bb0fd17a554b263738d669a3", "url": "https://huggingface.co/mlx-community/gpt-oss-20b-MXFP4-Q8/tree/773a7da77e569019bb0fd17a554b263738d669a3", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "unknown",
+        "text": "Not tried in DENBOX AI, as far as its records show. The app checks a model before the download and asks it for a test answer afterwards.",
+        "evidence": []
+      }
+    },
+    {
+      "id": "qwen3-30b-a3b-4bit",
+      "name": "Qwen3 30B A3B",
+      "publisher": "mlx-community",
+      "original": "Qwen/Qwen3-30B-A3B",
+      "license": "apache-2.0",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 17174780668,
+      "downloadBytes": 17190783781,
+      "architecture": {
+        "source": { "repo": "mlx-community/Qwen3-30B-A3B-4bit", "commit": "d388dead1515f5e085ef7a0431dd8fadf0886c57", "url": "https://huggingface.co/mlx-community/Qwen3-30B-A3B-4bit/tree/d388dead1515f5e085ef7a0431dd8fadf0886c57" },
+        "type": "qwen3_moe",
+        "layers": 48,
+        "heads": 32,
+        "kvHeads": 4,
+        "headSize": 128,
+        "hiddenSize": 2048,
+        "contextLimit": 40960,
+        "window": 0,
+        "windowLayers": 0,
+        "compressedCache": false,
+        "experts": 128,
+        "expertsUsed": 8,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/Qwen3-30B-A3B-4bit", "commit": "d388dead1515f5e085ef7a0431dd8fadf0886c57", "url": "https://huggingface.co/mlx-community/Qwen3-30B-A3B-4bit/tree/d388dead1515f5e085ef7a0431dd8fadf0886c57", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "unknown",
+        "text": "Not tried in DENBOX AI, as far as its records show. The app checks a model before the download and asks it for a test answer afterwards.",
+        "evidence": []
+      }
+    },
+    {
+      "id": "llama-3.3-70b-4bit",
+      "name": "Llama 3.3 70B",
+      "publisher": "mlx-community",
+      "original": "meta-llama/Llama-3.3-70B-Instruct",
+      "license": "llama3.3",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 39688567605,
+      "downloadBytes": 39705992854,
+      "architecture": {
+        "source": { "repo": "mlx-community/Llama-3.3-70B-Instruct-4bit", "commit": "de2dfaf56839b7d0e834157d2401dee02726874d", "url": "https://huggingface.co/mlx-community/Llama-3.3-70B-Instruct-4bit/tree/de2dfaf56839b7d0e834157d2401dee02726874d" },
+        "type": "llama",
+        "layers": 80,
+        "heads": 64,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 8192,
+        "contextLimit": 131072,
+        "window": "unknown",
+        "windowLayers": "unknown",
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "bfloat16"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/Llama-3.3-70B-Instruct-4bit", "commit": "de2dfaf56839b7d0e834157d2401dee02726874d", "url": "https://huggingface.co/mlx-community/Llama-3.3-70B-Instruct-4bit/tree/de2dfaf56839b7d0e834157d2401dee02726874d", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "unknown",
+        "text": "Not tried in DENBOX AI, as far as its records show. The app checks a model before the download and asks it for a test answer afterwards.",
+        "evidence": []
+      }
+    },
+    {
+      "id": "deepseek-v2-lite-4bit",
+      "name": "DeepSeek-V2 Lite",
+      "publisher": "mlx-community",
+      "original": "deepseek-ai/DeepSeek-V2-Lite-Chat",
+      "license": "deepseek",
+      "format": "MLX",
+      "quantization": { "label": "4-bit", "bits": 4, "mixed": false },
+      "weightBytes": 8840088702,
+      "downloadBytes": 8844785598,
+      "architecture": {
+        "source": { "repo": "mlx-community/DeepSeek-V2-Lite-Chat-4bit-mlx", "commit": "a33a8ad64477b9ca7a65b6dc1d8c06c997f87216", "url": "https://huggingface.co/mlx-community/DeepSeek-V2-Lite-Chat-4bit-mlx/tree/a33a8ad64477b9ca7a65b6dc1d8c06c997f87216" },
+        "type": "deepseek_v2",
+        "layers": 27,
+        "heads": 16,
+        "kvHeads": 16,
+        "headSize": "unknown",
+        "hiddenSize": 2048,
+        "contextLimit": 163840,
+        "window": "unknown",
+        "windowLayers": "unknown",
+        "compressedCache": true,
+        "experts": 64,
+        "expertsUsed": 6,
+        "numbers": "bfloat16"
+      },
+      "ownCode": true,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "mlx-community/DeepSeek-V2-Lite-Chat-4bit-mlx", "commit": "a33a8ad64477b9ca7a65b6dc1d8c06c997f87216", "url": "https://huggingface.co/mlx-community/DeepSeek-V2-Lite-Chat-4bit-mlx/tree/a33a8ad64477b9ca7a65b6dc1d8c06c997f87216", "checked": "2026-12-23" },
+      "denbox": {
+        "state": "not-supported",
+        "text": "Its folder contains program code. The app refuses such models and never runs their code.",
+        "evidence": [
+          { "file": "docs/MODEL_COMPATIBILITY.md", "says": "any `.py` file in the repository | Unsupported" }
+        ]
+      }
+    },
+    {
+      "id": "qwen3-0.6b-gguf-q8",
+      "name": "Qwen3 0.6B",
+      "publisher": "Qwen",
+      "original": "Qwen/Qwen3-0.6B",
+      "license": "apache-2.0",
+      "format": "GGUF",
+      "quantization": { "label": "Q8_0", "bits": 8, "mixed": "unknown" },
+      "weightBytes": 639446688,
+      "downloadBytes": 639446688,
+      "architecture": {
+        "source": { "repo": "Qwen/Qwen3-0.6B", "commit": "c1899de289a04d12100db370d81485cdf75e47ca", "url": "https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca" },
+        "type": "qwen3",
+        "layers": 28,
+        "heads": 16,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 1024,
+        "contextLimit": 40960,
+        "window": 0,
+        "windowLayers": 0,
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "unknown"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "Qwen/Qwen3-0.6B-GGUF", "commit": "23749fefcc72300e3a2ad315e1317431b06b590a", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a", "checked": "2026-12-23", "file": "Qwen3-0.6B-Q8_0.gguf" },
+      "denbox": {
+        "state": "not-supported",
+        "text": "Version 0.16.3 recognizes this format but cannot run it.",
+        "evidence": [
+          { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
+        ]
+      }
+    },
+    {
+      "id": "qwen3-8b-gguf-q4",
+      "name": "Qwen3 8B",
+      "publisher": "Qwen",
+      "original": "Qwen/Qwen3-8B",
+      "license": "apache-2.0",
+      "format": "GGUF",
+      "quantization": { "label": "Q4_K_M", "bits": 4, "mixed": true },
+      "weightBytes": 5027783488,
+      "downloadBytes": 5027783488,
+      "architecture": {
+        "source": { "repo": "Qwen/Qwen3-8B", "commit": "b968826d9c46dd6066d109eabc6255188de91218", "url": "https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218" },
+        "type": "qwen3",
+        "layers": 36,
+        "heads": 32,
+        "kvHeads": 8,
+        "headSize": 128,
+        "hiddenSize": 4096,
+        "contextLimit": 40960,
+        "window": 0,
+        "windowLayers": 0,
+        "compressedCache": false,
+        "experts": 0,
+        "expertsUsed": 0,
+        "numbers": "unknown"
+      },
+      "ownCode": false,
+      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "source": { "repo": "Qwen/Qwen3-8B-GGUF", "commit": "7c41481f57cb95916b40956ab2f0b139b296d974", "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974", "checked": "2026-12-23", "file": "Qwen3-8B-Q4_K_M.gguf" },
+      "denbox": {
+        "state": "not-supported",
+        "text": "Version 0.16.3 recognizes this format but cannot run it.",
+        "evidence": [
+          { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
+        ]
+      }
+    }
+  ]
+}

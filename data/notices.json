@@ -1,0 +1,73 @@
+{
+  "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that are never offered again, with their successor. Most have security problems, and why names the public notices. With \"safe\" the reason is another one: why then says what the version contains, and the pages say that it is not about safety.",
+  "news": {
+    "v0.16.3": [
+      { "title": "What was wrong with the licenses of 0.16.0, 0.16.1 and 0.16.2", "changes": [
+        { "text": "They contained video libraries (FFmpeg, x264 and others) that are under the GPL. Our notes named another license, the LGPL-2.1. That was wrong. The libraries came inside OpenCV, a picture library.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Our notes said LGPL-2.1." }, { "file": "docs/CHANGELOG.md", "says": "The eight FFmpeg libraries themselves say \"GPL version 3 or later\"" }] },
+        { "text": "They contained 16 fonts for which we found no permission, and one more font under the GPL.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "They also contained fonts we found no permission for." }, { "file": "docs/CHANGELOG.md", "says": "One more font there was under the GPL." }] },
+        { "text": "They contained program code for two kinds of models, D1 and Sapiens2, whose licenses have conditions of their own. Some of the code for D1 names no license at all. Our notes said nothing about either.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "More code for D1 says that it was taken from its publisher's and names no licence." }, { "file": "docs/CHANGELOG.md", "says": "which our notes did not name: D1 of Liquid AI (LFM Open License v1.0) and Sapiens2 (Sapiens2 License)" }] },
+        { "text": "Many license texts were missing in the app. For the fonts that show formulas, our notes named the wrong license.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Our notes said that every text was in the app. Texts for the page, for some packages and for many libraries inside packages were not." }, { "file": "docs/CHANGELOG.md", "says": "are under the SIL Open Font License 1.1, not MIT" }] }
+      ] },
+      { "title": "What is different in 0.16.3", "changes": [
+        { "text": "These libraries, fonts and model parts are no longer in the app.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "The app does not contain OpenCV, these video libraries, these fonts or this model code." }] },
+        { "text": "The license texts are in the app now. Four gaps are left, and our notes name them.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Four gaps remain and are named in THIRD_PARTY_NOTICES.md." }] },
+        { "text": "A few kinds of models no longer work: Janus, DeepSeek-VL and others of the type multi_modality, D1 models of Liquid AI, and Sapiens2. MiniCPM-OCR is refused only if its settings ask to measure small writing. The published ones don’t. The app tells you when you add or use such a model.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "picture models of the type `multi_modality` (Janus, DeepSeek-VL), MiniCPM-OCR if its settings ask to measure small writing (the published model's do not), D1 models of Liquid AI, and Sapiens2" }, { "file": "docs/RELEASE-0.16.3.md", "says": "DENBOX says so when you add such a model or use one you added earlier." }] },
+        { "text": "The recommended models and all other kinds work as before.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "The recommended models and all other kinds work as before." }] }
+      ] },
+      { "title": "What it means for you", "changes": [
+        { "text": "This is not about your safety. 0.16.2 has the same security corrections as 0.16.3.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "It has all security corrections of 0.16.2." }] },
+        { "text": "If you only use the app, there is nothing to do but update. Your chats, files, models and settings stay.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "If you only use DENBOX AI: nothing to do except to update." }] },
+        { "text": "Did you pass on a copy of an older version? The licenses of these parts have conditions of their own for that. Please pass on 0.16.3 instead.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "whose licences have conditions of their own for passing them on" }] }
+      ] }
+    ],
+    "v0.16.2": [
+      { "title": "What was corrected", "changes": [
+        { "text": "A command of the agent, or a connected tool that may change a project, can no longer change Git’s own data there. Before, DENBOX could then start a program outside the limits of the command.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Both can no longer rename, replace or redirect a" }] },
+        { "text": "A command can no longer read files with passwords and keys by renaming them first.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "could be read by such a command after it had renamed them. It can no longer rename them." }] },
+        { "text": "The DENBOX window keeps its own page. Before, a web page file that you dropped could take its place.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "The window now keeps the page it started with" }] },
+        { "text": "A page made in a chat could send something out in one way, the one browsers use for calls. That way is closed.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "That is switched off in the window. Where macOS cannot switch it off, such a page is shown without its script." }] },
+        { "text": "Stop now cuts off a moving slider in another app. Before, it could go on for about a second. A click that has already begun can still go out.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "The Stop button did not end a moving slider in another app at once" }, { "file": "docs/CHANGELOG.md", "says": "the last time 1.07 seconds after Stop" }, { "file": "docs/CHANGELOG.md", "says": "A click that has already begun can still go out." }] },
+        { "text": "The app asks before it opens a web address that the agent put together itself, also on a site you allowed.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Browse asks before it opens an address the agent put together itself, also on a site you allowed." }] },
+        { "text": "A command with invisible characters is refused. In other questions such characters are written out.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "A command with invisible characters is refused. In the inputs of a connected tool and in the change of a file they are written out." }] },
+        { "text": "Web lookups in a legal case hold back more names from the case.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Web lookups in a legal case also hold back names written in capitals or at the start of a sentence, and names of three letters." }] },
+        { "text": "Different on purpose: a command of the agent can no longer commit in a Git submodule or a linked worktree. On the Code page you still can.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "a command of the agent can no longer commit in a submodule or a linked worktree of Git. The Code page still can." }] }
+      ] }
+    ],
+    "v0.16.1": [
+      { "title": "What was corrected", "changes": [
+        { "text": "A model that asks for program code of its own is refused, also if you added it earlier.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "DENBOX now refuses such models when you add them and again before every load, also those added earlier" }] },
+        { "text": "If you use a cloud model, it gets only what a cloud model was asked in the same chat, and no files. Saved notes that are switched on still go along.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Now a cloud model gets only what a cloud model was asked in the same chat since this version" }, { "file": "docs/CHANGELOG.md", "says": "Files are no longer sent to a cloud model" }, { "file": "docs/CHANGELOG.md", "says": "Your saved notes still go along to a cloud model" }] },
+        { "text": "“Remove data from this Mac” now also takes the agent’s copies of your files, skills, plugins and the folders of connections.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "They now go to the Trash with your chats" }] },
+        { "text": "The app asks for as much free memory as the chosen model needs. Version 0.16.0 asked for 25 GB with every model.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Now it asks for what the chosen model needs, by the same estimate as in Preferences, Models" }] },
+        { "text": "An answer can no longer look like a question or a card of the app itself.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "An answer could imitate a question of the app" }] },
+        { "text": "A task in a Mac app no longer ends now and then because the app was taken for closed, and voice chat no longer stays busy after it is stopped at just the wrong moment.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "DENBOX now asks again before it says so" }, { "file": "docs/CHANGELOG.md", "says": "stopping voice chat at the moment the speech helper ended could leave voice chat busy until restart" }] }
+      ] }
+    ]
+  },
+  "replaced": {
+    "v0.16.2": {
+      "by": "v0.16.3", "safe": true,
+      "why": [
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.16.3" }
+      ]
+    },
+    "v0.16.1": {
+      "by": "v0.16.3",
+      "why": [
+        { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
+        { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
+        { "text": "a page made in a chat could send its content out", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-f7r7-9v27-c97h" }
+      ]
+    },
+    "v0.16.0": {
+      "by": "v0.16.3",
+      "why": [
+        { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
+        { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
+        { "text": "a page made in a chat could send its content out", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-f7r7-9v27-c97h" },
+        { "text": "a model folder from someone else could run its own program", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-956j-7v5w-892j" },
+        { "text": "private text of a chat could be sent to a cloud model you had chosen", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-m265-3jxg-w9wc" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "about": "Sentences on this website that rest on other public pages, not on the source of the app. tools/sources.mjs looks up each quotation (needs the network). \"text\" is the page as a file, where there is one.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "page": "gpu", "href": "https://openiteration.github.io/PerfLimiter/guide.html#ai-memory",
+      "says": ["The ceiling was tested on one 48 GB M4 Max. A model filling the higher limit remains untested.", "Raising the ceiling reserves no memory and leaves memory speed unchanged.", "This uses an undocumented macOS setting.", "Reopen your AI app after changing the limit. PerfLimiter lists the apps it recognizes that opened before the change.", "Apple hasn’t notarized this release, so macOS blocks it on first launch."]
+    },
+    {
+      "page": "gpu", "href": "https://github.com/OpenIteration/PerfLimiter/blob/v2.5.0/docs/ai-models.md", "text": "https://raw.githubusercontent.com/OpenIteration/PerfLimiter/v2.5.0/docs/ai-models.md",
+      "says": ["A program reads the size **when it starts.**", "It never quits them.", "**Auto:** macOS decides.", "A macOS update can remove it", "It is a **ceiling, not a reservation.**"]
+    },
+    {
+      "page": "web", "href": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+      "says": ["When a GitHub Pages site is visited, the visitor's IP address is logged and stored for security purposes, regardless of whether the visitor has signed into GitHub or not."]
+    },
+    {
+      "page": "web", "href": "https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository",
+      "says": ["Anyone with push access to a repository can view its traffic, including full clones (not fetches), visitors from the past 14 days, referring sites, and popular content in the traffic graph."]
+    }
+  ]
+}

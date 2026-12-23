@@ -1,0 +1,108 @@
+// The model catalog data/models.json: what an entry must look like, and how its facts are read from the public model page.
+// What nobody could verify is the word "unknown". It is never left out, never null and never 0.
+export const UNKNOWN = 'unknown';
+export const HUB = 'https://huggingface.co';
+export const address = (s) => `${HUB}/${s.repo}/tree/${s.commit}`;
+
+// The files the app downloads for a model (NEEDED in its models.py). Their sum is the size it calculates with.
+const NEEDED = /(?:\.safetensors|\.json|\.jinja|tokenizer\.model|tiktoken\.model|\.tiktoken|merges\.txt|vocab\.txt)$/;
+// Kinds of models that have no experts at all. For any other kind a config without experts says nothing.
+const DENSE = ['qwen3', 'qwen3_vl_text', 'llama', 'gemma3_text'];
+
+const count = (v) => Number.isSafeInteger(v) && v > 0 ? v : UNKNOWN;
+
+/** The numbers of a config.json that decide how much memory a conversation needs. Nothing is guessed. */
+export function architecture(config) {
+  const c = config.text_config ?? config, dense = DENSE.includes(c.model_type);
+  const window = c.use_sliding_window === false || c.sliding_window === null ? 0 : count(c.sliding_window);
+  const kinds = Array.isArray(c.layer_types) && c.layer_types.length === c.num_hidden_layers ? c.layer_types : null;
+  const experts = count(c.num_experts ?? c.num_local_experts ?? c.n_routed_experts);
+  return {
+    type: typeof c.model_type === 'string' ? c.model_type : UNKNOWN,
+    layers: count(c.num_hidden_layers), heads: count(c.num_attention_heads), kvHeads: count(c.num_key_value_heads),
+    headSize: count(c.head_dim), hiddenSize: count(c.hidden_size), contextLimit: count(c.max_position_embeddings),
+    window, windowLayers: window === 0 ? 0 : kinds ? kinds.filter((k) => k === 'sliding_attention').length : UNKNOWN,
+    compressedCache: Boolean(c.kv_lora_rank),
+    experts: experts === UNKNOWN && dense ? 0 : experts, expertsUsed: experts === UNKNOWN && dense ? 0 : count(c.num_experts_per_tok),
+    numbers: c.dtype ?? c.torch_dtype ?? config.dtype ?? config.torch_dtype ?? UNKNOWN,
+  };
+}
+
+/** What the public pages say about an entry. page: the answer of the model API with file sizes. config: config.json, for GGUF that of the original model. */
+export function facts(entry, page, config) {
+  const files = page.siblings ?? [], size = (list) => list.length && list.every((f) => Number.isSafeInteger(f.size)) ? list.reduce((n, f) => n + f.size, 0) : UNKNOWN;
+  const gguf = entry.format === 'GGUF', weights = files.filter((f) => gguf ? f.rfilename === entry.source.file : f.rfilename.endsWith('.safetensors'));
+  const q = config.quantization, name = page.cardData?.license;
+  return {
+    commit: page.sha,
+    license: name === 'other' ? page.cardData.license_name ?? UNKNOWN : name ?? UNKNOWN,
+    weightBytes: size(weights), downloadBytes: size(gguf ? weights : files.filter((f) => NEEDED.test(f.rfilename))),
+    quantization: gguf ? entry.quantization : q ? { label: `${q.bits}-bit`, bits: q.bits, mixed: Object.values(q).some((v) => v?.bits && v.bits !== q.bits) } : { label: UNKNOWN, bits: UNKNOWN, mixed: UNKNOWN },
+    // How a GGUF engine stores the conversation is the engine's choice, so the original's config does not answer it.
+    architecture: { ...architecture(config), ...(gguf ? { numbers: UNKNOWN } : {}) },
+    ownCode: files.some((f) => f.rfilename.endsWith('.py')) || Boolean(config.auto_map),
+  };
+}
+
+const KEYS = {
+  entry: ['id', 'name', 'publisher', 'original', 'license', 'format', 'quantization', 'weightBytes', 'downloadBytes', 'architecture', 'ownCode', 'capabilities', 'source', 'denbox'],
+  architecture: ['source', 'type', 'layers', 'heads', 'kvHeads', 'headSize', 'hiddenSize', 'contextLimit', 'window', 'windowLayers', 'compressedCache', 'experts', 'expertsUsed', 'numbers'],
+  quantization: ['label', 'bits', 'mixed'], capabilities: ['text', 'pictures', 'tools'],
+};
+const MAY_BE_ZERO = ['window', 'windowLayers', 'experts', 'expertsUsed'];   // 0 means: it has none
+const REPO = /^[A-Za-z0-9][\w.-]*\/[A-Za-z0-9][\w.-]*$/, COMMIT = /^[0-9a-f]{40}$/, DAY = /^20\d\d-\d\d-\d\d$/;
+
+/** Returns every problem found in the catalog. */
+export function judgeModels(catalog, claims) {
+  const bad = [], ids = new Set();
+  const same = (o, keys, where) => {
+    for (const k of keys) if (o?.[k] === undefined || o[k] === null || o[k] === '') bad.push(`${where}: ${k} is missing. Write "unknown" if nobody knows`);
+    for (const k of Object.keys(o ?? {})) if (!keys.includes(k)) bad.push(`${where}: ${k} is not a field of the catalog`);
+  };
+  if (catalog.format !== 1) bad.push('catalog: format must be 1');
+  if (!DAY.test(catalog.version ?? '')) bad.push('catalog: version must be a day');
+  if (catalog.app !== claims.source.commit) bad.push('catalog: made for another commit of the app than data/claims.json');
+  if (!catalog.models?.length) bad.push('catalog: no models');
+  for (const m of catalog.models ?? []) {
+    const at = m.id ?? '(no id)', need = (ok, what) => { if (!ok) bad.push(`${at}: ${what}`); };
+    const number = (v, zero) => v === UNKNOWN || (Number.isSafeInteger(v) && (v > 0 || (zero && v === 0)));
+    same(m, KEYS.entry, at); same(m.architecture, KEYS.architecture, `${at}, architecture`); same(m.quantization, KEYS.quantization, `${at}, quantization`); same(m.capabilities, KEYS.capabilities, `${at}, capabilities`);
+    need(/^[a-z0-9][a-z0-9.-]*$/.test(m.id ?? '') && !ids.has(m.id), 'id is not usable or used twice'); ids.add(m.id);
+    need(['MLX', 'GGUF'].includes(m.format), `format ${m.format}`);
+
+    const s = m.source ?? {};
+    need(REPO.test(s.repo ?? '') && COMMIT.test(s.commit ?? '') && s.url === address(s), 'source is not a page of an exact version');
+    need(DAY.test(s.checked ?? '') && s.checked <= catalog.version, 'source without a day, or read after this version of the catalog');
+    need(s.repo?.split('/')[0] === m.publisher, 'publisher is not the owner of the source');
+    need(REPO.test(m.original ?? ''), 'original model');
+    need((m.format === 'GGUF') === /\.gguf$/.test(s.file ?? ''), 'a GGUF entry names its file, others do not');
+    if (s.file) need(s.file.includes(m.quantization?.label), 'the quantization is not the one in the file name');
+    const a = m.architecture ?? {}, from = a.source ?? {};
+    need(REPO.test(from.repo ?? '') && COMMIT.test(from.commit ?? '') && from.url === address(from), 'architecture without a source');
+    need(from.repo === (m.format === 'GGUF' ? m.original : s.repo), 'architecture read from another model');
+
+    for (const k of ['weightBytes', 'downloadBytes']) need(number(m[k]), `${k} must be a number above 0 or "unknown"`);
+    if (typeof m.weightBytes === 'number' && typeof m.downloadBytes === 'number') need(m.downloadBytes >= m.weightBytes, 'the download is smaller than the weights');
+    for (const k of KEYS.architecture.filter((k) => !['source', 'type', 'compressedCache', 'numbers'].includes(k))) need(number(a[k], MAY_BE_ZERO.includes(k)), `${k} must be a number${MAY_BE_ZERO.includes(k) ? '' : ' above 0'} or "unknown"`);
+    need(typeof a.compressedCache === 'boolean', 'compressedCache'); need(typeof m.ownCode === 'boolean', 'ownCode');
+    if (typeof a.windowLayers === 'number' && typeof a.layers === 'number') need(a.windowLayers <= a.layers, 'more windowed layers than layers');
+    if (typeof a.expertsUsed === 'number' && typeof a.experts === 'number') need(a.expertsUsed <= a.experts, 'uses more experts than it has');
+    need(number(m.quantization?.bits), 'bits must be a number above 0 or "unknown"'); need([true, false, UNKNOWN].includes(m.quantization?.mixed), 'mixed');
+
+    // "Tested" and "recommended" are statements about the app, so they need a sentence in the app's own files.
+    const d = m.denbox ?? {}, proof = (d.evidence ?? []).filter((e) => e.file && e.says);
+    need(['tested', 'recommended', 'not-supported', UNKNOWN].includes(d.state), `state ${d.state}`); need(d.text, 'no sentence about DENBOX AI');
+    if (d.state !== UNKNOWN) need(proof.length, `"${d.state}" without a sentence from the app's files`);
+    need((d.state === 'tested') === Boolean(d.test), 'a test record belongs to "tested" and to nothing else');
+    if (d.test) {
+      for (const k of ['app', 'mac', 'day', 'commit']) need(d.test[k], `test without ${k}`);
+      need(d.test.commit === UNKNOWN || d.test.commit === s.commit, 'tested with other files than the ones listed');
+    }
+    if (m.format === 'GGUF' || m.ownCode) need(d.state === 'not-supported', 'this version of the app cannot run it');
+    for (const [k, v] of Object.entries(m.capabilities ?? {})) {
+      need(['tested', 'declared', 'no', UNKNOWN].includes(v), `${k}: ${v}`);
+      if (v === 'tested') need(d.state === 'tested', `${k} is called tested, the model is not`);
+    }
+  }
+  return bad;
+}
