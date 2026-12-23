@@ -1,7 +1,8 @@
 // Builds the website into build/site, under its real path, so that it behaves as on GitHub Pages.
 //   node tools/stage.mjs                     uses the saved release data in Git, needs no network
+//   MASCOT=off node tools/stage.mjs --out build/plain     without the mascot, whatever data/site.json says. The checks take MASCOT=off too
 //   node tools/stage.mjs --live              asks GitHub first, falls back to the saved copy
-//   node tools/stage.mjs --media test/media --out build/fixture     with the made-up film and pictures of the tests
+//   node tools/stage.mjs --media test/media --out build/fixture     with the made-up film, sound and pictures of the tests
 //   node tools/stage.mjs --base /somewhere/  another base path       --out folder   another output folder
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,22 +17,24 @@ export const root = fileURLToPath(new URL('..', import.meta.url));
 const text = (...p) => readFileSync(path.join(root, ...p), 'utf8');
 const json = (...p) => JSON.parse(text(...p));
 
-/** Film and screenshots: the real list, or a folder with a list and files of its own. */
-function mediaInputs(folder) {
-  const media = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8')) : json('data/media.json'), at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
+/** Film, sound, 3D figure and screenshots: the real list, or a folder with a list and files of its own. */
+function mediaInputs(folder, mascot) {
+  const list = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8'))  : json('data/media.json'), media = mascot ? list : { ...list, sound: null, figure: null }, at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
+  // The sound and the 3D figure belong to the mascot.
   if (media.madeUp && !folder) throw new Error('data/media.json lists made-up files');
   for (const n of readList(media)) if (existsSync(path.join(at, path.basename(n)))) mediaContent[n] = readFileSync(path.join(at, path.basename(n)));
   for (const n of scriptFiles(media)) mediaContent[n] = text('assets', n);
   return { media, mediaContent };
 }
 
-export function inputs({ media } = {}) {
-  const site = readSite();
+export function inputs({ media, mascot } = {}) {
+  const site = readSite(undefined, mascot);
   let snapshot = null;
   try { snapshot = json('data/releases.json'); } catch { /* handled as "nothing usable" */ }
-  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), ...mediaInputs(media), approved: json('data/approved-releases.json').releases,
+  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), ...mediaInputs(media, site.mascot.shown), approved: json('data/approved-releases.json').releases,
     sources: Object.fromEntries([...site.pages.map((p) => p.id), '404'].map((id) => [id, text('content', `${id}.md`)])),
-    assets: Object.fromEntries(site.assets.map((a) => [a, /\.(?:webp|png)$/.test(a) ? readFileSync(path.join(root, 'assets', a)) : text('assets', a)])) };
+    assets: Object.fromEntries(site.assets.map((a) => [a, /\.(?:webp|png)$/.test(a) ? readFileSync(path.join(root, 'assets', a)) : text('assets', a === 'icon.svg' && !site.mascot.shown ? 'icon-plain.svg' : a)])),
+    drawings: site.mascot.shown ? { awake: text('design/mascot-awake.svg'), folded: text('design/mascot-folded.svg'), fins: json('design/mascot-fins.json') } : null };
 }
 
 function commit() {

@@ -9,7 +9,8 @@ toc: yes
 
 ## What your browser loads
 
-Only files from this website: the page, its style sheets, an icon, and a small script of our own on the pages that need one. Nothing comes from other companies, not even a font. Each page also tells your browser not to load anything from elsewhere.
+?mascot Only files from this website: the page, its style sheets, icons, pictures of {name}, the DENBOX robot, on some pages, and a small script of our own on the pages that need one. Nothing comes from other companies, not even a font. Each page also tells your browser not to load anything from elsewhere.
+!mascot Only files from this website: the page, its style sheets, an icon, and a small script of our own on the pages that need one. Nothing comes from other companies, not even a font. Each page also tells your browser not to load anything from elsewhere.
 
 ::media-loads
 

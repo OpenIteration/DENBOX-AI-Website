@@ -53,11 +53,12 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
     const page = site.pages.find((p) => `${p.path}index.html` === f), script = page?.script, scripts = allScripts(site, media, page);
     let rest = html;
     for (const s of scripts) { const tag = scriptTag(base, s, page.early && s === script); need(rest.includes(tag), `${f}: its script is missing`); rest = rest.replace(tag, ''); }
-    // One film, only where data/media.json fills its place. It never starts or loads by itself, and it starts silent. No other sound.
+    // One film and one sound, only where data/media.json fills a place. They never start or load by themselves, and a film starts silent.
     const film = tags.filter((t) => t.name === 'video'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
-    need(allowed || !film.length, `${f}: film without a place for it`); need(film.length <= 1 && !sound.length, `${f}: more than one film, or a sound`);
+    need(allowed || !(film.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && sound.length <= 1, `${f}: more than one film or sound`);
     for (const t of film) need('controls' in t && 'muted' in t && 'playsinline' in t && t.preload === 'none' && t.poster && t['aria-label'] && tags.some((x) => x.name === 'track' && x.kind === 'captions') && /<summary>Read what happens in the film<\/summary>/.test(html), `${f}: film without controls, captions, text or a silent start`);
-    need(!film.some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
+    for (const t of sound) need(t.preload === 'none' && !('controls' in t), `${f}: the sound loads by itself`);
+    need(![...film, ...sound].some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
     need(!/<(?:script|iframe|object|embed|form|style)\b/i.test(rest) && (scripts.length || !/<(?:input|select|textarea)\b/i.test(html)), `${f}: script, form or embedded content`);
     const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)?.[1];
     need(policy === rules(site, media, page), `${f}: content security policy`);
@@ -73,6 +74,8 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
       for (const k of ['src', 'srcset', 'poster']) for (const a of (t[k] ?? '').split(',').map((s) => s.trim().split(' ')[0]).filter(Boolean)) {
         need(a.startsWith(base), `${f}: loads ${a}`); need(have.includes(a.slice(base.length)), `${f}: picture is missing: ${a}`);
       }
+      // What a script loads after a click stands in data attributes. The sheets for the motion are four files with one beginning.
+      for (const [k, v] of Object.entries(t).filter(([n, x]) => n.startsWith('data-') && x.includes('/assets/'))) for (const end of k === 'data-frames' ? ['light-small.webp', 'light-large.webp', 'dark-small.webp', 'dark-large.webp'] : ['']) need(v.startsWith(base) && have.includes((v + end).slice(base.length)), `${f}: ${k}: file is missing: ${v}${end}`);
       if (t.name === 'link' && t.rel !== 'canonical') need(t.href.startsWith(base), `${f}: loads ${t.href}`);
       if (!t.href) { need(t.name !== 'a', `${f}: link without address`); continue; }
       if (/^https:/.test(t.href)) {
@@ -103,25 +106,29 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
   }
   const map = [...(files['sitemap.xml'] ?? '').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   need(map.join() === site.pages.filter((p) => !p.hidden).map((p) => site.origin + base + p.path).join(), 'sitemap.xml: pages');
-  const words = have.filter((f) => !/\.(?:webp|png|mp4|webm)$/.test(f));
+  const words = have.filter((f) => !/\.(?:webp|png|mp4|webm|m4a|glb)$/.test(f));
   for (const f of have.filter((x) => x.endsWith('.webp') && !x.startsWith('assets/media/'))) {
     const b = Buffer.from(files[f], 'latin1'), at = b.subarray(0, 1 << 20).toString('latin1');
-    need(at.startsWith('RIFF') && at.slice(8, 12) === 'WEBP' && b.length < 80_000, `${f}: not a WebP picture, or too large`);
+    need(at.startsWith('RIFF') && at.slice(8, 12) === 'WEBP' && b.length < (f.startsWith('assets/mascot-unfold-') ? 340_000 : 80_000), `${f}: not a WebP picture, or too large`);
     need(!/EXIF|XMP |ICCP/.test(at.slice(0, 64)) && !/<x:xmpmeta|Exif\0\0/.test(at), `${f}: carries notes about its origin`);
   }
   for (const f of have.filter((x) => x.endsWith('.png'))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); need(text.startsWith('\x89PNG') && text.length < 150_000 && !/tEXt|iTXt|zTXt|eXIf|tIME/.test(text), `${f}: not a PNG picture, too large, or with notes about its origin`); }
+  // The large sheets for the motion are loaded by a click only, never by the page itself.
+  for (const f of pages) need(!/<(?:img|source|link)\b[^>]*mascot-unfold-/.test(files[f]), `${f}: loads the pictures of the motion at once`);
   for (const p of site.pages.filter((x) => x.hidden)) for (const f of pages) need(!files[f].includes(`href="${base}${p.path}"`) , `${f}: links to the hidden page ${p.path}`);
-  // Pictures and film are looked through as well. Only the e-mail rule is left out there: chance bytes look like one.
+  // Pictures, film and models are looked through as well. Only the e-mail rule is left out there: chance bytes look like one.
   for (const f of have.filter((x) => !words.includes(x))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); for (const [r, what] of [PRIVATE[0], PRIVATE[2]]) need(!r.test(text), `${f}: contains ${what}`); }
   for (const f of words) for (const [r, what] of PRIVATE) need(!r.test(files[f]), `${f}: contains ${what}: ${r.exec(files[f])?.[0].slice(0, 40)}`);
   for (const f of have.filter((x) => /\.m?js$/.test(x))) {
     // The first lines of a script may take functions from other files of ours. Nothing else can be loaded, and nothing further down.
     const LINE = /import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/[a-z]+\.mjs';\n)*/.exec(text)[0], from = (name) => [...first(files[name] ?? '').matchAll(LINE)].map((m) => `assets/${m[1]}`);
     need(site.pages.some((p) => allScripts(site, media, p).some((s) => [`assets/${s}`, ...from(`assets/${s}`)].includes(f))), `${f}: a script that no page names`);
-    const own = first(files[f]), rest = own.replace(LINE, (l, name) => (have.includes(`assets/${name}`) ? '' : l)) + files[f].slice(own.length);
+    // The 3D figure may load its model: this one call, and the page's own rules allow only this website.
+    const model = "fetch(slot.dataset.model, { credentials: 'omit', redirect: 'error' })", figure = f === 'assets/figure.mjs' ? files[f].replace(model, '').replace("document.createElement('canvas')", '') : files[f];
+    const own = first(figure), rest = own.replace(LINE, (l, name) => (have.includes(`assets/${name}`) ? '' : l)) + figure.slice(own.length);
     const code = rest.replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '');
     need(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import|eval|Function|localStorage|sessionStorage|indexedDB|cookie|innerHTML|outerHTML|insertAdjacentHTML|write|open|location)\b|https?:/.test(code), `${f}: may send, store or load something`);
-    need(!/\bImage\b|\.src(?:set)?\b|createElement\((?!'(?:p|li|ul|a|b|strong|span|div|option)')/.test(code), `${f}: a script may not load pictures`);
+    need(f === 'assets/unfold.mjs' || !/\bImage\b|\.src(?:set)?\b|createElement\((?!'(?:p|li|ul|a|b|strong|span|div|option)')/.test(code), `${f}: only the motion on the home page may load pictures`);
   }
   for (const f of have.filter((x) => x.endsWith('.css'))) need(!/url\(|@import/i.test(files[f]), `${f}: loads something`);
   return bad;
@@ -132,7 +139,7 @@ export function readFolder(folder) {
   for (const e of readdirSync(folder, { recursive: true, withFileTypes: true })) {
     const full = path.join(e.parentPath, e.name);
     if (e.isDirectory()) continue;
-    files[path.relative(folder, full).split(path.sep).join('/')] = e.isFile() ? readFileSync(full, /\.(?:webp|png|mp4|webm)$/.test(e.name) ? 'latin1' : 'utf8') : '(not a plain file)';
+    files[path.relative(folder, full).split(path.sep).join('/')] = e.isFile() ? readFileSync(full, /\.(?:webp|png|mp4|webm|m4a|glb)$/.test(e.name) ? 'latin1' : 'utf8') : '(not a plain file)';
   }
   return files;
 }

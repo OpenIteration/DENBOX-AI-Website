@@ -9,7 +9,7 @@ import { readSite } from '../tools/lib/address.mjs';
 import { collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
 import { serve } from '../tools/preview.mjs';
-import { inputs } from '../tools/stage.mjs';
+import { inputs, root } from '../tools/stage.mjs';
 import { SPLIT, TEXT } from './seen.mjs';
 
 const { chromium, webkit } = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
@@ -23,12 +23,21 @@ const given = inputs(), LONG = 'Qwen3-Coder-Next-Instruct-Abliterated-Distilled-
 long.models.models.forEach((m, i) => { m.name = i % 2 ? LONG : SOLID; m.publisher = `${SOLID}-community`; m.quantization.label = `${m.quantization.label} ${SOLID}`; m.denbox.text = `${SOLID} ${m.denbox.text}`; });
 for (const c of Object.values(long.claims.claims)) c.text = `${SOLID}: ${c.text}`; for (const r of long.snapshot.releases) { r.name = `${r.name} ${SOLID}`; r.notes.changes += `\n\n- \`${LONG}/${LONG}\` ${SOLID}`; } for (const c of long.development.changes) c.text = `${SOLID} ${c.text}`;
 const folder = mkdtempSync(path.join(tmpdir(), 'site-')); for (const [f, text] of Object.entries(buildSite({ ...long, releases: await collect({ snapshot: long.snapshot, approved: long.approved }) }))) { const to = path.join(folder, site.base, f); mkdirSync(path.dirname(to), { recursive: true }); writeFileSync(to, text); }
-const real = await serve('build/site'), other = await serve(folder), base = address(real);
+const full = inputs({ media: path.join(root, 'test/media') }), more = mkdtempSync(path.join(tmpdir(), 'site-')); for (const [f, text] of Object.entries(buildSite({ ...full, releases: await collect({ snapshot: full.snapshot, approved: full.approved }) }))) { const to = path.join(more, site.base, f); mkdirSync(path.dirname(to), { recursive: true }); writeFileSync(to, text); }
+const filled = await serve(more), real = await serve('build/site'), other = await serve(folder), base = address(real);
 
 /** In the page: everything a finger has to hit. A link inside a sentence is as high as its line; that is allowed. */
 const TARGETS = () => [...document.querySelectorAll('a[href], button, input, select, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.matches('.skip') && !(e.matches('a') && [...e.parentElement.childNodes].some((n) => n !== e && n.nodeType === 3 && n.data.trim().length > 1))).map((e) => {
   const r = (e.matches('[type=radio]') ? e.closest('label') : e).getBoundingClientRect(); return { what: `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.name || '').slice(0, 30)}"`, h: r.height, w: r.width };
 }).filter((t) => t.h < 43.5 || t.w < 24).map((t) => `${t.what} ${Math.round(t.w)}x${Math.round(t.h)}`);
+/** In the page: how much of the mascot stands behind the buttons, in dots that differ clearly from the ground of the picture. */
+const COVERED = async () => {
+  const img = document.querySelector('.scene-awake canvas') ?? document.querySelector('.scene-awake img'); await img.decode?.(); const c = document.createElement('canvas'), b = img.getBoundingClientRect(), k = Math.max(b.width / (img.naturalWidth ?? img.width), b.height / (img.naturalHeight ?? img.height)), [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100); c.width = Math.round(b.width); c.height = Math.round(b.height);
+  const pen = c.getContext('2d', { willReadFrequently: true }), w = (img.naturalWidth ?? img.width) * k, h = (img.naturalHeight ?? img.height) * k; pen.drawImage(img, (b.width - w) * px, (b.height - h) * py, w, h);
+  let hit = 0; for (const e of document.querySelectorAll('.scene-awake > button:not([hidden]), .scene-awake .play button:not([hidden])')) { const r = e.getBoundingClientRect(), x = Math.max(0, r.x - b.x), y = Math.max(0, r.y - b.y), wide = Math.min(c.width - x, r.width), high = Math.min(c.height - y, r.height); if (wide < 1 || high < 1) continue; const d = pen.getImageData(x, y, wide, high).data; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 70) hit++; }
+  return hit;
+};
+
 for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]]) {
   const browser = await type.launch(launch);
   for (const [size, [width, height, more]] of Object.entries(SIZES)) {
@@ -44,9 +53,17 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
       }
       if (more.hasTouch && !kind) { const small = await page.evaluate(TARGETS); is(!small.length, `${at}: everything to press is 44 px high`, small.slice(0, 6).join(' | ')); }
     }
+    // The mascot unfolded and folded, with one button and, where a sound is filled in, with two
+    if (site.mascot.shown) for (const [kind, from] of [['one button', base], ['two buttons', address(filled)]]) {
+      await page.goto(from); await page.waitForTimeout(150); const still = await page.evaluate(COVERED); await page.locator('#unfold').scrollIntoViewIfNeeded(); await page.locator('#unfold').press('Enter'); await page.waitForSelector('.scene canvas'); await page.waitForTimeout(620); await page.locator('#unfold').press('Enter'); const folded = await page.evaluate(COVERED);
+      is(await page.innerText('#unfold') === 'Continue' && !still && !folded, `${engine} ${size}: ${kind} cover${kind === 'one button' ? 's' : ''} nothing of the mascot`, `${still} dots unfolded, ${folded} folded`); if (pictures) await page.screenshot({ path: path.join(pictures, `${engine}-${size.replaceAll(' ', '-')}-${kind.replace(' ', '-')}.png`) });
+      is(await page.evaluate(() => { const b = [...document.querySelectorAll('.scene-awake > button:not([hidden]), .scene-awake .play button:not([hidden])')].map((e) => e.getBoundingClientRect()), p = document.querySelector('.scene-awake').getBoundingClientRect(); return b.every((x) => x.left >= 0 && x.right <= innerWidth && x.bottom <= p.bottom); }), `${engine} ${size}: ${kind} inside the picture’s part of the page`);
+      is(await page.evaluate(() => { const i = document.querySelector('.scene-awake img').getBoundingClientRect(); return Math.max(i.bottom, document.querySelector('#unfold').getBoundingClientRect().bottom) - i.top <= innerHeight; }), `${engine} ${size}: the mascot and his button fit on the screen together`);
+    }
     { // What people come for, with a finger or a mouse
       const press = (s) => more.hasTouch ? page.locator(s).first().tap() : page.locator(s).first().click(), at = `${engine} ${size}`;
       await page.goto(base); if (width < 640) { await press('.menu-button'); is(await page.isVisible('#main-menu') && await page.evaluate(() => { const r = document.querySelector('#main-menu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), `${at}: the menu opens and fits`); await press('.menu-button'); }
+      if (site.mascot.shown) { await press('#unfold'); await page.waitForSelector('.scene canvas'); is(await page.innerText('#unfold') === 'Pause', `${at}: the mascot unfolds`); await page.waitForSelector('.scene canvas', { state: 'detached' }); }
       await press('.scene .button-quiet[href]'); await page.waitForURL('**/compatibility/'); is(page.url() === `${base}compatibility/`, `${at}: to the page about Macs`, page.url()); await press('main a[href$="/fit/"]'); await page.waitForURL('**/fit/'); is(page.url() === `${base}fit/`, `${at}: to the calculator`, page.url());
       await page.locator('[name=memory]').fill('36'); await page.selectOption('[name=model]', 'llama-3.3-70b-4bit'); is(await page.innerText('.verdict') === 'Doesn’t fit', `${at}: a model that is too large`); await press('#change button'); is(await page.innerText('.verdict') === 'Fits', `${at}: the suggestion helps`); await press('.choices label:has([value="8"])'); is(await page.isChecked('[name=bits][value="8"]'), `${at}: another compression`);
       await page.goto(`${base}models/`); await page.selectOption('[name=format]', 'GGUF'); is(await page.locator('.model:visible').count() < await page.locator('.model').count(), `${at}: the list is filtered`); await press('#model-filter .result button'); is(await page.locator('.model:visible').count() === await page.locator('.model').count(), `${at}: and complete again`);
@@ -57,4 +74,4 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
   }
   await browser.close();
 }
-for (const s of [real, other]) { s.close(); s.closeAllConnections(); } rmSync(folder, { recursive: true }); console.log(failed ? `${failed} failed, ${passed} passed` : `all ${passed} checks passed`); process.exit(failed ? 1 : 0);
+for (const s of [real, other, filled]) { s.close(); s.closeAllConnections(); } for (const f of [folder, more]) rmSync(f, { recursive: true }); console.log(failed ? `${failed} failed, ${passed} passed` : `all ${passed} checks passed`); process.exit(failed ? 1 : 0);

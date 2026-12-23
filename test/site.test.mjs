@@ -102,7 +102,9 @@ test('the inspection finds what must not be published', async () => {
   broken((f) => { delete f['help/index.html']; }, /missing|leads nowhere/);
   broken(edit('index.html', 'href="/DENBOX-AI-Website/tour/"', 'href="/DENBOX-AI-Website/Tour/"'), /leads nowhere/);
   broken(edit('index.html', '#find-a-passage-in-your-documents', '#nothing'), /no such place/);
-  broken(edit('help/index.html', end, '<img src="/DENBOX-AI-Website/assets/none.png" alt="" width="1" height="1"></main>'), /picture is missing/);
+  if (given.site.mascot.shown) { broken(edit('index.html', 'assets/mascot-awake-light-800.webp', 'assets/mascot-awake-light-801.webp'), /picture is missing/);
+  broken(edit('index.html', 'data-frames="/DENBOX-AI-Website/assets/mascot-unfold-"', 'data-frames="/DENBOX-AI-Website/assets/mascott-unfold-"'), /data-frames.*mascott-unfold-light-small/);
+  broken((f) => { delete f['assets/mascot-unfold-dark-large.webp']; }, /data-frames.*mascot-unfold-dark-large/); }
   broken(edit('help/index.html', end, '<script src="https://example.org/t.js"></script></main>'), /script/);
   broken(edit('help/index.html', end, '<img src="https://example.org/t.gif" alt="" width="1" height="1"></main>'), /loads/);
   broken(edit('help/index.html', end, '<a href="https://example.org/">x</a></main>'), /link to example.org/);

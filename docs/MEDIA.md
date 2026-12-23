@@ -1,10 +1,12 @@
-# Places for a film and pictures of the app
+# Places for film, sound, 3D and pictures of the app
 
 `data/media.json` fills the places. The files go into `assets/media/`. All places are empty today, and an empty place leaves nothing on a page: no words, no element, no script and no permission in the page's own rules.
 
 | Place | Page | Files | Limit |
 | --- | --- | --- | --- |
 | `film` | Home, after the three tasks | `.mp4` (H.264, AAC), if wanted also `.webm`; `.webp` poster; `.vtt` captions; `.md` transcript | 15 MB for the film, 300 kB for the poster |
+| `sound` | Home, next to "Watch Denbo unfold". Only in the version with the mascot | `.m4a` | 120 kB |
+| `figure` | Tour, at each of the three chapters. Only in the version with the mascot | `.glb` | 1.5 MB, 60,000 triangles |
 | `screenshots.models` | Models | `.webp`, light, if wanted also dark | 300 kB each |
 | `screenshots.answer` | Tour, chapter 2 | the same | |
 | `screenshots.approval` | Tour, chapter 3 | the same | |
@@ -15,6 +17,8 @@
 "film": { "title": "Which page moved the deadline?", "text": "One or two sentences.", "seconds": 45, "version": "v0.16.3",
   "width": 1920, "height": 1080, "video": ["film.mp4", "film.webm"], "poster": "film-poster.webp",
   "captions": "film-en.vtt", "transcript": "film.md", "tone": true },
+"figure": { "file": "mascot.glb" },
+"sound": { "file": "unfold.m4a", "describes": "Three clicks and a low tone" },
 "screenshots": { "answer": { "light": "answer-light.webp", "dark": "answer-dark.webp", "width": 1600, "height": 1000,
   "alt": "What can be seen", "caption": "What it shows", "version": "v0.16.3" } }
 ```
@@ -22,18 +26,43 @@
 The build stops if a file is missing, too large, of another kind, or carries notes about its origin. It also stops if a film or a screenshot shows another version than the one the website describes.
 
 - **Screenshots are real recordings of the app.** Drawings and boards of the film don't belong here. A made-up project in the picture is right, private data is not.
+- **Does it show the mascot?** Then it also goes into the list in `design/ARTWORK-LICENSE.md`. Every other file is named in `test/artwork.test.mjs`. Until one of the two is done, that test fails.
 - **The transcript** says what is seen and heard, and every word on the screen. Only plain text and simple formatting. It must be enough for somebody who never plays the film.
+- **The sound** runs along with the motion: 0.5 seconds folding, 0.35 seconds rest, 0.9 seconds unfolding.
 
 ## How it behaves
 
 - Nothing plays or loads by itself. Only the poster and the captions come with the page.
-- The film starts without sound and with captions.
-- If the film doesn't load, its transcript stands there instead.
+- The film starts without sound and with captions. The sound of the unfolding is off until somebody turns it on, and off again on the next visit, because nothing is stored.
+- If the film doesn't load, its transcript stands there instead. If the sound doesn't load, its button goes away and the motion still works.
 - Without scripts the film has the browser's own controls. With Reduce Motion the simple view begins, see below.
+
+## The mascot in 3D
+
+A chapter of the tour shows a drawing of the mascot with one fin in full color. If `figure` is filled, a button "Show in 3D" stands beside it. The figure then takes the exact place of the drawing, unfolds once and stands still. A slider folds and unfolds him, also with the arrow keys.
+
+The drawing comes first and comes back whenever something is missing. There is no button without scripts, without WebGL 2 or with Reduce Motion. If the model doesn't load, the drawing stays and the button says so. If the graphics chip drops the view, the drawing returns. Chapter, address, focus and the links to the other chapters never change.
+
+`assets/figure.mjs` draws, `assets/glb.mjs` reads the file and does the arithmetic. Both are written for this website, together about 14 kB, under its MIT License. **No library is used**, so there is no foreign license to name. Both files are published only when the place is filled, and only then may the tour load something with a script, and only from this website.
+
+What the model file needs:
+
+- GLB 2.0 with triangles, normals, an index and plain colors (base color and emission). No pictures, no compression, nothing outside the file.
+- One movement, from folded at the start to unfolded at the end. Blender may split it into one per part.
+- A flat (orthographic) camera from the front that shows the same square as the drawing: 96 by 96 units of the drawing, 7.7 units for 10 mm of the model. Check that the tall fin is not cut off at the top.
+- Three parts with `fin-a`, `fin-b` and `fin-c` in their names, from left to right. The other two turn pale at a chapter.
+
+Glass is drawn as a solid surface, so leave a pane in front of the eye out. The build reads the file with the same code as the browser and refuses what it can't show.
+
+| State | Still picture | 3D |
+| --- | --- | --- |
+| Cube, folded | Second picture on the home page | Slider at the left end |
+| Unfolding | "Watch Denbo unfold" on the home page | Plays once after the button, or by the slider |
+| Hovering, unfolded | First picture on the home page, drawings of the tour | Slider at the right end |
 
 ## Trying it
 
-`test/media/` has a made-up set: a test pattern of three seconds with a tone, its poster and captions, and two pictures.
+`test/media/` has a made-up set: a test pattern of three seconds, a tone, two pictures and a box with three fins (`make-figure.mjs` writes it).
 
 ```sh
 node tools/stage.mjs --media test/media --out build/fixture
@@ -43,12 +72,13 @@ WEB_TOOLS=/path/to/tools node test/places.mjs       # Chrome and WebKit
 
 The normal check refuses a website with these files, so they can't be published by mistake.
 
-## Another tab, and the simple view
+## All together
 
-`assets/motion.mjs` holds what everything that plays has in common. A second film or a moving picture would join there too, so that one pause stops them all.
+`assets/motion.mjs` holds what the parts have in common. Each part joins there.
 
-- **Another tab.** The film stops. Coming back starts nothing; the controls of the film do.
-- **Out of sight.** The film plays on, so that its text can be read meanwhile.
-- **The simple view** begins with Reduce Motion or when the browser says that data should be saved. Then there is no player. The still pictures and the text of the film are there. "Show the film", with its size, brings the player for whoever wants it. It still doesn't start by itself.
+- **One pause for everything.** While the mascot moves, his button says "Pause", then "Continue". It stops and continues the motion, its sound and the film. The pause of the film does the same.
+- **Another tab.** Drawing, sound and film stop. Coming back starts nothing; "Continue" or the controls of the film do.
+- **Out of sight.** The motion ends on the still picture and its sound stops. The film plays on, so that its text can be read meanwhile.
+- **The simple view** begins with Reduce Motion or when the browser says that data should be saved. Then there is no player, no 3D button and no motion. The still pictures, every chapter of the tour and the text of the film are there. "Show the film", with its size, brings the player for whoever wants it. It still doesn't start by itself.
 
 Safari and Firefox don't tell websites that somebody wants to save data. There, only Reduce Motion begins the simple view.

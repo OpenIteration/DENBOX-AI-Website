@@ -1,4 +1,4 @@
-// What everything that plays has in common. Every part joins here, so one pause stops them all. Today that is the film.
+// What movement, sound, film and the 3D figure have in common. Every part joins here, so one pause stops them all.
 const still = matchMedia('(prefers-reduced-motion: reduce)'), little = matchMedia('(prefers-reduced-data: reduce)'), line = navigator.connection, parts = new Set();
 let busy = false;
 
@@ -15,6 +15,9 @@ function all(what) {
 }
 export const pauseAll = () => all('pause');
 export const resumeAll = () => all('resume');
+
+/** Calls gone() when the element is scrolled out of sight. */
+export function whenAway(element, gone) { new IntersectionObserver((seen) => { if (!seen.at(-1).isIntersecting) gone(); }).observe(element); }
 
 // Behind another tab nothing is drawn and nothing is heard. It stays paused until somebody goes on.
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAll(); });

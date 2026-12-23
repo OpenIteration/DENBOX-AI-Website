@@ -5,8 +5,9 @@
   "app": "https://github.com/OpenIteration/DENBOX-AI",
   "source": "https://github.com/OpenIteration/DENBOX-AI-Website",
   "linkHosts": ["github.com", "support.apple.com", "docs.github.com", "openiteration.github.io", "huggingface.co"],
+  "mascot": { "shown": true, "name": "Denbo" },
   "pages": [
-    { "id": "home", "path": "", "menu": "Home" },
+    { "id": "home", "path": "", "menu": "Home", "script": "unfold.mjs" },
     { "id": "tour", "path": "tour/", "menu": "Tour", "main": true },
     { "id": "start", "path": "start/", "menu": "Get started" },
     { "id": "models", "path": "models/", "menu": "Models", "main": true, "script": "models.js", "early": true },
@@ -23,5 +24,8 @@
     { "id": "project", "path": "project/", "menu": "Open source and contact" },
     { "id": "style", "path": "style/", "menu": "Style sheet", "hidden": true }
   ],
-  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "models.js", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs"]
+  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs",
+    "mascot-awake-light-800.webp", "mascot-awake-light-1600.webp", "mascot-awake-dark-800.webp", "mascot-awake-dark-1600.webp",
+    "mascot-folded-light-800.webp", "mascot-folded-light-1600.webp", "mascot-folded-dark-800.webp", "mascot-folded-dark-1600.webp",
+    "mascot-unfold-light-small.webp", "mascot-unfold-light-large.webp", "mascot-unfold-dark-small.webp", "mascot-unfold-dark-large.webp"]
 }

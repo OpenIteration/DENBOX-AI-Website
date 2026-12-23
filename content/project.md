@@ -13,9 +13,12 @@ toc: yes
 | What | App | This website |
 | --- | --- | --- |
 | Source code | [DENBOX-AI](https://github.com/OpenIteration/DENBOX-AI) | [DENBOX-AI-Website](https://github.com/OpenIteration/DENBOX-AI-Website) |
-| License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) |
+?mascot | License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) for code and text, not for {name}, the DENBOX robot |
+!mascot | License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) |
 
 The app also contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/main/THIRD_PARTY_NOTICES.md), which keeps its own licenses. [Where the license texts are](page:downloads#what-you-get). AI models are not part of the app. [Every model has a license of its own](page:models#licenses).
+
+?mascot {name}’s artwork is not under the MIT License. Copyright (c) 2026 Lochan Pokharel. All rights reserved. You may pass on unchanged copies of DENBOX AI, of its source code and of its website with {name} in them. Any other use of the artwork needs permission. The file design/ARTWORK-LICENSE.md in the source of this website lists what belongs to it.
 
 ## Get help
 

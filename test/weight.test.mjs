@@ -17,8 +17,9 @@ test('a page whose script shows a part of it waits for that script, so that noth
   const moved = { ...files, 'fit/index.html': files['fit/index.html'].replace(' blocking="render"', '') };
   assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved }).join(), /fit\/index\.html: its script is missing/);
 });
-test('film and sound wait until somebody asks for them', () => {
-  for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }
+test('motion, figure and film wait until somebody asks for them', () => {
+  for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:mascot-unfold|\.glb|\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }
+  assert.equal((of('home').match(/<img(?![^>]*loading="lazy")[^>]*mascot-/g) ?? []).length, given.site.mascot.shown ? 1 : 0, 'only the first picture loads at once');
 });
 test('comments for people who work on the website do not travel', () => {
   assert.equal(lean('a.css', '/* why */\na { b: c; } /* and */\n\n  d { e: f; }\n'), 'a { b: c; }\nd { e: f; }\n'); assert.equal(lean('a.mjs', "// x\n/**\n * y\n */\nconst a = 'https://b'; // stays\n  // z\nb();\n"), "const a = 'https://b'; // stays\nb();\n"); assert.equal(lean('a.svg', '/* x */'), '/* x */');

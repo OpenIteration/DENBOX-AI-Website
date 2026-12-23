@@ -14,24 +14,24 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | Folder | What it holds |
 | --- | --- |
 | `content/` | The text of the pages, one Markdown file each |
-| `data/site.json` | Address of the website, pages, menu, files that may be published |
+| `data/site.json` | Address of the website, pages, menu, files that may be published, and `mascot`: his name, and the switch for the version with or without him |
 | `data/claims.json` | Every statement about the app, with its state and its evidence |
 | `data/experiments.json` | The experiments on the Notebook page: date, version, method, public record |
 | `data/development.json` | Changes that are in no download, for the Versions page only |
-| `data/media.json` | Film and screenshots. Empty today, and an empty place leaves nothing on a page |
+| `data/media.json` | Film, sound, 3D figure and screenshots. Empty today, and an empty place leaves nothing on a page |
 | `data/project.json` | What the public repositories offer: license, issues, private reporting, guide files |
 | `data/sources.json` | Sentences that rest on other public pages, with the quotation |
 | `data/models.json` | Catalog of models: publisher, license, format, sizes, numbers for the memory estimate, what DENBOX AI did with them. What nobody verified says `unknown` |
 | `data/approved-releases.json` | Releases that were checked one by one for the website |
 | `data/releases.json` | Saved copy of the public release data, with the date of the last check |
-| `design/` | The drawing behind the picture for shared links |
-| `assets/` | Styles, icon and pictures. All colors and sizes are in `tokens.css`. A page loads only the scripts it needs: `models.js` filters the list of models, `calculator.mjs` is the calculator, `help.mjs` searches the Help page (`search.mjs` does the comparing). `film.mjs` and `motion.mjs` belong to the film and are published only when `data/media.json` fills its place. `fit.mjs` is the memory estimate, for the calculator and for the build |
+| `design/` | Drawings of the mascot that the style page is made from, and `ARTWORK-LICENSE.md`, the notice for his artwork |
+| `assets/` | Styles, icon and pictures. All colors and sizes are in `tokens.css`. A page loads only the scripts it needs: `models.js` filters the list of models, `calculator.mjs` is the calculator, `help.mjs` searches the Help page (`search.mjs` does the comparing), `unfold.mjs` plays the mascot's unfolding on the home page after a click. `motion.mjs` pauses everything that moves or sounds together and knows the simple view. `film.mjs` belongs to the film, `figure.mjs` and `glb.mjs` to the 3D figure. They are published only when `data/media.json` fills their place. `fit.mjs` is the memory estimate, for the calculator and for the build |
 | `tools/`, `test/` | Build, checks and tests. Never published |
 | `test/tools/` | The one outside tool of the tests on GitHub: Playwright 1.66.1, Apache License 2.0, two packages, about 20 MB. It fetches its browsers itself. Not needed to build the website and never published |
 | `docs/FIT.md` | Where every number of the memory estimate comes from |
-| `docs/MEDIA.md` | Places for a film and screenshots: which files they need, and what happens without them |
+| `docs/MEDIA.md` | Places for film, sound, the 3D figure and screenshots: which files they need, and what happens without them |
 | `docs/PLAN.md` | Routes, what each page answers, and the rules for the content |
-| `docs/QUALITY.md` | Five quality targets with their checks |
+| `docs/QUALITY.md` | Five quality targets with their checks, and the mascot at thumbnail size |
 
 ## Checks
 
@@ -45,7 +45,7 @@ node tools/example.mjs ../DENBOX-AI                # runs the source check of th
 node tools/fit.mjs ../DENBOX-AI                    # compares the memory estimate with the app’s own code at its tag. Needs python3
 node tools/development.mjs ../DENBOX-AI            # the changes in data/development.json are public and not in the release
 node tools/privacy.mjs ../DENBOX-AI                # every server named in the app's code is on its privacy page
-node test/places.mjs                                # film and pictures with made-up files. Needs WEB_TOOLS as below
+node test/places.mjs                                # film, sound, 3D and pictures with made-up files. Needs WEB_TOOLS as below
 node test/intrusion.mjs                            # hostile text and real intrusions in Chrome and WebKit. Needs WEB_TOOLS as below
 node test/journey.mjs                              # from the home page to the download, by keyboard and by touch. Needs WEB_TOOLS
 node test/audit.mjs                                # every page: Tab key, focus ring, 200% and 400% zoom, large letters, announcements. Needs WEB_TOOLS
@@ -77,6 +77,17 @@ There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use th
 
 The website is only built again when somebody publishes it. If that happens after a new preview came out and before these steps are done, there is no download button at all, also none for the release before.
 
+## With or without the mascot
+
+The mascot is Denbo, the DENBOX robot. He is a character, never the name of a product or a download. `"mascot"` in `data/site.json` is the only place for his name on the pages, and `"shown"` there is the one switch. With `true` the website shows his drawings. With `false` the same pages come without any trace of him: a drawing of a page stands at the top, plain signs mark the tasks and chapters, and the icon is a neutral one. The words and links are the same, a test compares them. To try the other version without changing the file, put `MASCOT=on` or `MASCOT=off` before a command:
+
+```sh
+MASCOT=off node tools/stage.mjs                              # builds the version without him
+MASCOT=off node tools/check.mjs                              # every check and suite takes it too
+```
+
+His artwork is `assets/icon.svg`, `assets/mascot-*.webp` and `design/mascot-*`. The version without him needs none of these files, and all its checks pass when they are deleted. His artwork is not under the MIT License: `design/ARTWORK-LICENSE.md` lists every file of it. `test/artwork.test.mjs` fails when a new picture is neither in that list nor known as one without him.
+
 ## Publishing
 
 `.github/workflows/pages.yml` publishes only when a person starts it on `main` (Actions, Pages, Run workflow). All checks have to pass first. Then it builds the website with the current release data from GitHub and checks it again. GitHub Pages must be set to “GitHub Actions” once in the settings of the repository. To go back to an earlier state, revert the commit on `main` and start the workflow again.
@@ -89,4 +100,4 @@ On `github.io` the robots file lies in the folder of this website, and search en
 
 ## License
 
-[MIT](LICENSE)
+The code and the text of this website are under the [MIT License](LICENSE). Denbo's artwork is not: Copyright (c) 2026 Lochan Pokharel, all rights reserved. You may pass on unchanged copies of DENBOX AI, of its source code and of its website with Denbo in them. Any other use of the artwork needs permission. See [design/ARTWORK-LICENSE.md](design/ARTWORK-LICENSE.md).

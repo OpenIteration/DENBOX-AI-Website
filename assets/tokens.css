@@ -1,4 +1,4 @@
-/* The only place with colours, sizes and spacing.
+/* The only place with colours, sizes and spacing. Values and names follow the shared specification 2.0.0 of the mascot.
    Yellow is for the one main action and always carries dark text. Cyan is for focus and live information.
    Every pair of text and ground is measured in test/design.test.mjs and shown on the style page. */
 :root {

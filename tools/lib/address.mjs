@@ -1,4 +1,5 @@
-// The address of the website. It stands in one place, "address" in data/site.json. Everything else is taken from it.
+// data/site.json as the build and the checks read it: the address of the website, and whether the mascot is on it.
+// The address stands in one place, "address" in data/site.json. Everything else is taken from it.
 //   node tools/lib/address.mjs     prints the folder of the staged site, for the workflow
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,5 +15,18 @@ export function outside(target, hosts) {
   let u; try { u = new URL(target); } catch { return null; }
   return u.protocol === 'https:' && hosts.includes(u.hostname) && !u.username && !u.password && !u.port && [u.href, u.href.replace(/\/$/, '')].includes(target) && !/[\u0000-\u0020"'<>\\^`{|}\u007f-\uffff]/.test(target) ? target : null;
 }
-export function readSite(file = new URL('../../data/site.json', import.meta.url)) { const site = JSON.parse(readFileSync(file)); return { ...site, ...split(site.address) }; }
+/** Files and the script that only the mascot needs. */
+const HIS = (name) => /^mascot-/.test(name) || ['unfold.mjs', 'motion.mjs'].includes(name);
+/** One word with a capital letter. No name, or a stand-in such as "NAME", and nothing is built or published. */
+const NAME = /^\p{Lu}\p{Ll}{2,}$/u;
+/**
+ * "mascot" in data/site.json: "shown" is the one switch, true shows his drawings, false builds the same website without him. "name" is the only place for his name.
+ * MASCOT=on or MASCOT=off before a command tries the other version without changing the file.
+ */
+export function readSite(file = new URL('../../data/site.json', import.meta.url), mascot = { on: true, off: false, '': undefined }[process.env.MASCOT ?? ''] ?? (process.env.MASCOT || undefined)) {
+  const site = JSON.parse(readFileSync(file)), shown = mascot ?? site.mascot?.shown, name = site.mascot?.name ?? '';
+  if (typeof shown !== 'boolean') throw new Error('"mascot" in data/site.json needs "shown" with true or false, MASCOT must be on or off');
+  if (shown && !NAME.test(name)) throw new Error(`"mascot" in data/site.json needs a "name", one word with a capital letter: ${name}`);
+  return { ...site, ...split(site.address), mascot: { shown, name }, ...shown ? {} : { assets: site.assets.filter((a) => !HIS(a)), pages: site.pages.map(({ script, ...p }) => (script && !HIS(script) ? { ...p, script } : p)) } };
+}
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) console.log(`build/site${readSite(process.argv[2] ? pathToFileURL(process.argv[2]) : undefined).base}`);

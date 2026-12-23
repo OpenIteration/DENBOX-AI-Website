@@ -2,7 +2,7 @@
   "name": "denbox-ai-website",
   "private": true,
   "description": "Static website of DENBOX AI. No packages are needed to build it, and none end up in the output.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN README.md",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {

@@ -16,7 +16,7 @@ toc: yes
 
 ## Choose a model
 
-::chapter 1
+::pose 1
 
 The app can’t answer without a model, so this comes first. The app looks at your Mac and suggests some that fit. [How to set one up](page:start#set-up-a-recommended-model)
 
@@ -39,7 +39,7 @@ Under **Preferences**, then **Model**, the app shows next to each model whether 
 
 ## Find a passage in your documents
 
-::chapter 2
+::pose 2
 
 Osric has the project brief as a PDF with four pages. He remembers 12 March, but somebody told him that the deadline has changed.
 
@@ -68,7 +68,7 @@ Choose [1] in the answer above to jump to the sentence it comes from, and the se
 
 ## Approve an action on your Mac
 
-::chapter 3
+::pose 3
 
 Mirela wants a note about the crane in the team’s planner, an app on her Mac. She lets DENBOX AI type it.
 

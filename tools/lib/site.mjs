@@ -6,9 +6,15 @@ import { markdown, inline } from './markdown.mjs';
 import { modelCards } from './cards.mjs';
 import { calculator, ceilingExample, usualCases } from './calculator.mjs';
 import { approvals, trace } from './example.mjs';
-import { EMPTY, allScripts, filmBlock, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles } from './media.mjs';
-import { SHEET, sign, styleBlock } from './design.mjs';
+import { EMPTY, allScripts, figureParts, filmBlock, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
+import { SHEET, fan, pointing, styleBlock } from './design.mjs';
 import { RELEASES_PAGE, officialLink } from './releases.mjs';
+
+// Pictures of the mascot. Each exists for light and dark and in two sizes.
+const SCENES = {
+  awake: (name) => `${name}, the DENBOX robot, is small, yellow and shaped like a cube. He hovers with three fins open and looks at you with one upright blue eye in a dark window.`,
+  folded: (name) => `${name} folded up: a closed yellow cube with an ivory base and a dark window.`,
+};
 
 const STATE = { available: 'Available', preview: 'Preview', planned: 'Planned' };
 
@@ -21,7 +27,9 @@ export const scriptTag = (base, name, early = false) => `<script ${name.endsWith
 export const alongside = (assets, page) => page?.early ? [...(assets[page.script] ?? '').matchAll(/^import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';$/gm)].map((m) => m[1]) : [];
 
 /** Style and script files without the comments on lines of their own and without indents. The full files are in the repository. */
-export function lean(name, text) {
+/** What stands between "only with the mascot" and "until here" in a style sheet stays away without him. */
+export function lean(name, text, mascot = true) {
+  if (!mascot && name.endsWith('.css')) text = text.replace(/\/\* only with the mascot[^]*?\/\* until here \*\//g, '');
   if (name.endsWith('.css')) return text.replace(/\/\*[^]*?\*\//g, '').replace(/^\s+|[ \t]+$/gm, '');
   if (/\.m?js$/.test(name)) return text.replace(/^[ \t]*\/\*[^]*?\*\/[ \t]*\n/gm, '').replace(/^[ \t]*\/\/.*\n/gm, '');
   return text;
@@ -75,15 +83,15 @@ function judgeFields({ claims, models, experiments, development }) {
   return bad;
 }
 
-export function buildSite({ site, claims, releases, sources, assets, models, example, experiments, development, project, notices = { news: {}, replaced: {} }, media = EMPTY, mediaContent = {}, base = site.base, build = {} }) {
+export function buildSite({ site, claims, releases, sources, assets, drawings, models, example, experiments, development, project, notices = { news: {}, replaced: {} }, media = EMPTY, mediaContent = {}, base = site.base, build = {} }) {
   if (!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(base)) throw new Error(`The base path must start and end with "/": ${base}`);
   const byId = new Map(site.pages.map((p) => [p.id, p]));
   const files = {}, wrong = judgeMedia(media, mediaContent, claims.source.tag);
-  if (wrong.length) throw new Error(`film, screenshots:\n${wrong.join('\n')}`);
+  if (wrong.length) throw new Error(`film, sound, screenshots:\n${wrong.join('\n')}`);
   const odd = judgeFields({ claims, models, experiments, development }); if (odd.length) throw new Error(`data that cannot be used:\n${odd.join('\n')}`);
 
-  // Lines of a text that stand only in one case, see pick(). There is no case at the moment.
-  const cases = {};
+  // Lines of a text that stand only in one case, see pick().
+  const cases = { mascot: site.mascot.shown ? { name: site.mascot.name } : null };
   // A version that was replaced is never offered, whatever its review says.
   for (const r of [releases.stable, releases.preview]) if (r?.offer.ok && notices.replaced[r.tag_name]) throw new Error(`${r.tag_name} was replaced by ${notices.replaced[r.tag_name].by} and must not be offered (data/notices.json)`);
 
@@ -247,7 +255,7 @@ ${checked()}</section>`;
         case 'claims': return claimList(list);
         case 'film': return filmBlock({ media, base, files: mediaContent, render, words: (s) => markdown(s, { link: () => null, top: 3 }).html });
         case 'screenshot': return screenshot(argument, { media, base, page: page.id });
-        case 'media-loads': return loads(media);
+        case 'media-loads': return loads(media, site.mascot.name);
         case 'security': return security(render);
         case 'contributing': return contributing(render);
         case 'development': return underDevelopment(claimList);
@@ -261,18 +269,19 @@ ${checked()}</section>`;
         case 'states': return `<dl class="states">${Object.keys(STATE).map((s) => `<div><dt>${badge(s)}</dt><dd>${escapeHtml(claims.states[s])}</dd></div>`).join('')}</dl>`;
         case 'actions': return `<p class="actions">${argument.split(' | ').map((a, i) => inline(a, link).replace('<a ', i ? '<a class="button button-quiet" ' : '<a class="button" ')).join(' ')}</p>`;
         case 'glance': return `<aside class="glance" aria-label="At a glance"><dl class="facts">${inner.trim().split('\n').map((l) => { const [k, v] = l.split(/:\s+(.*)/); return `<div><dt>${escapeHtml(k)}</dt><dd>${inline(v, link)}</dd></div>`; }).join('')}</dl></aside>`;
+        case 'fine': return `<p class="fine">${inline(argument, link)}</p>`;
         case 'lead': return `<p class="lead">${inline(argument, link)}</p>`;
         case 'tasks': return `<div class="tasks">${inner.split(/^(?=### )/m).filter((s) => s.trim()).map((s, i) => {
           const [, id, rest] = /^### .*\nstate: ([a-z-]+)\n([^]*)$/.exec(s) ?? [];
           if (!id) throw new Error(`${page.id}: a task without the state of its statement`);
           const c = claimOf(id, page.id); used.add(id);
-          return `<section class="task">${sign(i)}${render(s.slice(0, s.indexOf('\n')))}${badge(c.state)}${render(rest)}</section>`;
+          return `<section class="task">${fan(i, drawings)}${render(s.slice(0, s.indexOf('\n')))}${badge(c.state)}${render(rest)}</section>`;
         }).join('')}</div>`;
-        // A guide in chapters. Its lines are the only place where a caption is written: list, chapter and steps all take it from here.
+        // A guide in chapters. Its lines are the only place where a caption is written: list, pose and steps all take it from here.
         case 'guide':
           chapters.push(...inner.trim().split('\n').map((l) => { const [, title, href, caption] = /^\[([^\]]+)\]\((#[a-z-]+)\) \| (.+)$/.exec(l) ?? []; if (!title) throw new Error(`${page.id}: a chapter needs [title](#place) | caption`); return { title, href, caption }; }));
-          return `<nav class="guide" aria-label="Chapters"><ol>${chapters.map((c, i) => `<li>${sign(i)}<a href="${c.href}">${escapeHtml(c.title)}</a><p>${escapeHtml(c.caption)}</p></li>`).join('')}</ol></nav>`;
-        case 'chapter': { const c = chapters[argument - 1]; return `<div class="chapter">${sign(argument - 1)}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(c.caption)}</p></div>`; }
+          return `<nav class="guide" aria-label="Chapters"><ol>${chapters.map((c, i) => `<li>${fan(i, drawings)}<a href="${c.href}">${escapeHtml(c.title)}</a><p>${escapeHtml(c.caption)}</p></li>`).join('')}</ol></nav>`;
+        case 'pose': { const n = argument - 1, { slot, controls } = figureParts({ media, base }, n); return `<div class="pose"${slot}>${pointing(n, drawings)}${controls ? '<div>' : ''}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(chapters[n].caption)}</p>${controls ? `${controls}</div>` : ''}</div>`; }
         case 'steps': {
           const step = (c, word) => (c ? `<a class="button button-quiet" href="${c.href}">${word}${escapeHtml(c.title)}</a>` : ''), n = argument - 1;
           return `<nav class="steps" aria-label="Chapter ${argument} of ${chapters.length}">${step(chapters[n - 1], 'Back: ')}${step(chapters[+argument], 'Next: ')}</nav>`;
@@ -281,15 +290,20 @@ ${checked()}</section>`;
         case 'also': return `<span hidden data-also="${escapeHtml(argument)}"></span>`;
         case 'ask': return `<div class="filter find" id="help-search" role="search" aria-label="Help" hidden><label class="wide">What do you want to know?<input type="search" autocomplete="off" placeholder="For example: download stopped"></label><div class="result"><p class="count"></p><p class="unseen" role="status"></p><button type="button" class="button button-quiet" hidden>Clear</button></div><ol></ol></div>
 <nav class="often" aria-label="Often asked"><p>Often asked</p><ul>${inner.trim().split('\n').map((l) => `<li>${inline(l, link)}</li>`).join('')}</ul></nav>`;
-        // A band over the whole width. The one at the top has a drawing beside the text.
-        case 'scene': if (!['top', 'band'].includes(argument)) throw new Error(`${page.id}: unknown scene "${argument}"`); return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div>${argument === 'top' ? SHEET : ''}</section>`;
+        case 'scene': {
+          if (!SCENES[argument]) throw new Error(`${page.id}: unknown scene "${argument}"`);
+          if (!site.mascot.shown) return `<section class="scene scene-${argument} plain"><div class="scene-text">${render(inner)}</div>${argument === 'awake' ? SHEET : ''}</section>`;
+          const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, unfold = media.sound ? `<div class="play">${play}${soundCue({ media, base })}</div>` : play;
+          const file = (theme) => [800, 1600].map((w) => `${base}assets/mascot-${argument}-${theme}-${w}.webp ${w}w`).join(', '), sizes = '(min-width: 64rem) 62vw, 130vw';
+          return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div><picture><source media="(prefers-color-scheme: dark)" srcset="${file('dark')}" sizes="${sizes}"><img src="${base}assets/mascot-${argument}-light-800.webp" srcset="${file('light')}" sizes="${sizes}" alt="${escapeHtml(SCENES[argument](site.mascot.name))}" width="1600" height="1200"${argument === 'awake' ? ' fetchpriority="high"' : ' loading="lazy"'}></picture>${argument === 'awake' ? unfold : ''}</section>`;
+        }
         case 'models': return modelCards(models, link);
         case 'calculator': return calculator(models, link);
         case 'cases': return usualCases(models);
         case 'ceiling': return ceilingExample(models);
         case 'trace': for (const id of ['passage-1', 'passage-2', 'statement-1', 'statement-2']) ids.add(id); return trace(example);
         case 'approvals': return approvals(inner, render, page.id);
-        case 'style': return styleBlock(argument, { css: assets['tokens.css'] });
+        case 'style': return styleBlock(argument, { css: assets['tokens.css'], drawings });
         case 'note': return `<div class="note">${render(inner)}</div>`;
         default: throw new Error(`${page.id}: unknown block "${name}"`);
       }
@@ -347,7 +361,7 @@ ${proof}
   // The last word: a page with anything this website does not use is never written.
   const strange = Object.entries(files).flatMap(([f, html]) => judgeMarkup(html, { base, hosts: site.linkHosts, origin: site.origin }).map((b) => `${f}: ${b}`));
   if (strange.length) throw new Error(`a finished page holds something foreign:\n${strange.join('\n')}`);
-  for (const name of site.assets) files[`assets/${name}`] = lean(name, assets[name]);
+  for (const name of site.assets) files[`assets/${name}`] = lean(name, assets[name], site.mascot.shown);
   for (const name of scriptFiles(media)) files[`assets/${name}`] = lean(name, mediaContent[name]);
   for (const name of mediaFiles(media)) files[`assets/${name}`] = mediaContent[name.slice(6)];
   files['robots.txt'] = `User-agent: *\nAllow: /\nSitemap: ${site.origin}${base}sitemap.xml\n`;

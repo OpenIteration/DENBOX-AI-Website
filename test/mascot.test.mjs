@@ -1,0 +1,38 @@
+// One switch, "mascot" in data/site.json: the same website with his drawings, or without any trace of him. His name stands there too.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { collect } from '../tools/lib/releases.mjs';
+import { buildSite } from '../tools/lib/site.mjs';
+import { judgeSite } from '../tools/check.mjs';
+import { inputs, root } from '../tools/stage.mjs';
+
+const drawn = existsSync(path.join(root, 'design/mascot-awake.svg')), make = async (mascot, media) => { const given = inputs({ mascot, media }); return { given, files: buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }) }; };
+const judge = ({ given, files }) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, media: given.media }), text = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const plain = await make(false), full = drawn ? await make(true) : null, fixture = path.join(root, 'test/media');
+
+test('without the mascot: whole, and nothing speaks of him or of something missing', async () => {
+  assert.deepEqual(judge(plain), []);
+  for (const v of [plain, await make(false, fixture)]) for (const [f, content] of Object.entries(v.files)) {
+    assert.doesNotMatch(f, /mascot|unfold/i); const words = Buffer.from(content).toString('latin1').replace('<meta name="robots"', '');
+    assert.doesNotMatch(words, /denbo(?!x)|mascot|robot|\bfins?\b|unfold/i, f); if (f.endsWith('.html')) assert.doesNotMatch(text(words), /coming soon|placeholder|not available yet|no (?:film|picture|screenshot)s? yet/i, f);
+  }
+});
+test('without the mascot: no empty place, and the page needs nothing of his', () => {
+  const home = plain.files['index.html']; assert.equal((home.match(/<section class="scene/g) ?? []).length, 2); assert.doesNotMatch(home, /<picture|<script|<button(?! type="button" class="menu-button")/); assert.match(home, /<svg class="sheet"[^>]* role="img" aria-label="[^"]+"/);
+  assert.equal((home.match(/<svg class="fan"/g) ?? []).length, 3); assert.equal((plain.files['tour/index.html'].match(/<div class="pose"><svg/g) ?? []).length, 3);
+  assert.doesNotMatch(plain.files['style/index.html'], /<ul class="poses"><\/ul>/);
+});
+test('film and pictures of the app also fit without him, sound and figure belong to him', async () => {
+  const v = await make(false, fixture); assert.deepEqual(judge(v), []); assert.match(v.files['index.html'], /<video/); assert.doesNotMatch(v.files['index.html'], /<audio/); assert.doesNotMatch(v.files['tour/index.html'], /data-model|Show in 3D/); assert.ok(v.files['assets/motion.mjs'] && v.files['assets/film.mjs']);
+});
+test('both versions have the same pages, words and links apart from his own', { skip: !drawn && 'his drawings are not in this copy' }, () => {
+  assert.deepEqual(judge(full), []); const pages = (v) => Object.keys(v.files).filter((f) => f.endsWith('.html')).sort(); assert.deepEqual(pages(plain), pages(full));
+  for (const f of pages(full).filter((x) => x !== 'style/index.html')) {
+    const [a, b] = [full, plain].map((v) => /<body[^]*/.exec(v.files[f])[0].split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
+    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s)), `${f}: ${only.join(' | ')}`);
+    const links = (v) => [...v.files[f].matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
+  }
+});
+test('the switch knows two answers', () => { assert.throws(() => inputs({ mascot: 'maybe' }), /MASCOT/); });

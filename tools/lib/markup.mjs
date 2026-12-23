@@ -4,8 +4,8 @@ import { outside } from './address.mjs';
 
 const EVERYWHERE = 'aria-controls aria-current aria-describedby aria-hidden aria-label aria-labelledby aria-live class hidden id role tabindex'.split(' ');
 const OWN = Object.fromEntries(Object.entries({
-  a: 'href', article: 'data-format data-size data-state data-use data-words', aside: '', blockquote: '', body: '', br: '', button: 'popovertarget type', caption: '',
-  circle: 'cx cy fill r stroke stroke-width', code: '', dd: '', details: '', div: '', dl: '', dt: '', em: '', fieldset: '', figcaption: '', figure: '', footer: '', g: '',
+  a: 'href', article: 'data-format data-size data-state data-use data-words', aside: '', audio: 'preload src', blockquote: '', body: '', br: '', button: 'data-frames popovertarget type', caption: '',
+  circle: 'cx cy fill r stroke stroke-width', code: '', dd: '', details: '', div: 'data-fin data-model', dl: '', dt: '', em: '', fieldset: '', figcaption: '', figure: '', footer: '', g: 'opacity transform',
   h1: '', h2: '', h3: '', h4: '', h5: '', h6: '', head: '', header: '', html: 'lang', img: 'alt fetchpriority height loading sizes src srcset width',
   input: 'autocomplete checked inputmode max maxlength min name placeholder spellcheck step type value', label: 'for', legend: '', li: '', link: 'href rel type', main: '', mark: '', meta: 'charset content http-equiv name property',
   nav: 'popover', noscript: '', ol: '', option: 'data-model value', output: '', p: '', path: 'd fill stroke stroke-linecap stroke-linejoin stroke-width', picture: '', pre: '', rect: 'fill height width', script: 'blocking defer src type', section: '',
@@ -28,7 +28,7 @@ export function judgeMarkup(html, { base, hosts, origin }) {
     const rel = have.get('rel'), equiv = have.get('http-equiv');
     if (m[1] === 'link' && !['canonical', 'icon', 'modulepreload', 'stylesheet'].includes(rel)) bad.push(`link of the kind ${rel}`);
     if (m[1] === 'meta' && equiv !== undefined && equiv !== 'Content-Security-Policy') bad.push(`meta ${equiv}`);
-    const loads = ['src', 'poster'].map((k) => have.get(k)).filter((v) => v !== undefined).concat((have.get('srcset') ?? '').split(',').map((s) => s.trim().split(' ')[0]).filter(Boolean), m[1] === 'link' && rel !== 'canonical' ? [have.get('href') ?? ''] : []);
+    const loads = ['src', 'poster', 'data-frames', ...m[1] === 'option' ? [] : ['data-model']].map((k) => have.get(k)).filter((v) => v !== undefined).concat((have.get('srcset') ?? '').split(',').map((s) => s.trim().split(' ')[0]).filter(Boolean), m[1] === 'link' && rel !== 'canonical' ? [have.get('href') ?? ''] : []);
     for (const a of loads) if (!inside(a, base)) bad.push(`loads ${show(a)}`);
     const to = m[1] === 'link' && rel !== 'canonical' ? undefined : have.get('href');
     if (to !== undefined && !/^#[a-z0-9-]+$/.test(to) && !inside(to, base) && !outside(to, rel === 'canonical' ? [new URL(origin).hostname] : hosts)) bad.push(`address ${show(to)}`);

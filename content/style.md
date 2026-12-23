@@ -1,11 +1,22 @@
 ---
 title: Style sheet
-description: The colors, type, spacing and focus rings that this website is built from.
+?mascot description: The colors, type, spacing, focus rings and the drawings of {name}, the DENBOX robot, that this website is built from.
+!mascot description: The colors, type, spacing and focus rings that this website is built from.
 toc: yes
 ---
 # Style sheet
 
 ::lead The parts this website is built from. This page is for the people who work on it, so it is not in the menu.
+
+?mascot ## {name}, the DENBOX robot
+
+?mascot A yellow cube with an ivory base and ivory arms. A graphite brow sits above a dark window with one cut corner, and in it stands one upright cyan eye. Three fins of different size sweep to one side. He opens when there is something to do and closes again afterwards. Text always says what is going on. The drawing only repeats it.
+
+?mascot ::style poses
+
+?mascot At 32 pixels, folded and open:
+
+?mascot ::style small
 
 ## Colors
 

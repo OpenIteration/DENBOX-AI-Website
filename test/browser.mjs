@@ -183,13 +183,13 @@ for (const [engine, type, launch] of engines) {
     }
     is((await page.innerText('.trace figcaption')).startsWith('Illustration.'), `${engine}: the example is marked as an illustration`); await context.close();
   }
-  // The guide of the tour: list, Back, Next, keyboard and direct link show the same sign and caption, with and without scripts and motion
+  // The guide of the tour: list, Back, Next, keyboard and direct link show the same pose and caption, with and without scripts and motion
   for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } }]) {
     const { page, context, errors } = await open({ viewport: { width: 1280, height: 900 }, ...more }, 'tour/'), name = `${engine}: tour ${JSON.stringify(more)}`;
-    const places = ['choose-a-model', 'find-a-passage-in-your-documents', 'approve-an-action-on-your-mac'], part = (i) => page.locator(`#${places[i]} + .chapter`);
+    const places = ['choose-a-model', 'find-a-passage-in-your-documents', 'approve-an-action-on-your-mac'], pose = (i) => page.locator(`#${places[i]} + .pose`);
     const shows = async (i, how) => {
-      await page.waitForURL(`**/tour/#${places[i]}`); await page.waitForTimeout(50); const h = await page.locator(`#${places[i]}`).boundingBox(), p = await part(i).boundingBox(), height = page.viewportSize().height;
-      is(h.y >= 0 && p.y + p.height <= height && (await part(i).innerText()).startsWith(`${i + 1} of 3`), `${name}, ${how}: chapter ${i + 1} with its sign and caption is in view`, `${h.y} ${p.y}`);
+      await page.waitForURL(`**/tour/#${places[i]}`); await page.waitForTimeout(50); const h = await page.locator(`#${places[i]}`).boundingBox(), p = await pose(i).boundingBox(), height = page.viewportSize().height;
+      is(h.y >= 0 && p.y + p.height <= height && (await pose(i).innerText()).startsWith(`${i + 1} of 3`), `${name}, ${how}: chapter ${i + 1} with its pose and caption is in view`, `${h.y} ${p.y}`);
     };
     const enter = async (link) => { await link.focus(); await page.keyboard.press('Enter'); };
     for (const i of [0, 1, 2]) { await page.click(`.guide li:nth-child(${i + 1}) a`); await shows(i, 'list'); await page.goto(`${base}tour/#${places[i]}`); await shows(i, 'direct link'); }
@@ -198,18 +198,69 @@ for (const [engine, type, launch] of engines) {
     await steps.nth(2).getByText('Back').click(); await shows(1, 'Back'); await enter(steps.nth(1).getByText('Back')); await shows(0, 'Back by keyboard'); await page.goBack();
     // The browser's own Back returns to where the reader was: at the top of chapter 2 or at its links.
     await page.waitForURL(`**/tour/#${places[1]}`); await page.waitForTimeout(200);
-    is(await page.evaluate((id) => [document.querySelector(`#${id} + .chapter`), document.querySelectorAll('.steps')[1]].some((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), places[1]), `${name}: the browser’s own Back returns to chapter 2`);
-    const moves = await page.evaluate(() => [...document.querySelectorAll('.guide *, .chapter *, .steps *')].some((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || (e.closest('.chapter') && s.transitionDuration !== '0s'); }) || getComputedStyle(document.documentElement).scrollBehavior !== 'auto').catch(() => false);
+    is(await page.evaluate((id) => [document.querySelector(`#${id} + .pose`), document.querySelectorAll('.steps')[1]].some((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), places[1]), `${name}: the browser’s own Back returns to chapter 2`);
+    const moves = await page.evaluate(() => [...document.querySelectorAll('.guide *, .pose *, .steps *')].some((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' || (e.closest('.pose') && s.transitionDuration !== '0s'); }) || getComputedStyle(document.documentElement).scrollBehavior !== 'auto').catch(() => false);
     is(!moves && !errors.length, `${name}: nothing moves by itself, scrolling is the browser’s own`, errors.join()); await context.close();
+  }
+  if (site.mascot.shown) { // The mascot's outline at thumbnail size: three separate fins above the cube, and the test notices when one is missing
+    const page = await browser.newPage(), icon = readFileSync(new URL('../assets/icon.svg', import.meta.url), 'utf8'), fins = icon.match(/<path d="M(?:8\.6|16\.5|22) [^>]*>/g); is(fins.length === 3, `${engine}: the icon has three fins`);
+    const separate = (svg, size) => page.evaluate(async ([s, n]) => {
+      const i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(s.replace('<svg ', `<svg width="${n}" height="${n}" `))}`; await i.decode();
+      const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.drawImage(i, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data;
+      const rows = Array.from({ length: Math.floor(n * 0.32) }, (_, y) => Array.from({ length: n }, (_, q) => (d[(y * n + q) * 4 + 3] > 127 ? '#' : ' ')).join('')); return Math.max(...rows.map((r) => r.match(/#+/g)?.length ?? 0));
+    }, [svg, size]);
+    for (const size of [24, 32]) { is(await separate(icon, size) === 3, `${engine}: three separate fins at ${size} px`); for (const f of fins) is(await separate(icon.replace(f, ''), size) < 3, `${engine}: a missing fin is noticed at ${size} px`); }
+    await page.close();
   }
   { // The open menu of a phone passes the same rules
     const { page, context } = await open({ viewport: { width: 390, height: 844 } }, 'models/', 'models'); await page.click('.menu-button'); await page.evaluate(axe);
     const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility of the open menu`, found.join()); await context.close();
   }
-  for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // A drawing of a page beside the text, the same for everyone
-    const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}`, box = async (s) => page.locator(s).boundingBox();
-    const [text, sheet, scene] = [await box('.scene-top .scene-text'), await box('.sheet'), await box('.scene-top')]; is(sheet.width > 120 && sheet.y >= scene.y && sheet.y + sheet.height <= scene.y + scene.height + 1 && (width < 768 ? sheet.y >= text.y + text.height - 1 : sheet.x >= text.x + text.width), `${at}: the drawing stands in its place and covers no text`, JSON.stringify([text, sheet]));
+  /** The largest difference between two screenshots, 0 to 255. */
+  const apart = async (a, b) => {
+    const page = await browser.newPage(), far = await page.evaluate(async (both) => {
+      const [x, y] = await Promise.all(both.map(async (s) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+      let most = x.length === y.length ? 0 : 255; for (let i = 0; i < x.length; i++) most = Math.max(most, Math.abs(x[i] - y[i])); return most;
+    }, [a, b].map((s) => s.toString('base64'))); await page.close(); return far;
+  };
+  if (site.mascot.shown) for (const [width, height] of [[375, 812], [1440, 900]]) for (const colorScheme of ['light', 'dark']) { // The mascot unfolds: only after a click, and only as an extra
+    const at = `${engine} ${width} ${colorScheme} motion`, { page, context, errors } = await open({ viewport: { width, height }, colorScheme }, ''), asked = [];
+    page.on('request', (r) => asked.push(r.url())); await page.waitForLoadState('networkidle');
+    await page.evaluate(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); }).catch(() => {});
+    const boxes = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.scene-awake, .scene-awake img, .scene-awake .button, .glance, h2')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y + scrollY, b.width, b.height].map(Math.round); })));
+    const scene = page.locator('.scene-awake'), button = page.locator('#unfold');
+    is(await button.isVisible() && !asked.some((u) => u.includes('unfold-')) && !(await page.locator('canvas').count()), `${at}: nothing moves or loads before the click`);
+    const over = await page.evaluate(() => { const b = document.querySelector('#unfold').getBoundingClientRect(); return [...document.querySelectorAll('.scene-awake .scene-text > *')].some((e) => { const t = e.getBoundingClientRect(); return t.right > b.left && t.left < b.right && t.bottom > b.top && t.top < b.bottom; }); });
+    is(!over, `${at}: the button covers no text`);
+    await button.scrollIntoViewIfNeeded(); await page.mouse.move(0, 0); const before = await boxes(), still = await scene.screenshot(), top = await page.evaluate(() => scrollY);
+    await button.focus(); await page.keyboard.press('Enter'); await page.waitForSelector('canvas');
+    const same = await page.evaluate(() => { const [a, b] = ['.scene-awake img', 'canvas'].map((s) => document.querySelector(s).getBoundingClientRect()); return ['x', 'y', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) < 1); });
+    is(same && await boxes() === before, `${at}: it plays exactly over the picture, nothing shifts`);
+    await page.waitForTimeout(600); const folded = await scene.screenshot(); if (pictures) await scene.screenshot({ path: path.join(pictures, `${engine}-${width}-${colorScheme}-folded.png`) });
+    is(!folded.equals(still), `${at}: he folds up`);
+    await page.waitForSelector('canvas', { state: 'detached', timeout: 6000 });
+    is(await boxes() === before && await page.evaluate(() => scrollY) === top && await page.evaluate(() => document.activeElement.id) === 'unfold', `${at}: it ends on the still picture, focus and place on the page stay`);
+    await page.evaluate(() => document.activeElement.blur()); const far = await apart(still, await scene.screenshot()); is(far <= 1, `${at}: the end is the still picture (no dot differs by more than 1 of 255)`, `${far}`);
+    is(asked.filter((u) => u.includes('unfold-')).length === 1 && asked.every((u) => u.startsWith(base)), `${at}: one file, from this website`, asked.join());
+    is(await page.evaluate(() => window.moved) === 0, `${at}: no layout shift`); await context.close();
+  }
+  if (site.mascot.shown) { // Without screenshots, because taking one puts a style into the page, which WebKit reports
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, ''); await page.click('#unfold'); await page.waitForSelector('canvas'); await page.waitForSelector('canvas', { state: 'detached' });
+    is(!errors.length, `${engine}: the motion runs without an error`, errors.join()); await context.close();
+  }
+  if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him: a drawing of a page beside the text, the same for everyone
+    const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}, without the mascot`, box = async (s) => page.locator(s).boundingBox();
+    const [text, sheet, scene] = [await box('.scene-awake .scene-text'), await box('.sheet'), await box('.scene-awake')]; is(sheet.width > 120 && sheet.y >= scene.y && sheet.y + sheet.height <= scene.y + scene.height + 1 && (width < 768 ? sheet.y >= text.y + text.height - 1 : sheet.x >= text.x + text.width), `${at}: the drawing stands in its place and covers no text`, JSON.stringify([text, sheet]));
     is(!(await page.locator('main button, canvas, main img').count()) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: no button without a use`, errors.join()); await context.close();
+  }
+  if (site.mascot.shown) { // With Reduce Motion, and when the file does not come
+    const { page, context } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, '');
+    is(!(await page.isVisible('#unfold')) && await page.isVisible('.scene-awake img'), `${engine}: with Reduce Motion there is only the still picture`); await context.close();
+    const none = await open({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, '');
+    is(!(await none.page.isVisible('#unfold')) && await none.page.isVisible('.scene-awake img') && await none.page.isVisible('text=Get DENBOX AI'), `${engine}: without scripts there is only the still picture`); await none.context.close();
+    const lost = await open({ viewport: { width: 1440, height: 900 } }, ''); await lost.page.route('**/mascot-unfold-*', (r) => r.abort());
+    await lost.page.click('#unfold'); await lost.page.waitForSelector('text=Try again');
+    is(!(await lost.page.locator('canvas').count()) && await lost.page.isVisible('.scene-awake img'), `${engine}: if the file does not load, the still picture stays and the button says so`); await lost.context.close();
   }
   { // Help: the search lists what fits, sends nothing, hides no answer
     const { page, context, errors } = await open({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }, 'help/'), asked = []; await page.waitForLoadState('networkidle');

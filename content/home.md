@@ -3,7 +3,7 @@ title: DENBOX AI: private AI on your Mac
 description: DENBOX AI is an app for Macs with Apple silicon. The AI model runs on your Mac, so your chats and documents stay there.
 claims: local-chat requirements unsigned open-source
 ---
-:::scene top
+:::scene awake
 # Private AI that runs on your Mac
 
 ::lead Chat with an AI model, ask questions about your own documents and get help with everyday work. The model runs on your Mac, so your chats and files stay there.
@@ -11,6 +11,8 @@ claims: local-chat requirements unsigned open-source
 ::actions [Get DENBOX AI](page:downloads) | [Check your Mac first](page:compatibility)
 
 ::ready
+
+?mascot ::fine This is {name}, the DENBOX robot. You won’t find him in the app yet.
 :::
 
 :::glance
@@ -46,7 +48,7 @@ The app can press buttons in other apps for you. It asks before it presses or ty
 
 ::film
 
-:::scene band
+:::scene folded
 ## What stays private
 
 Your messages are answered by a model on your Mac. Nobody else receives them. The app goes online only for things you ask for, such as downloading a model or searching the web.

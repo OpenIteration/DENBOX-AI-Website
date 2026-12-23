@@ -16,7 +16,7 @@ for (const part of document.querySelectorAll('.film')) {
   ask.addEventListener('click', () => { wanted = true; view(); video.focus(); });
   // The film starts without sound, so its words are shown. Safari leaves them out otherwise. The controls can switch them off.
   video.addEventListener('play', () => { if (video.textTracks[0]) video.textTracks[0].mode = 'showing'; }, { once: true });
-  // Its own controls pause and continue everything that joined in motion.mjs.
+  // Its own controls pause and continue everything on the page, like the button at the picture of the mascot.
   video.addEventListener('pause', () => { if (!video.ended && !video.seeking && !held) { held = true; pauseAll(); } });
   video.addEventListener('play', () => { if (held) { held = false; resumeAll(); } });
   join({

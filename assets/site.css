@@ -71,7 +71,7 @@ main > * + h3 { margin-top: var(--s6); }
 main > h2 + * , main > h3 + * { margin-top: var(--s3); }
 .lead { font-size: var(--size-lead); line-height: 1.5; color: var(--muted); }
 main > .lead { margin-top: var(--s5); }
-main ul:not(.claims, .toc ul, .swatches), main ol { padding-left: 1.5rem; }
+main ul:not(.claims, .toc ul, .swatches, .poses), main ol { padding-left: 1.5rem; }
 main li + li { margin-top: var(--s2); }
 main li::marker { color: var(--muted); }
 pre { padding: var(--s4); background: var(--side); border: 1px solid var(--line); border-radius: var(--radius-control); overflow-x: auto; }
@@ -163,10 +163,42 @@ main > * + .scene { margin-top: var(--s9); }
 .scene-text > * + * { margin-top: var(--s4); }
 .scene-text > .lead { margin-top: var(--s5); color: var(--text); }
 .scene-text > .actions { margin-top: var(--s6); }
+/* only with the mascot */
+.scene picture { position: relative; display: block; }
+.scene :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; mask-image: linear-gradient(#0000, #000 4% 96%, #0000); }
+.scene canvas { position: absolute; inset: 0; }
+/* The buttons have a strip of their own below the picture. It is there from the start, so nothing moves when the script shows them, and they never cover the mascot. */
+.scene:has(#unfold) { padding-bottom: calc(44px + 2 * var(--s4)); }
+:is(.scene > #unfold:not([hidden]), .play) { position: absolute; z-index: 1; inset-inline: var(--gap); bottom: var(--s4); width: fit-content; margin-inline: auto; min-height: 44px; font-size: var(--size-small); }
+.scene > #unfold { background: var(--stage); }
+.scene > .play { display: flex; flex-wrap: wrap; gap: var(--s3); padding: 0; }
+.play .button { min-height: 44px; font-size: var(--size-small); background: var(--stage); }
+@media (max-width: 39.99rem) { .play .button { padding-inline: var(--s3); } }
+@media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } }
+/* until here */
 .page-home h1 { font-size: var(--size-hero); line-height: 1; }
-/* The text, and at the top a drawing of a page beside it. */
-.scene { display: grid; align-items: center; padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
-.scene .scene-text { max-width: 40rem; padding: var(--s7) 0; }
+/* only with the mascot */
+@media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas) { aspect-ratio: 4 / 3; } }
+/* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together. */
+@media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 45rem) {
+  .scene picture { width: min(100%, (100vh - 5.5rem) * 4 / 3); margin-inline: auto; }
+  .scene :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+}
+@media (min-width: 64rem) {
+  .scene { display: grid; align-items: center; min-height: clamp(34rem, 44vw, 47rem); padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
+  .scene-text { max-width: 35rem; padding: var(--s7) 0 var(--s8); }
+  /* The ground of the picture already has the color of the scene. The narrow mask only hides the rounding of the file format at its edge. */
+  .scene picture { position: absolute; inset-block: 0; right: max(-9rem, (100% - 92rem) / 2); aspect-ratio: 4 / 3; }
+  .scene :is(img, canvas) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  /* Beside the text there is no room below the picture. So the strip is below the text. */
+  .scene:has(#unfold) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
+  :is(.scene > #unfold:not([hidden]), .play) { inset-inline: max(var(--gap), (100% - var(--page-width)) / 2) auto; bottom: var(--s6); }
+  .scene-folded { min-height: 32rem; }
+}
+/* until here */
+/* Without the mascot: the text, and beside it a drawing of a page. */
+.plain { display: grid; align-items: center; padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
+.plain .scene-text { max-width: 40rem; padding: var(--s7) 0; }
 .sheet { width: min(11rem, 60%); height: auto; margin: 0 auto var(--s7); fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
 .sheet .paper { fill: var(--card); }
 .sheet .mark { fill: var(--control); stroke: none; }
@@ -175,7 +207,7 @@ main > * + .scene { margin-top: var(--s9); }
 .sheet .dot { fill: var(--text); }
 .sheet .one { stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; }
 @media (min-width: 48rem) {
-  .scene:has(.sheet) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s8); }
+  .plain:has(.sheet) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s8); }
   .sheet { width: clamp(13rem, 26vw, 23rem); margin-block: var(--s7); }
 }
 
@@ -187,6 +219,10 @@ main > * + .scene { margin-top: var(--s9); }
   .page-home .states { max-width: none; grid-template-columns: repeat(3, 1fr); gap: var(--s6); }
   .page-home .states div { grid-template-columns: 1fr; align-content: start; gap: var(--s2); }
 }
+/* only with the mascot */
+/* Without the button there is no strip. */
+@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:has(#unfold) { padding-bottom: 0; } }
+/* until here */
 
 /* Places for a film and for pictures of the app. Empty places leave nothing on the page. */
 main > .film { margin-top: var(--s9); }
@@ -199,35 +235,46 @@ main > .film { margin-top: var(--s9); }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-control); }
 .shot figcaption { margin-top: var(--s2); color: var(--muted); font-size: var(--size-small); }
 
-/* The guide of the tour: three chapters, the same signs as on the home page. Plain links, no script, nothing moves. */
+/* The guide of the tour: three chapters, the same fins as on the home page. Plain links, no script, nothing moves. */
 .guide { max-width: 52rem; margin-top: var(--s6); }
 main .guide ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s5); padding: 0; list-style: none; }
 main .guide li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 var(--s4); align-content: start; margin: 0; }
-.guide li > :not(.sign) { grid-column: 2; }
-.guide .sign { grid-row: 1 / 3; margin: 0; }
+.guide li > :not(.fan) { grid-column: 2; }
+.guide .fan { grid-row: 1 / 3; margin: 0; }
 /* Side by side, the texts begin at the same height, also when one title takes two lines. */
 @media (min-width: 48rem) {
   main .guide ol { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; }
   main .guide li { grid-template: subgrid / minmax(0, 1fr); grid-row: span 3; }
-  .guide li > :not(.sign) { grid-column: 1; } .guide .sign { grid-row: auto; margin-bottom: var(--s2); }
+  .guide li > :not(.fan) { grid-column: 1; } .guide .fan { grid-row: auto; margin-bottom: var(--s2); }
 }
 .guide a { justify-self: start; font-weight: 600; }
 .guide p { margin-top: var(--s1); color: var(--muted); }
-.chapter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin-top: var(--s4); }
-.chapter .sign { flex: none; width: 5rem; height: auto; margin: 0; }
-.chapter p { flex: 1 1 9rem; min-width: 0; font-size: var(--size-h3); }
-.chapter .fine { display: block; }
+.pose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); margin-top: var(--s4); }
+.pose svg { flex: none; width: 7rem; height: 7rem; }
+.pose .fan { width: 5rem; height: auto; margin: 0; }
+.pose p { flex: 1 1 9rem; min-width: 0; font-size: var(--size-h3); }
+.pose .fine { display: block; }
+/* only with the mascot */
+.pose canvas { flex: none; width: 7rem; height: 7rem; }
+.pose .away { display: none; }
+.turn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+.turn .button { min-height: 44px; font-size: var(--size-small); }
+.turn label { font-size: var(--size-small); }
+.turn input { width: 9rem; min-height: 44px; margin: 0 0 0 var(--s2); vertical-align: middle; accent-color: var(--text); }
+.waiting { visibility: hidden; }
+@media (scripting: none) { .turn { display: none; } }
+/* until here */
 .steps { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
 
-/* Three tasks, each with its sign. */
+/* Three tasks. Each mark shows the mascot's fan with one fin filled in. */
 .tasks { display: grid; gap: var(--s7) var(--s8); }
 main > .tasks { margin-top: var(--s6); }
 @media (min-width: 52rem) { .tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7); } }
 .task { display: flex; flex-direction: column; gap: var(--s3); }
 .task > :last-child { margin-top: auto; padding-top: var(--s2); }
-.sign { width: 4.5rem; height: auto; margin-bottom: var(--s2); fill: none; stroke: var(--text); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
-.sign .on { fill: var(--text); }
-.sign .slot { stroke: var(--bg); stroke-width: 2; }
+.fan { width: 4.5rem; height: auto; margin-bottom: var(--s2); fill: none; stroke: var(--text); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+.fan .on { fill: var(--text); }
+.fan .slot { stroke: var(--bg); stroke-width: 2; }
 
 /* Fingers need more room than a mouse: every link that stands alone is 44 px high. Links inside a sentence stay as they are. */
 @media (pointer: coarse), (max-width: 39.99rem) {
@@ -332,7 +379,16 @@ main .swatches { max-width: 52rem; }
 main .swatches li { margin: 0; font-size: var(--size-small); }
 .swatches svg { display: block; width: 100%; height: 4rem; border-radius: var(--radius-control); border: 1px solid var(--line); margin-bottom: var(--s2); }
 .swatches code { display: block; color: var(--muted); }
-.swatches { padding: 0; }
+/* only with the mascot */
+.poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--s5); list-style: none; }
+main .poses { max-width: 52rem; }
+main .poses li { margin: 0; }
+/* until here */
+.swatches, .poses { padding: 0; }
+/* only with the mascot */
+.poses svg { display: block; width: 9rem; height: 9rem; margin-bottom: var(--s2); }
+.poses .small { width: 2rem; height: 2rem; }
+/* until here */
 .rings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s5); }
 .ring { outline: 2px solid var(--focus); outline-offset: 2px; }
 

@@ -43,7 +43,7 @@ test('hostile text in the catalog stays text', () => {
   assert.doesNotMatch(one, /<script|data-words="[^"]*"[^>]*alert/);
 });
 test('scripts only where they are named, and only what they need', () => {
-  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { const named = ['models/index.html', 'fit/index.html', 'help/index.html'].includes(name); assert.equal((text.match(/<script/g) ?? []).length, named ? 1 : 0, name); assert.equal(text.includes("script-src 'self'"), named, name); }
+  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { const named = [...given.site.mascot.shown ? ['index.html'] : [], 'models/index.html', 'fit/index.html', 'help/index.html'].includes(name); assert.equal((text.match(/<script/g) ?? []).length, named ? 1 : 0, name); assert.equal(text.includes("script-src 'self'"), named, name); }
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
   assert.equal(judge(files), '');
   assert.match(swap('models/index.html', '</main>', '<script>1</script></main>'), /script, form/);
@@ -54,4 +54,11 @@ test('scripts only where they are named, and only what they need', () => {
   assert.match(swap('help/index.html', "default-src 'none'", "default-src 'self'"), /security policy/);
   for (const code of ['fetch("/x")', 'document.cookie', 'localStorage.x = 1', 'new WebSocket(x)', 'location = "x"', 'navigator.sendBeacon(x)', 'e.innerHTML = x', 'import("x")', 'new Image().src = "https://example.org"']) assert.match(judge({ ...files, 'assets/models.js': `${files['assets/models.js']}\n${code}` }), /may send, store or load/, code);
 });
-test('no script loads a picture', () => { assert.match(judge({ ...files, 'assets/models.js': `${files['assets/models.js']}\nnew Image();` }), /may not load pictures/); });
+test('the motion on the home page: hidden until the script runs, its pictures never load by themselves', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
+  const home = files['index.html'], sheets = Object.keys(files).filter((n) => n.includes('mascot-unfold-'));
+  assert.match(home, /<button type="button" [^>]*id="unfold"[^>]* hidden>Watch Denbo unfold<\/button>/); assert.equal(sheets.length, 4);
+  const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
+  assert.match(swap('index.html', '</main>', '<img src="/DENBOX-AI-Website/assets/mascot-unfold-dark-large.webp" alt="x"></main>'), /at once/);
+  assert.match(swap('assets/models.js', 'function show(event) {', 'function show(event) { new Image().src = "x";'), /only the motion/);
+  assert.doesNotMatch(files['assets/unfold.mjs'], /scroll|Audio|setInterval|wheel/);
+});
