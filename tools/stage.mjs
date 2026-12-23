@@ -17,7 +17,7 @@ export function inputs() {
   const site = json('data/site.json');
   let snapshot = null;
   try { snapshot = json('data/releases.json'); } catch { /* handled as "nothing usable" */ }
-  return { site, snapshot, claims: json('data/claims.json'), approved: json('data/approved-releases.json').releases,
+  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), approved: json('data/approved-releases.json').releases,
     sources: Object.fromEntries([...site.pages.map((p) => p.id), '404'].map((id) => [id, text('content', `${id}.md`)])),
     assets: Object.fromEntries(site.assets.map((a) => [a, text('assets', a)])) };
 }

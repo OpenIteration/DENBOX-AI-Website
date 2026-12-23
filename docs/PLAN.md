@@ -31,6 +31,7 @@ The menu at the top holds the four pages of a first visit: Tour, Models, Downloa
 ## Rules
 
 - **Statements.** A page may only claim what stands in `data/claims.json`, with its state: *available*, *preview* or *planned*. Work that is only on unreleased branches is *planned*. `tools/claims.mjs` compares each statement with the tagged source of the app.
+- **Models.** Numbers come from `data/models.json`, each entry with a link to the exact version of its public page. A model is called *tested* only if the app’s own records name it. Everything nobody verified is shown as “unknown”, never left out.
 - **Downloads.** Only files of public releases of `OpenIteration/DENBOX-AI`, only after a review in `data/approved-releases.json`, and only if tag, name, size and checksum match. Otherwise there is no button, just the way to the official release page.
 - **Windows.** In development, nothing to download.
 - **No** analytics, cookies, outside fonts or scripts, download counts, reviews or slogans.

@@ -16,6 +16,7 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | `content/` | The text of the pages, one Markdown file each |
 | `data/site.json` | Pages, menu, base path, files that may be published |
 | `data/claims.json` | Every statement about the app, with its state and its evidence |
+| `data/models.json` | Catalog of models: publisher, license, format, sizes, numbers for the memory estimate, what DENBOX AI did with them. What nobody verified says `unknown` |
 | `data/approved-releases.json` | Releases that were checked one by one for the website |
 | `data/releases.json` | Saved copy of the public release data, with the date of the last check |
 | `assets/` | Styles and icon. All colours and sizes are in `tokens.css` |
@@ -28,6 +29,7 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 node --test test/*.test.mjs                        # release rules, hostile text, build, inspection. No network
 node tools/check.mjs                               # inspects the built site: files, links, structure, private data
 node tools/claims.mjs ../DENBOX-AI --assets        # compares every statement with the source of the app at its tag
+node tools/models.mjs                              # compares the model catalog with the public model pages. Never reads weights
 WEB_TOOLS=/path/to/tools node test/browser.mjs     # Chrome and WebKit, four sizes, light and dark, accessibility
 ```
 
@@ -38,7 +40,7 @@ The last one needs `playwright` and `axe-core` in a folder of your choice. They 
 1. `node tools/releases.mjs` shows what GitHub offers and what differs from the saved copy.
 2. Read the release and its `BUILD_VERIFICATION.md`. Add the tag, size, checksum and signature to `data/approved-releases.json`.
 3. `node tools/releases.mjs --write` saves the new copy.
-4. Go through `data/claims.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches.
+4. Go through `data/claims.json` and `data/models.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches.
 5. Run the checks and commit.
 
 Until then the website shows no download button for the new release.

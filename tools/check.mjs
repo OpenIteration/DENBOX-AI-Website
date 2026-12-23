@@ -1,8 +1,9 @@
-// Inspects a staged site as strangers will get it: files, links, structure, download addresses, private data.
+// Inspects a staged site as strangers will get it: files, links, structure, download addresses, private data. Also the model catalog.
 //   node tools/check.mjs [build/site]
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { judgeModels } from './lib/models.mjs';
 import { RELEASES_PAGE } from './lib/releases.mjs';
 import { inputs } from './stage.mjs';
 
@@ -96,10 +97,10 @@ export function readFolder(folder) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { site, claims, approved } = inputs();
+  const { site, claims, approved, models } = inputs();
   const folder = path.join(process.argv[2] ?? 'build/site', site.base), files = readFolder(folder);
-  const bad = judgeSite({ files, site, claims, approved });
+  const bad = [...judgeSite({ files, site, claims, approved }), ...judgeModels(models, claims)];
   const size = Object.keys(files).reduce((n, f) => n + statSync(path.join(folder, f)).size, 0);
-  console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address and private data checked.`);
+  console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address and private data checked. ${models.models.length} models in the catalog.`);
   process.exitCode = bad.length ? 1 : 0;
 }
