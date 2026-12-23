@@ -165,8 +165,8 @@ main > * + .scene { margin-top: var(--s9); }
 .scene-text > .actions { margin-top: var(--s6); }
 /* only with the mascot */
 .scene picture { position: relative; display: block; }
-.scene :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; mask-image: linear-gradient(#0000, #000 4% 96%, #0000); }
-.scene canvas { position: absolute; inset: 0; }
+.scene :is(img, canvas, video) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; mask-image: linear-gradient(#0000, #000 4% 96%, #0000); }
+.scene :is(canvas, video) { position: absolute; inset: 0; }
 /* The buttons have a strip of their own below the picture. It is there from the start, so nothing moves when the script shows them, and they never cover the mascot. */
 .scene:has(#unfold) { padding-bottom: calc(44px + 2 * var(--s4)); }
 :is(.scene > #unfold:not([hidden]), .play) { position: absolute; z-index: 1; inset-inline: var(--gap); bottom: var(--s4); width: fit-content; margin-inline: auto; min-height: 44px; font-size: var(--size-small); }
@@ -174,22 +174,25 @@ main > * + .scene { margin-top: var(--s9); }
 .scene > .play { display: flex; flex-wrap: wrap; gap: var(--s3); padding: 0; }
 .play .button { min-height: 44px; font-size: var(--size-small); background: var(--stage); }
 @media (max-width: 39.99rem) { .play .button { padding-inline: var(--s3); } }
+/* Where the buttons need a second row, the strip has room for it. */
+@media (max-width: 23.4rem) { .scene:has(#hover) { padding-bottom: calc(88px + var(--s3) + 2 * var(--s4)); } }
+@media (max-width: 31.99rem) { .scene:has(#hover):has(#unfold-sound) { padding-bottom: calc(88px + var(--s3) + 2 * var(--s4)); } .play:has(#hover) { justify-content: center; } }
 @media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } }
 /* until here */
 .page-home h1 { font-size: var(--size-hero); line-height: 1; }
 /* only with the mascot */
-@media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas) { aspect-ratio: 4 / 3; } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas, video) { aspect-ratio: 4 / 3; } }
 /* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together. */
 @media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 45rem) {
   .scene picture { width: min(100%, (100vh - 5.5rem) * 4 / 3); margin-inline: auto; }
-  .scene :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene :is(img, canvas, video) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
 }
 @media (min-width: 64rem) {
   .scene { display: grid; align-items: center; min-height: clamp(34rem, 44vw, 47rem); padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
   .scene-text { max-width: 35rem; padding: var(--s7) 0 var(--s8); }
   /* The ground of the picture already has the color of the scene. The narrow mask only hides the rounding of the file format at its edge. */
   .scene picture { position: absolute; inset-block: 0; right: max(-9rem, (100% - 92rem) / 2); aspect-ratio: 4 / 3; }
-  .scene :is(img, canvas) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene :is(img, canvas, video) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
   /* Beside the text there is no room below the picture. So the strip is below the text. */
   .scene:has(#unfold) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
   :is(.scene > #unfold:not([hidden]), .play) { inset-inline: max(var(--gap), (100% - var(--page-width)) / 2) auto; bottom: var(--s6); }
@@ -221,7 +224,7 @@ main > * + .scene { margin-top: var(--s9); }
 }
 /* only with the mascot */
 /* Without the button there is no strip. */
-@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:has(#unfold) { padding-bottom: 0; } }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:has(#unfold), .scene:has(#hover):has(#unfold) { padding-bottom: 0; } }
 /* until here */
 
 /* Places for a film and for pictures of the app. Empty places leave nothing on the page. */

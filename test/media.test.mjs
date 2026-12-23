@@ -26,12 +26,12 @@ test('filled places change only their own pages, and only what they need', () =>
   const changed = Object.keys(empty).filter((n) => empty[n] !== full[n]).sort(); assert.deepEqual(changed, ['index.html', 'privacy/website/index.html', 'tour/index.html']);
   assert.match(full['index.html'], /script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri/); if (mascot) assert.match(full['tour/index.html'], /script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri/); assert.doesNotMatch(full['tour/index.html'], /media-src/); assert.doesNotMatch(full['index.html'], /connect-src/);
   const still = build({ ...made.media, figure: null }, made.mediaContent); assert.doesNotMatch(still['tour/index.html'], /script-src|connect-src|<script|<input|<button type="button" class="button button-quiet waiting/);
-  assert.equal(judge(full, made.media), ''); assert.match(judge(full, EMPTY), /not on the list/); assert.match(full['privacy/website/index.html'], mascot ? /a film and a sound\. They come from this website too/ : /has a film\. It comes from this website too/);
+  assert.equal(judge(full, made.media), ''); assert.match(judge(full, EMPTY), /not on the list/); assert.match(full['privacy/website/index.html'], mascot ? /They come from this website too/ : /has a film\. It comes from this website too/);
 });
 test('silent at first, never by itself, always with captions and text', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
   const home = full['index.html'], swap = (a, b) => { assert.ok(home.includes(a), a); return judge({ ...full, 'index.html': home.replace(a, b) }, made.media); };
   assert.match(home, /<button[^>]*id="unfold-sound" hidden>Turn sound on<\/button><audio preload="none" src/); assert.match(home, /Test pattern|test pattern/); assert.match(home, /<summary>Read what happens in the film<\/summary>/);
-  assert.match(swap(' muted ', ' '), /silent start/); assert.match(swap('<video controls', '<video autoplay controls'), /plays by itself/); assert.match(swap('<audio preload="none"', '<audio preload="auto"'), /loads by itself/);
+  assert.match(swap('<video controls muted', '<video controls'), /silent start/); assert.match(swap('<video controls', '<video autoplay controls'), /plays by itself/); assert.match(swap('<audio preload="none"', '<audio preload="auto"'), /loads by itself/);
   assert.match(swap('kind="captions"', 'kind="metadata"'), /captions/); assert.match(swap('assets/media/film.mp4', 'assets/media/other.mp4'), /missing/); assert.match(swap('src="/DENBOX-AI-Website/assets/media/film.mp4"', 'src="https://example.org/film.mp4"'), /loads https/);
   assert.match(swap("media-src 'self'", "media-src *"), /security policy/);
 });
@@ -43,6 +43,21 @@ test('an entry is complete or refused', () => {
   assert.match(wrong((m) => { m.film.video = ['none.mp4']; }), /none\.mp4: the file is missing/); assert.match(wrong((m) => { m.film.video = ['../film.mp4']; }), /name or kind/); assert.match(wrong(() => {}, { 'film.mp4': Buffer.from('<html>not a film</html>') }), /is not a \.mp4/);
   assert.match(wrong(() => {}, { 'unfold.m4a': Buffer.concat([wholeContent['unfold.m4a'], Buffer.alloc(120_000)]) }), /at most 120/); assert.match(wrong(() => {}, { 'poster.webp': Buffer.concat([made.mediaContent['poster.webp'], Buffer.from('/Users/somebody/x')]) }), /origin/);
   assert.throws(() => build({ ...made.media, sound: { file: 'gone.m4a', describes: 'x' } }, made.mediaContent), /gone\.m4a: the file is missing/);
+});
+test('the loop: only behind its button, silent, for both looks of the page', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
+  const home = full['index.html'], [tag] = /<video class="loop"[^>]*>/.exec(home) ?? [''], swap = (a, b) => { assert.ok(home.includes(a), a); return judge({ ...full, 'index.html': home.replace(a, b) }, made.media); };
+  assert.match(tag, / muted playsinline preload="none" /); assert.match(tag, / aria-hidden="true" hidden>$/); assert.doesNotMatch(tag, /autoplay|loop[ >]|controls|poster/); assert.match(home, /<button type="button" class="button button-quiet" id="hover" hidden>Watch Denbo hover<\/button>/);
+  assert.deepEqual([...home.matchAll(/<source src="[^"]*\/(loop-[^"]+)" type="([^"]+)" data-look="(\w+) (\w+)">/g)].map((m) => m.slice(1).join()), ['large', 'small'].flatMap((s) => ['light', 'dark'].flatMap((k) => ['webm', 'mp4'].map((x) => `loop-${k}-${s}.${x},video/${x},${s},${k}`))));
+  for (const [a, b] of [[tag, tag.replace(' hidden>', '>')], [tag, tag.replace(' muted', '')], [tag, tag.replace('preload="none"', 'preload="auto"')], [tag, tag.replace(' aria-hidden="true"', '')], [tag, tag.replace(' muted', ' controls muted')]]) assert.match(swap(a, b), /the loop must wait/, b);
+  assert.match(swap(tag, tag.replace(' muted', ' autoplay muted')), /plays by itself/); assert.match(swap(tag, tag.replace(' muted', ' loop muted')), /plays by itself/); assert.match(swap(tag, `${tag}</video>${tag}`), /more than one/);
+  assert.match(full['privacy/website/index.html'], /a film, a moving picture, and a sound\. They come from this website too/);
+  const without = build({ ...made.media, loop: null }, made.mediaContent); assert.doesNotMatch(without['index.html'], /class="loop"|id="hover"|loop\.mjs/); assert.ok(!Object.keys(without).some((n) => /loop/.test(n)));
+});
+test('the loop: an entry is complete, silent and has the shape of the still picture, or it is refused', () => {
+  const wrong = (change, files = {}) => { const m = structuredClone(whole); change(m.loop); return judgeMedia(m, { ...wholeContent, ...files }, TAG).join('\n'); }, loud = Buffer.concat([wholeContent['loop-light-large.mp4'], Buffer.from('\0\0\0\x2dhdlr\0\0\0\0\0\0\0\0soun', 'latin1')]);
+  const one = 'loop-light-large.mp4'; assert.equal(wrong(() => {}), ''); assert.match(wrong((l) => { delete l.small; }), /loop: small/); assert.match(wrong((l) => { delete l.large.dark; }), /loop: large dark/); assert.match(wrong((l) => { l.small.light = ['loop-light-small.webm']; }), /loop: small light needs an MP4/); assert.match(wrong((l) => { l.large.light = ['poster.webp', one]; }), /loop: large light/); assert.match(wrong((l) => { delete l.seconds; }), /length/);
+  assert.match(wrong((l) => { l.large.height = 180; }), /shape of the still picture/); assert.match(wrong((l) => { l.large.width = 640; l.large.height = 480; }), /is 320 by 240/); assert.match(wrong(() => {}, { [one]: loud }), /has a sound track/); assert.match(wrong(() => {}, { 'loop-dark-small.webm': Buffer.concat([wholeContent['loop-dark-small.webm'], Buffer.from('A_OPUS')]) }), /has a sound track/);
+  assert.match(wrong(() => {}, { [one]: wholeContent['film.mp4'] }), /loop-light-large\.mp4: (?:is 640|has a sound)/); assert.match(wrong(() => {}, { 'loop-dark-small.mp4': Buffer.concat([wholeContent['loop-dark-small.mp4'], Buffer.alloc(3_000_000)]) }), /at most 3000/); assert.match(wrong((l) => { l.small.dark = ['gone.mp4']; }), /gone\.mp4: the file is missing/);
 });
 test('a transcript cannot bring anything but text', () => {
   const page = build(made.media, { ...made.mediaContent, 'film.md': Buffer.from('<script>alert(1)</script> [x](https://example.org) <img src=x onerror=1>') })['index.html'];

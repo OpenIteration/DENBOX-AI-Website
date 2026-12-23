@@ -19,8 +19,8 @@ const json = (...p) => JSON.parse(text(...p));
 
 /** Film, sound, 3D figure and screenshots: the real list, or a folder with a list and files of its own. */
 function mediaInputs(folder, mascot) {
-  const list = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8'))  : json('data/media.json'), media = mascot ? list : { ...list, sound: null, figure: null }, at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
-  // The sound and the 3D figure belong to the mascot.
+  const list = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8'))  : json('data/media.json'), media = mascot ? list : { ...list, loop: null, sound: null, figure: null }, at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
+  // The loop, the sound and the 3D figure belong to the mascot.
   if (media.madeUp && !folder) throw new Error('data/media.json lists made-up files');
   for (const n of readList(media)) if (existsSync(path.join(at, path.basename(n)))) mediaContent[n] = readFileSync(path.join(at, path.basename(n)));
   for (const n of scriptFiles(media)) mediaContent[n] = text('assets', n);
