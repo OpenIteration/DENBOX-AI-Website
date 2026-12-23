@@ -1,5 +1,5 @@
 {
-  "about": "Releases a person has reviewed for this website. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md.",
   "releases": [
     {
       "tag": "v0.16.0",

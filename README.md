@@ -16,7 +16,7 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | `content/` | The text of the pages, one Markdown file each |
 | `data/site.json` | Pages, menu, base path, files that may be published |
 | `data/claims.json` | Every statement about the app, with its state and its evidence |
-| `data/approved-releases.json` | Releases that a person has reviewed for the website |
+| `data/approved-releases.json` | Releases that were checked one by one for the website |
 | `data/releases.json` | Saved copy of the public release data, with the date of the last check |
 | `assets/` | Styles and icon. All colours and sizes are in `tokens.css` |
 | `tools/`, `test/` | Build, checks and tests. Never published |
