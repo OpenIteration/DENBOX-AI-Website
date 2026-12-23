@@ -33,12 +33,12 @@ test('the mascot in every state: one drawing, no ids, hidden from screen readers
 });
 test('the style page is reachable by its address only', () => {
   assert.match(files['style/index.html'], /<meta name="robots" content="noindex">/); assert.doesNotMatch(files['sitemap.xml'], /style/);
-  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved }).join('\n');
+  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
   assert.equal(judge(files), '');
   assert.match(judge({ ...files, 'help/index.html': files['help/index.html'].replace('</main>', '<a href="/DENBOX-AI-Website/style/">x</a></main>') }), /links to the hidden page/);
 });
 test('pictures: right kind, small, nothing about their origin, none missing', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
-  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved }).join('\n');
+  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
   const name = 'assets/mascot-awake-light-800.webp', { [name]: picture, ...rest } = files;
   assert.match(judge(rest), /picture is missing/); assert.match(judge({ ...files, [name]: 'x' }), /not a WebP/);
   assert.match(judge({ ...files, [name]: Buffer.concat([picture, Buffer.from('<x:xmpmeta')]) }), /notes about its origin/);
@@ -48,8 +48,9 @@ test('pictures: right kind, small, nothing about their origin, none missing', { 
 test('the guide of the tour: one caption for every way to a chapter, each with its own sign', async () => {
   const { inputs } = await import('../tools/stage.mjs'), { buildSite } = await import('../tools/lib/site.mjs'), { collect } = await import('../tools/lib/releases.mjs');
   const given = inputs(), html = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) })['tour/index.html'];
-  const list = [...html.matchAll(/<li><svg class="fan"[^]*?<a href="#([^"]+)">([^<]+)<\/a><p>([^<]+)<\/p>/g)], poses = [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>\s*<div class="pose">([^]*?)<\/svg><p><span class="fine">(\d) of 3<\/span> ([^<]+)<\/p>/g)];
+  const list = [...html.matchAll(/<li><svg class="fan"[^]*?<a href="#([^"]+)">([^<]+)<\/a><p>([^<]+)<\/p>/g)], poses = [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>\s*<div class="pose"[^>]*>([^]*?)<\/svg>(?:<div>)?<p><span class="fine">(\d) of 3<\/span> ([^<]+)<\/p>/g)];
   assert.equal(list.length, 3); assert.deepEqual(poses.map((p) => [p[1], p[2], p[5]]), list.map((l) => [l[1], l[2], l[3]])); assert.deepEqual(poses.map((p) => p[4]), ['1', '2', '3']);
   assert.equal(new Set(poses.map((p) => p[3])).size, 3, 'three different poses'); if (given.site.mascot.shown) for (const p of poses) assert.equal(p[3].split('opacity=".22"').length, 3, 'two pale fins');
-  assert.doesNotMatch(html, /<script(?![^>]*menu)/);
+  // The way through the chapters needs no script. The only one on the page belongs to the 3D figure.
+  assert.deepEqual([...html.matchAll(/<script[^>]*src="[^"]*\/([^"]+)"/g)].map((m) => m[1]), given.site.mascot.shown ? ['figure.mjs'] : []);
 });

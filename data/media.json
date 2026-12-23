@@ -2,6 +2,6 @@
   "about": "Film, sound, 3D figure and screenshots. null or no entry: the place stays empty and the pages say nothing about it. The files belong in assets/media/. docs/MEDIA.md says what each place needs.",
   "film": null,
   "sound": null,
-  "figure": null,
+  "figure": { "file": "mascot.glb" },
   "screenshots": {}
 }

@@ -10,7 +10,7 @@ import { inputs } from '../tools/stage.mjs';
 
 const given = inputs(), { models } = given.models, model = (id) => models.find((m) => m.id === id);
 const files = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }), page = files['fit/index.html'];
-const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved }).join('\n');
+const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
 
 test('every model of the catalog can be chosen, with all its numbers', () => {
   const read = [...calculator(given.models, (t) => t).matchAll(/data-model="([^"]*)"/g)].map((m) => JSON.parse(m[1].replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')));

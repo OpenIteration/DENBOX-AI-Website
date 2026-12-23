@@ -31,7 +31,7 @@ test('both versions have the same pages, words and links apart from his own', { 
   assert.deepEqual(judge(full), []); const pages = (v) => Object.keys(v.files).filter((f) => f.endsWith('.html')).sort(); assert.deepEqual(pages(plain), pages(full));
   for (const f of pages(full).filter((x) => x !== 'style/index.html')) {
     const [a, b] = [full, plain].map((v) => /<body[^]*/.exec(v.files[f])[0].split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
-    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s)), `${f}: ${only.join(' | ')}`);
+    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold'].includes(s))), `${f}: ${only.join(' | ')}`);
     const links = (v) => [...v.files[f].matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
   }
 });

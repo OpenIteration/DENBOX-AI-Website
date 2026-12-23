@@ -15,7 +15,7 @@ test('a page whose script shows a part of it waits for that script, so that noth
   }
   assert.match(of('fit'), /<link rel="modulepreload" href="[^"]*\/fit\.mjs">/); assert.match(of('help'), /<link rel="modulepreload" href="[^"]*\/search\.mjs">/);
   const moved = { ...files, 'fit/index.html': files['fit/index.html'].replace(' blocking="render"', '') };
-  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved }).join(), /fit\/index\.html: its script is missing/);
+  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join(), /fit\/index\.html: its script is missing/);
 });
 test('motion, figure and film wait until somebody asks for them', () => {
   for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:mascot-unfold|\.glb|\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }

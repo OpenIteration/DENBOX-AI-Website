@@ -9,7 +9,7 @@ import { inputs } from '../tools/stage.mjs';
 const given = inputs(), { models } = given.models, model = (id) => models.find((m) => m.id === id);
 const files = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }), html = files['models/index.html'];
 const cards = html.split('<article ').slice(1).map((s) => s.slice(0, s.indexOf('</article>')));
-const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved }).join('\n');
+const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
 
 test('every model has a card with its state, its page and a guide', () => {
   assert.equal(cards.length, models.length);
@@ -43,7 +43,7 @@ test('hostile text in the catalog stays text', () => {
   assert.doesNotMatch(one, /<script|data-words="[^"]*"[^>]*alert/);
 });
 test('scripts only where they are named, and only what they need', () => {
-  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { const named = [...given.site.mascot.shown ? ['index.html'] : [], 'models/index.html', 'fit/index.html', 'help/index.html'].includes(name); assert.equal((text.match(/<script/g) ?? []).length, named ? 1 : 0, name); assert.equal(text.includes("script-src 'self'"), named, name); }
+  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { const named = [...given.site.mascot.shown ? ['index.html', 'tour/index.html'] : [], 'models/index.html', 'fit/index.html', 'help/index.html'].includes(name); assert.equal((text.match(/<script/g) ?? []).length, named ? 1 : 0, name); assert.equal(text.includes("script-src 'self'"), named, name); }
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
   assert.equal(judge(files), '');
   assert.match(swap('models/index.html', '</main>', '<script>1</script></main>'), /script, form/);

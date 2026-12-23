@@ -12,6 +12,7 @@ You may pass on unchanged copies of DENBOX AI, of its source code and of its web
 - `design/mascot-folded.svg`
 - `design/mascot-fins.json`
 - `assets/icon.svg`
+- `assets/media/mascot.glb`
 - `assets/mascot-awake-dark-1600.webp`
 - `assets/mascot-awake-dark-800.webp`
 - `assets/mascot-awake-light-1600.webp`

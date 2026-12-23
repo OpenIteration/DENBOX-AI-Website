@@ -58,17 +58,18 @@ async function show(slot) {
   const { button, slide, range, picture } = parts(slot);
   if (shown === slot) { back(); return; }
   if (slot.dataset.busy) return;
-  slot.dataset.busy = 'yes';
+  // On a slow line the model takes seconds. The button says so and keeps its width.
+  slot.dataset.busy = 'yes'; const before = button.textContent; button.style.minWidth = `${button.getBoundingClientRect().width}px`; if (!model) button.textContent = 'Loading…';
   try {
     if (!model) { const answer = await fetch(slot.dataset.model, { credentials: 'omit', redirect: 'error' }); if (!answer.ok) throw new Error('3D model'); model = read(await answer.arrayBuffer()); }
     // While the model was loading, somebody may have left the tab or asked for the simple view.
-    if (simple() || document.hidden) return;
+    if (simple() || document.hidden) { button.textContent = before; return; }
     if (shown) back();
     stage ??= setUp(); if (!stage) throw new Error('3D view');
     shown = slot; range.value = 0; draw(0);
     // Only now, with a finished picture, does it take the place of the drawing.
     picture.setAttribute('class', 'away'); picture.after(stage.canvas); slide.hidden = false; button.textContent = 'Back to the drawing'; unfold();
-  } catch { if (shown) back(); button.textContent = 'That didn’t load. Try again'; } finally { delete slot.dataset.busy; }
+  } catch { if (shown) back(); button.textContent = 'That didn’t load. Try again'; } finally { delete slot.dataset.busy; button.style.minWidth = ''; }
 }
 function offer() {
   if (simple() && shown) back();
