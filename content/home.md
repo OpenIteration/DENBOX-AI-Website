@@ -41,7 +41,7 @@ Add your files, then ask a question. The answer names the file and the page, so 
 
 ### Let it do something, with your approval
 state: computer-use
-The app can press buttons in other apps for you. It asks before it presses or types, and you can say no.
+The app can press buttons in other apps for you. It asks before it presses or types, and you can say no. None of the models it recommends is known to manage this yet.
 
 [See how approval works](page:tour#approve-an-action-on-your-mac)
 :::
