@@ -6,15 +6,7 @@ toc: yes
 ---
 # Downloads
 
-::lead DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download.
-
-## The Mac downloads are paused
-
-On December 23, 2026 we took all Mac versions offline, 0.16.0 to 0.16.4. A new version is being prepared. We don’t name a day before it is tested.
-
-**Why:** the app contained program code made by others whose licenses don’t fit the way we pass the app on. Two examples are code for finding things in pictures, based on YOLO11 by Ultralytics (license: AGPL-3.0), and code for making sound, based on HunyuanVideo-Foley by Tencent (a license that leaves out the European Union, the United Kingdom and South Korea). DENBOX AI doesn’t use this code. It came with larger packages. Our notes for 0.16.3 and 0.16.4 said that such parts were gone. That was not complete.
-
-**Do you have the app already?** This is not about your safety, and your chats and files stay as they are. Please don’t pass on copies. Do you have a version before 0.16.4? It also has security problems, and there is no update right now. Until there is one, restore only backups you made yourself, and don’t use the agent, Browse tasks or the Code page with anything from people you don’t fully trust. [What was wrong in which version](page:help#i-still-have-an-older-version)
+::lead **The Mac downloads are paused at the moment.** The reason is below. DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download.
 
 ::outdated
 
@@ -23,6 +15,14 @@ On December 23, 2026 we took all Mac versions offline, 0.16.0 to 0.16.4. A new v
 ::download mac
 
 ::download windows
+
+## The Mac downloads are paused
+
+On December 23, 2026 we took all Mac versions offline, 0.16.0 to 0.16.4. A new version is being prepared. We don’t name a day before it is tested.
+
+**Why:** the app contained program code made by others whose licenses don’t fit the way we pass the app on. Two examples are code for finding things in pictures, based on YOLO11 by Ultralytics (license: AGPL-3.0), and code for making sound, based on HunyuanVideo-Foley by Tencent (a license that leaves out the European Union, the United Kingdom and South Korea). DENBOX AI doesn’t use this code. It came with larger packages. Our notes for 0.16.3 and 0.16.4 said that such parts were gone. That was not complete.
+
+**Do you have the app already?** This is not about your safety, and your chats and files stay as they are. Please don’t pass on copies. Do you have a version before 0.16.4? It also has security problems, and there is no update right now. Until there is one, restore only backups you made yourself, and don’t use the agent, Browse tasks or the Code page with anything from people you don’t fully trust. [What was wrong in which version](page:help#i-still-have-an-older-version)
 
 ## Check the file
 
