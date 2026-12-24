@@ -52,7 +52,7 @@
     "scanned-text": {
       "state": "preview",
       "text": "Text in scanned PDFs and pictures is recognized on your Mac.",
-      "limit": "Scanned PDFs are read up to 60 pages. How well it reads has not been measured.",
+      "limit": "In a chat, only the first 6 pages of a scanned PDF are read. In Knowledge and legal cases it is up to 60. How well it reads has not been measured.",
       "evidence": [
         { "file": "docs/KNOWN_ISSUES.md", "says": "Scanned PDFs are read by text recognition up to 60 pages" },
         { "file": "ocr.py" }

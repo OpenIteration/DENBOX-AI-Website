@@ -57,7 +57,7 @@ The app is built to work there, but nobody has confirmed it. If you try it, [you
 | Kind | Works? | Remark |
 | --- | --- | --- |
 | PDF, Word, Excel, PowerPoint, text | Yes | Up to 18,000 characters of each document |
-| Scanned PDF | Preview | Text is recognized, up to 60 pages |
+| Scanned PDF | Preview | Text is recognized. In a chat only on the first 6 pages, in Knowledge and legal cases on up to 60 |
 | Pictures | Yes | The model must be able to read pictures |
 | Sound and video | Not in this download | It has no decoder and no engine for them |
 | Files with a password | No | The app tells you right away |
