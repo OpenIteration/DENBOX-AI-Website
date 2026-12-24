@@ -15,10 +15,10 @@ test('a page whose script shows a part of it waits for that script, so that noth
   }
   assert.match(of('fit'), /<link rel="modulepreload" href="[^"]*\/fit\.mjs">/); assert.match(of('help'), /<link rel="modulepreload" href="[^"]*\/search\.mjs">/);
   const moved = { ...files, 'fit/index.html': files['fit/index.html'].replace(' blocking="render"', '') };
-  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved }).join(), /fit\/index\.html: its script is missing/);
+  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join(), /fit\/index\.html: its script is missing/);
 });
 test('motion, figure and film wait until somebody asks for them', () => {
-  for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { assert.doesNotMatch(html, /(?:src|href)="[^"]*(?:mascot-unfold|\.glb|\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }
+  for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { const rest = html.replace(/<(video|audio)\b[^>]*preload="none"[^]*?<\/\1>/g, ''); assert.doesNotMatch(rest, /(?:src|href)="[^"]*(?:mascot-unfold|\.glb|\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }
   assert.equal((of('home').match(/<img(?![^>]*loading="lazy")[^>]*mascot-/g) ?? []).length, given.site.mascot.shown ? 1 : 0, 'only the first picture loads at once');
 });
 test('comments for people who work on the website do not travel', () => {

@@ -1,4 +1,4 @@
-import { join, pauseAll, resumeAll, simple, whenAway } from './motion.mjs';
+import { alone, join, pauseAll, resumeAll, simple, whenAway } from './motion.mjs';
 // Shows on the home page how the mascot folds up and unfolds. Only an extra: the still picture is complete without it.
 // The pictures are loaded when the button is pressed. Nothing moves on its own, and it ends on the still picture.
 // If there is a sound, it is off until somebody turns it on. The choice is not stored.
@@ -7,7 +7,7 @@ const dark = matchMedia('(prefers-color-scheme: dark)'), wide = matchMedia('(min
 const FRAMES = 36, ROW = 6, FOLD = 520, HOLD = 350, UNFOLD = 900, WHOLE = FOLD + HOLD + UNFOLD; // milliseconds
 const VIEW = [800, 600], CUT = [72, 40, 704, 560]; // where the part in the sheet belongs in the whole picture
 const label = button.textContent, sheets = new Map(), switcher = document.getElementById('unfold-sound'), sound = scene.querySelector('audio');
-let loud = false, silent = !switcher, loading = false;
+let loud = false, silent = !switcher, loading = false, wanted = false;
 let run = null; // { image, canvas, pen, ground, at, last, frame, held } while it plays or is paused
 
 async function sheet() {
@@ -40,12 +40,12 @@ function finish(words = label) { run?.canvas.remove(); run = null; button.textCo
 async function press() {
   if (run) { if (run.held) resumeAll(); else pauseAll(); return; }
   if (loading) return;
-  loading = true;
+  loading = wanted = true; alone(part);
   try {
     const image = await sheet(), canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = VIEW; canvas.setAttribute('aria-hidden', 'true');
-    // While the pictures were loading, somebody may have left the tab or asked for the simple view.
-    if (!simple() && !document.hidden) { run = { image, canvas, pen: canvas.getContext('2d'), ground: getComputedStyle(scene).backgroundColor, at: 0, frame: -1 }; go(); }
+    // While the pictures were loading, somebody may have left the tab, asked for the simple view or started something else.
+    if (wanted && !simple() && !document.hidden) { run = { image, canvas, pen: canvas.getContext('2d'), ground: getComputedStyle(scene).backgroundColor, at: 0, frame: -1 }; go(); }
   } catch { finish('That didn’t load. Try again'); }
   loading = false;
 }
@@ -60,10 +60,12 @@ switcher?.addEventListener('click', () => turn(!loud));
 // A sound that does not load takes its switch with it. The motion works without it.
 sound?.addEventListener('error', () => { if (document.activeElement === switcher) button.focus(); turn(false); silent = true; offer(); });
 button.addEventListener('click', press);
-join({
+const part = {
   pause() { sound?.pause(); if (run && !run.held) { run.held = true; button.textContent = 'Continue'; } },
   resume() { if (run?.held) go(); },
   change() { if (simple()) stop(); offer(); },
-});
+  leave() { wanted = false; stop(); },
+};
+join(part);
 whenAway(scene, stop);
 offer();

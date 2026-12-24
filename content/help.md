@@ -104,7 +104,7 @@ Before every answer the app works out how much memory the chosen model needs. Th
 
 Does it say that the model needs more than your Mac can give? Then closing apps doesn’t help, only a smaller model does. With 8 GB of memory even the smallest recommended one may not find enough. [What fits your Mac](page:fit)
 
-Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, and about 11 GB with Qwen3-VL 4B or Qwen3 8B. If the app can’t work out what a model needs, it asks for 25 GB.
+Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, and about 11 GB with Qwen3-VL 4B or Qwen3 8B. That is the memory only. It doesn’t mean that these models can do tasks in Mac apps. If the app can’t work out what a model needs, it asks for 25 GB.
 
 ### An answer never finishes
 
@@ -138,6 +138,8 @@ This download has no engine for them, and the app tells you so. Voice chat and m
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
 
 Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, for example password managers and browsers.
+
+It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:tour#choose-a-model)
 
 ### I said no to a permission and want to change that
 

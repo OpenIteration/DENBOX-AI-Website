@@ -1,7 +1,10 @@
 {
-  "about": "Film, sound, 3D figure and screenshots. null or no entry: the place stays empty and the pages say nothing about it. The files belong in assets/media/. docs/MEDIA.md says what each place needs.",
+  "about": "Film, loop, sound, 3D figure and screenshots. null or no entry: the place stays empty and the pages say nothing about it. The files belong in assets/media/. docs/MEDIA.md says what each place needs.",
   "film": null,
+  "loop": { "seconds": 8,
+    "large": { "width": 1600, "height": 1200, "light": ["mascot-hover-light-1600.webm", "mascot-hover-light-1600.mp4"], "dark": ["mascot-hover-dark-1600.webm", "mascot-hover-dark-1600.mp4"] },
+    "small": { "width": 800, "height": 600, "light": ["mascot-hover-light-800.webm", "mascot-hover-light-800.mp4"], "dark": ["mascot-hover-dark-800.webm", "mascot-hover-dark-800.mp4"] } },
   "sound": null,
-  "figure": null,
+  "figure": { "file": "mascot.glb" },
   "screenshots": {}
 }

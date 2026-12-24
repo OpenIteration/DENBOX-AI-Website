@@ -26,6 +26,10 @@ Larger models often give better answers, but they answer more slowly and need mo
 **A suggestion is not a promise.** Before an answer, about 4 GB of memory have to be free for Qwen3 1.7B, and about 8 GB for the other two. On a Mac with 8 GB, macOS may not leave enough. All tests so far were made on one Mac with 48 GB. [How much is enough](page:fit)
 :::
 
+:::note
+**For chatting, not for tasks in other Mac apps or on the web.** Two of these models read text only. Qwen3-VL 4B reads pictures too, but it failed our test for such tasks in all 25 rounds. We can’t recommend a model for them yet.
+:::
+
 ::screenshot models
 
 ## Compare models

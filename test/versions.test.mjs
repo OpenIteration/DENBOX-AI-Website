@@ -20,7 +20,7 @@ test('a newer unreleased change appears under development only: no download, no 
   const [a0, a1, a2] = part(before[NOTES]), [b0, b1, b2] = part(after[NOTES]);
   assert.equal(b0, a0); assert.equal(b2, a2); assert.ok(!a1.includes(NEW));
   assert.match(b1, new RegExp(`state-planned">Planned</span><p>${NEW}</p>`));
-  assert.deepEqual(judgeSite({ files: after, site: given.site, claims: given.claims, approved: given.approved }), []);
+  assert.deepEqual(judgeSite({ files: after, site: given.site, claims: given.claims, approved: given.approved, media: given.media }), []);
 });
 test('a newer published version empties the list until it was checked, and an unreviewed one offers no file', async () => {
   const made = async (approved) => build({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github([release('v0.17.0')]) }) });

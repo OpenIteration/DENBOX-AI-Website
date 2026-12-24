@@ -6,7 +6,7 @@ import { markdown, inline } from './markdown.mjs';
 import { modelCards } from './cards.mjs';
 import { calculator, ceilingExample, usualCases } from './calculator.mjs';
 import { approvals, trace } from './example.mjs';
-import { EMPTY, allScripts, figureParts, filmBlock, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
+import { EMPTY, allScripts, figureParts, filmBlock, hoverParts, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
 import { SHEET, fan, pointing, styleBlock } from './design.mjs';
 import { RELEASES_PAGE, officialLink } from './releases.mjs';
 
@@ -281,7 +281,7 @@ ${checked()}</section>`;
         case 'guide':
           chapters.push(...inner.trim().split('\n').map((l) => { const [, title, href, caption] = /^\[([^\]]+)\]\((#[a-z-]+)\) \| (.+)$/.exec(l) ?? []; if (!title) throw new Error(`${page.id}: a chapter needs [title](#place) | caption`); return { title, href, caption }; }));
           return `<nav class="guide" aria-label="Chapters"><ol>${chapters.map((c, i) => `<li>${fan(i, drawings)}<a href="${c.href}">${escapeHtml(c.title)}</a><p>${escapeHtml(c.caption)}</p></li>`).join('')}</ol></nav>`;
-        case 'pose': { const n = argument - 1, { slot, controls } = figureParts({ media, base }, n); return `<div class="pose"${slot}>${pointing(n, drawings)}${controls ? '<div>' : ''}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(chapters[n].caption)}</p>${controls ? `${controls}</div>` : ''}</div>`; }
+        case 'pose': { const n = argument - 1, { slot, controls, view } = figureParts({ media, base }, n); return `<div class="pose"${slot}>${pointing(n, drawings)}${controls ? '<div>' : ''}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(chapters[n].caption)}</p>${controls ? `${controls}</div>` : ''}</div>${view}`; }
         case 'steps': {
           const step = (c, word) => (c ? `<a class="button button-quiet" href="${c.href}">${word}${escapeHtml(c.title)}</a>` : ''), n = argument - 1;
           return `<nav class="steps" aria-label="Chapter ${argument} of ${chapters.length}">${step(chapters[n - 1], 'Back: ')}${step(chapters[+argument], 'Next: ')}</nav>`;
@@ -293,7 +293,7 @@ ${checked()}</section>`;
         case 'scene': {
           if (!SCENES[argument]) throw new Error(`${page.id}: unknown scene "${argument}"`);
           if (!site.mascot.shown) return `<section class="scene scene-${argument} plain"><div class="scene-text">${render(inner)}</div>${argument === 'awake' ? SHEET : ''}</section>`;
-          const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, unfold = media.sound ? `<div class="play">${play}${soundCue({ media, base })}</div>` : play;
+          const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, hover = hoverParts({ media, base }, site.mascot.name), unfold = media.sound || media.loop ? `<div class="play">${play}${soundCue({ media, base })}${hover.button}</div>${hover.player}` : play;
           const file = (theme) => [800, 1600].map((w) => `${base}assets/mascot-${argument}-${theme}-${w}.webp ${w}w`).join(', '), sizes = '(min-width: 64rem) 62vw, 130vw';
           return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div><picture><source media="(prefers-color-scheme: dark)" srcset="${file('dark')}" sizes="${sizes}"><img src="${base}assets/mascot-${argument}-light-800.webp" srcset="${file('light')}" sizes="${sizes}" alt="${escapeHtml(SCENES[argument](site.mascot.name))}" width="1600" height="1200"${argument === 'awake' ? ' fetchpriority="high"' : ' loading="lazy"'}></picture>${argument === 'awake' ? unfold : ''}</section>`;
         }

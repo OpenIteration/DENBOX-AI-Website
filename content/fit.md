@@ -32,7 +32,7 @@ The app estimates the memory like this:
 
 If the result is more than 80% of your Mac’s memory, the app doesn’t offer the model for download. The rest is needed by macOS and your other apps.
 
-**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, and about 8 GB with Qwen3-VL 4B or Qwen3 8B. A long chat, voice chat, tasks in Mac apps and legal cases need about 6 GB with the first one and 11 GB with the other two. If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
+**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, and about 8 GB with Qwen3-VL 4B or Qwen3 8B. A long chat, voice chat, tasks in Mac apps and legal cases need about 6 GB with the first one and 11 GB with the other two. That is the memory only: [none of these models is known to manage tasks in Mac apps](page:tour#choose-a-model). If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
 
 **With 8 GB in all, don’t count on answers.** macOS may not leave 4 GB free. The need was measured on one Mac with 48 GB only.
 

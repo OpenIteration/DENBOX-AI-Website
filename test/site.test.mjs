@@ -17,7 +17,7 @@ const build = async (options = {}) => {
   const releases = options.releases ?? await collect({ snapshot: given.snapshot, approved: given.approved });
   return buildSite({ ...given, ...options, releases });
 };
-const judge = (files, more = {}) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, ...more });
+const judge = (files, more = {}) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, media: given.media, ...more });
 const made = async (list, approved, options) => ({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github(list, options) }) });
 
 test('Markdown: what we use', () => {

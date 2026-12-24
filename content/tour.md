@@ -29,9 +29,12 @@ Most examples on this page work with any model on your Mac. Some need one that c
 | Chat, or ask about a text, PDF or Office file | Any model on your Mac |
 | Get answers from your documents, with the page | Any model on your Mac. The app refuses cloud models here |
 | Ask about a picture | A model on your Mac that reads text and pictures |
-| Let the app work in other Mac apps, on the web or in a project folder | A model on your Mac that reads text and pictures |
+| Let the app work in a project folder | A model on your Mac that reads text and pictures |
+| Let the app work in other Mac apps or on the web | The same, but so far we can’t recommend one, see below |
 
 Under **Preferences**, then **Model**, the app shows next to each model whether it reads “text” or “text and pictures”. A small model makes more mistakes than a large one.
+
+**Don’t expect tasks in other Mac apps or on the web from the recommended models.** Two of them read text only. The third one, Qwen3-VL 4B, failed our test for such tasks in all 25 rounds. The test uses made-up windows and web pages. Most of the time the model wrote about the step instead of doing it.
 
 [Compare the models](page:models#compare-models)
 
@@ -71,6 +74,8 @@ Choose [1] in the answer above to jump to the sentence it comes from, and the se
 ::pose 3
 
 Mirela wants a note about the crane in the team’s planner, an app on her Mac. She lets DENBOX AI type it.
+
+The example shows what the app asks and when. It doesn’t show what a model can do: none of those the app recommends is known to manage such a task. [Why](#choose-a-model)
 
 1. Below the message box she opens the menu **Let the agent work in Mac apps or on the web** and chooses **Task in Mac apps**. This counts for one message only. A normal message never starts such a task.
 2. She writes: “Put a note in Quay Planner: the crane comes on 9 February, the quay is closed to cars until noon.”

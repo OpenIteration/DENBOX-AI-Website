@@ -5,7 +5,7 @@ let busy = false;
 /** The simple view: still pictures and text. For people who asked their device for less motion or less data. */
 export const simple = () => still.matches || little.matches || line?.saveData === true;
 
-/** part: { pause, resume, change }. pause holds what is running, resume goes on with what was held, change is called when the simple view begins or ends. */
+/** part: { pause, resume, change, leave }. pause holds what is running, resume goes on with what was held, change is called when the simple view begins or ends, leave when another part wants the same picture. */
 export function join(part) { parts.add(part); }
 function all(what) {
   // A film that is paused says so itself. That must not start the round again.
@@ -15,6 +15,9 @@ function all(what) {
 }
 export const pauseAll = () => all('pause');
 export const resumeAll = () => all('resume');
+
+/** Only one part at a time moves in the picture of the mascot. Whoever starts there sends the others away. */
+export function alone(part) { for (const p of parts) if (p !== part) p.leave?.(); }
 
 /** Calls gone() when the element is scrolled out of sight. */
 export function whenAway(element, gone) { new IntersectionObserver((seen) => { if (!seen.at(-1).isIntersecting) gone(); }).observe(element); }

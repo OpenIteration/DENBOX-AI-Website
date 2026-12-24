@@ -81,7 +81,7 @@
       "source": { "repo": "mlx-community/Qwen3-VL-4B-Instruct-4bit", "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "url": "https://huggingface.co/mlx-community/Qwen3-VL-4B-Instruct-4bit/tree/2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "checked": "2026-12-23" },
       "denbox": {
         "state": "tested",
-        "text": "Downloaded in a development copy of app version 0.10.0. It answered a question and read a word from a picture. The app suggests it for Macs with 16 GB or more.",
+        "text": "Downloaded in a development copy of app version 0.10.0. It answered a question and read a word from a picture. Later it failed our test for tasks in other Mac apps and on the web in all 25 rounds. The app suggests it for Macs with 16 GB or more.",
         "test": {
           "app": "0.10.0",
           "mac": "M4 Max, 48 GB",

@@ -3,6 +3,9 @@
   "madeUp": true,
   "film": { "title": "Test film", "text": "Three seconds of a test pattern.", "seconds": 3, "version": "v0.16.3", "width": 640, "height": 360, "video": ["film.mp4"], "poster": "poster.webp", "captions": "film-en.vtt", "transcript": "film.md", "tone": true },
   "sound": { "file": "unfold.m4a", "describes": "A plain tone" },
+  "loop": { "seconds": 1,
+    "large": { "width": 320, "height": 240, "light": ["loop-light-large.webm", "loop-light-large.mp4"], "dark": ["loop-dark-large.webm", "loop-dark-large.mp4"] },
+    "small": { "width": 160, "height": 120, "light": ["loop-light-small.webm", "loop-light-small.mp4"], "dark": ["loop-dark-small.webm", "loop-dark-small.mp4"] } },
   "figure": { "file": "figure.glb" },
   "screenshots": {
     "answer": { "light": "shot-light.webp", "dark": "shot-dark.webp", "width": 800, "height": 500, "alt": "Test pattern with colored bars", "caption": "Stands for a picture of an answer with its source.", "version": "v0.16.3" }

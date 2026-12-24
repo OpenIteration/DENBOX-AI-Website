@@ -12,6 +12,15 @@ You may pass on unchanged copies of DENBOX AI, of its source code and of its web
 - `design/mascot-folded.svg`
 - `design/mascot-fins.json`
 - `assets/icon.svg`
+- `assets/media/mascot-hover-dark-1600.mp4`
+- `assets/media/mascot-hover-dark-1600.webm`
+- `assets/media/mascot-hover-dark-800.mp4`
+- `assets/media/mascot-hover-dark-800.webm`
+- `assets/media/mascot-hover-light-1600.mp4`
+- `assets/media/mascot-hover-light-1600.webm`
+- `assets/media/mascot-hover-light-800.mp4`
+- `assets/media/mascot-hover-light-800.webm`
+- `assets/media/mascot.glb`
 - `assets/mascot-awake-dark-1600.webp`
 - `assets/mascot-awake-dark-800.webp`
 - `assets/mascot-awake-light-1600.webp`

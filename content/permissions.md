@@ -31,7 +31,7 @@ If a message in the name of DENBOX AI asks for one of these, say no and [tell us
 
 ## A permission is not a free pass
 
-Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types.
+Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:tour#choose-a-model)
 
 - You approve each app before it is read or used.
 - Password managers, terminals, browsers, finance apps and System Settings are off limits.

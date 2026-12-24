@@ -148,7 +148,7 @@
     "computer-use": {
       "state": "preview",
       "text": "For a task you choose, the app can use buttons and text fields in other Mac apps. It asks before it presses or types, and you can stop it at any time.",
-      "limit": "You can allow ordinary buttons in an app for the rest of a task. Tried on a made-up test app and a few Apple apps only. Password managers, terminals, browsers, finance apps and System Settings are blocked. When you press Stop, a click that has already begun can still go out.",
+      "limit": "You can allow ordinary buttons in an app for the rest of a task. Tried on a made-up test app and a few Apple apps only. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only. Password managers, terminals, browsers, finance apps and System Settings are blocked. When you press Stop, a click that has already begun can still go out.",
       "evidence": [
         { "file": "README.md", "says": "optional computer use with explicit approval for each step" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A click in the picture of a window that has already begun when you press the Stop button can still go out." },
@@ -162,7 +162,7 @@
     "browse": {
       "state": "preview",
       "text": "The app can look something up in its own browser window. You approve each website first. It also asks before it opens an address the agent put together itself, and before it types or presses a button.",
-      "limit": "The window does not have your sign-ins. Only a few real websites were tried.",
+      "limit": "The window does not have your sign-ins. Only a few real websites were tried. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only.",
       "evidence": [
         { "file": "browse.py", "says": "The owner approves each site before the agent opens or reads it" },
         { "file": "browse.py", "says": "The agent put this address together itself. The site can read everything in it." },

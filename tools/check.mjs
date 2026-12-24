@@ -54,11 +54,13 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
     let rest = html;
     for (const s of scripts) { const tag = scriptTag(base, s, page.early && s === script); need(rest.includes(tag), `${f}: its script is missing`); rest = rest.replace(tag, ''); }
     // One film and one sound, only where data/media.json fills a place. They never start or load by themselves, and a film starts silent.
-    const film = tags.filter((t) => t.name === 'video'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
-    need(allowed || !(film.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && sound.length <= 1, `${f}: more than one film or sound`);
+    const loops = tags.filter((t) => t.name === 'video' && t.class === 'loop'), film = tags.filter((t) => t.name === 'video' && t.class !== 'loop'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
+    need(allowed || !(film.length + loops.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && loops.length <= (media.loop ? 1 : 0) && sound.length <= 1, `${f}: more than one film or sound`);
     for (const t of film) need('controls' in t && 'muted' in t && 'playsinline' in t && t.preload === 'none' && t.poster && t['aria-label'] && tags.some((x) => x.name === 'track' && x.kind === 'captions') && /<summary>Read what happens in the film<\/summary>/.test(html), `${f}: film without controls, captions, text or a silent start`);
+    // The loop is seen only after its button was pressed. It is no film: it has no sound, says nothing and is hidden from screen readers.
+    for (const t of loops) need('hidden' in t && 'muted' in t && 'playsinline' in t && t.preload === 'none' && t['aria-hidden'] === 'true' && !('controls' in t) && ids[f].has('hover'), `${f}: the loop must wait, silent and unseen, for its button`);
     for (const t of sound) need(t.preload === 'none' && !('controls' in t), `${f}: the sound loads by itself`);
-    need(![...film, ...sound].some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
+    need(![...film, ...loops, ...sound].some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
     need(!/<(?:script|iframe|object|embed|form|style)\b/i.test(rest) && (scripts.length || !/<(?:input|select|textarea)\b/i.test(html)), `${f}: script, form or embedded content`);
     const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)?.[1];
     need(policy === rules(site, media, page), `${f}: content security policy`);
