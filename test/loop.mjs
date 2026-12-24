@@ -1,4 +1,4 @@
-// The loop in the first picture of the home page, in Google Chrome and WebKit, with the made-up files in test/media.
+// The loop in the first picture of the home page, in Google Chrome and WebKit: the real files, or with --media test/media the made-up ones, which have a sound for the unfolding too.
 // Its rule: nothing starts by itself. It repeats only after somebody pressed the button, "Pause" stands in the same place, never with Reduce Motion, and it ends when it is out of sight.
 //   WEB_TOOLS=<folder with playwright and axe-core> node test/loop.mjs [folder for pictures] [--media <folder with media.json>]
 import { createRequire } from 'node:module';
@@ -8,7 +8,7 @@ import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 import { root, stage } from '../tools/stage.mjs';
 
-const args = process.argv.slice(2), k = args.indexOf('--media'), media = k < 0 ? path.join(root, 'test/media') : path.resolve(args.splice(k, 2)[1]), [pictures] = args, site = readSite(), entry = JSON.parse(readFileSync(path.join(media, 'media.json'))).loop;
+const args = process.argv.slice(2), k = args.indexOf('--media'), media = k < 0 ? undefined : path.resolve(args.splice(k, 2)[1]), [pictures] = args, site = readSite(), list = JSON.parse(readFileSync(media ? path.join(media, 'media.json') : path.join(root, 'data/media.json'))), entry = list.loop;
 if (!site.mascot.shown || !entry) { console.log('all 0 checks passed: there is no loop'); process.exit(0); }
 const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url), { chromium, webkit } = req('playwright'), axe = readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8'); if (pictures) mkdirSync(pictures, { recursive: true });
 const out = path.join(root, 'build/loop'); await stage({ out, media, log: () => {} });
@@ -37,15 +37,24 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
     is(on.moves && on.silent && await page.evaluate(() => document.activeElement.id) === 'hover', `${at}: the button starts it, silent, and keeps the focus`, JSON.stringify(on)); is(['x', 'y', 'width', 'height'].every((q) => Math.abs(box[q] - pause[q]) < 1), `${at}: Pause is in the same place, as large as before`, JSON.stringify([box, pause]));
     is(v.loops().length && v.loops().every((u) => right.some((n) => u.endsWith(n))), `${at}: only a file for this size and the ${theme} page is loaded`, v.loops().join());
     const same = await page.evaluate(() => { const [a, b] = ['.scene-awake img', 'video.loop'].map((s) => document.querySelector(s).getBoundingClientRect()); return ['x', 'y', 'width', 'height'].every((q) => Math.abs(a[q] - b[q]) < 1); }); is(same, `${at}: exactly over the still picture`);
-    await page.waitForTimeout(Math.min(entry.seconds, 9) * 1000 + 300); is((await v.now()).moves, `${at}: it repeats`); await page.evaluate(axe); const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => x.id)); is(!found.length, `${at}: accessibility`, found.join());
+    await page.waitForTimeout(entry.seconds * 1000 + 300); is((await v.now()).moves, `${at}: it repeats`); await page.evaluate(axe); const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => x.id)); is(!found.length, `${at}: accessibility`, found.join());
     await page.keyboard.press('Enter'); is(await button.innerText() === 'Continue' && await v.rests() && (await v.now()).seen, `${at}: Pause holds the picture`); if (pictures) await page.locator('.scene-awake').screenshot({ path: path.join(pictures, `${engine}-${name.replace(' ', '-')}-paused.png`) });
     await page.keyboard.press('Enter'); await v.says('Pause'); is((await v.now()).moves, `${at}: Continue goes on`);
     await page.locator('footer').scrollIntoViewIfNeeded(); await v.says(LABEL); is(await v.still(), `${at}: out of sight it ends`); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); is(await v.still(), `${at}: coming back to it starts nothing`); is(!v.errors.length && v.asked.every((u) => u.startsWith(base) || u.startsWith(`blob:${new URL(base).origin}/`)), `${at}: no errors, nothing from elsewhere`, v.errors.join()); await v.context.close();
   }
   // The strip below the picture is large enough for the buttons, with and without the one for the sound.
-  for (const width of [320, 360, 375, 390, 430, 480, 511, 512, 600, 768, 1024]) for (const sound of [true, false]) {
+  for (const width of [320, 360, 375, 390, 430, 480, 511, 512, 600, 768, 1024]) for (const sound of list.sound ? [true, false] : [false]) {
     const v = await open({ viewport: { width, height: 800 } }); if (!sound) await v.page.evaluate(() => { document.querySelectorAll('#unfold-sound, .scene audio').forEach((e) => e.remove()); });
     const b = await v.page.evaluate(() => { const [p, s, c] = ['.play', '.scene-awake', '.scene-awake img'].map((q) => document.querySelector(q).getBoundingClientRect()); return { top: p.top, picture: c.bottom, inside: p.bottom <= s.bottom && p.left >= 0 && p.right <= innerWidth, beside: innerWidth >= 1024, wide: document.documentElement.scrollWidth > innerWidth }; }); is((b.beside || b.top >= b.picture) && b.inside && !b.wide, `${engine} ${width} px, ${sound ? 'three' : 'two'} buttons: below the picture`, JSON.stringify(b)); await v.context.close();
+  }
+  // The ground of the first frame is the color of the page, as it is seen on the screen. A film with the wrong color label stands there as a faint box.
+  if (!list.madeUp) for (const [size, options] of [['large', DESK], ['small', PHONE]]) for (const theme of ['light', 'dark']) for (const kind of ['webm', 'mp4']) {
+    const v = await open({ ...options, deviceScaleFactor: 1, colorScheme: theme }), at = `${engine} ${size} ${theme} ${kind}`; if (kind === 'mp4') await v.page.route(/\.webm$/, (r) => r.fulfill({ status: 404, body: '' }));
+    await v.button.click(); await v.says('Pause'); await v.button.click(); await v.page.evaluate(() => new Promise((ok) => { const f = document.querySelector('video.loop'); f.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(ok)), { once: true }); f.currentTime = 0.001; })); await v.page.waitForTimeout(150);
+    const png = (await v.page.screenshot({ fullPage: true })).toString('base64'), used = await v.page.evaluate(() => document.querySelector('video.loop').currentSrc.split('.').at(-1)), blank = await v.context.newPage();
+    const spots = await v.page.evaluate(() => { const b = document.querySelector('video.loop').getBoundingClientRect(), y = scrollY, own = getComputedStyle(document.querySelector('.scene-awake')).backgroundColor.match(/\d+/g).map(Number); return { own, at: [[.12, .07], [.3, .06], [.7, .06], [.93, .08], [.93, .3], [.5, .025]].map(([p, q]) => [Math.round(b.x + b.width * p), Math.round(b.y + y + b.height * q)]).filter(([x]) => x < innerWidth - 4) }; });
+    const off = await blank.evaluate(async ([data, s]) => { const i = new Image(); i.src = `data:image/png;base64,${data}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return s.at.map(([p, q]) => { const d = x.getImageData(p, q, 6, 6).data; let most = 0; for (let n = 0; n < d.length; n += 4) for (let j = 0; j < 3; j++) most = Math.max(most, Math.abs(d[n + j] - s.own[j])); return most; }); }, [png, spots]);
+    is(used === kind && spots.at.length >= 3 && Math.max(...off) <= 1, `${at}: the ground has the color of the page`, `${used} ${off.join()}`); await v.context.close();
   }
   { // The other tab, the other motion, the other look of the page
     const v = await open(DESK), { page, button } = v, start = async () => { await button.click(); await v.says('Pause'); await page.waitForTimeout(100); };

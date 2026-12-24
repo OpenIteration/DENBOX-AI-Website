@@ -50,7 +50,7 @@ test('the loop: only behind its button, silent, for both looks of the page', { s
   assert.deepEqual([...home.matchAll(/<source src="[^"]*\/(loop-[^"]+)" type="([^"]+)" data-look="(\w+) (\w+)">/g)].map((m) => m.slice(1).join()), ['large', 'small'].flatMap((s) => ['light', 'dark'].flatMap((k) => ['webm', 'mp4'].map((x) => `loop-${k}-${s}.${x},video/${x},${s},${k}`))));
   for (const [a, b] of [[tag, tag.replace(' hidden>', '>')], [tag, tag.replace(' muted', '')], [tag, tag.replace('preload="none"', 'preload="auto"')], [tag, tag.replace(' aria-hidden="true"', '')], [tag, tag.replace(' muted', ' controls muted')]]) assert.match(swap(a, b), /the loop must wait/, b);
   assert.match(swap(tag, tag.replace(' muted', ' autoplay muted')), /plays by itself/); assert.match(swap(tag, tag.replace(' muted', ' loop muted')), /plays by itself/); assert.match(swap(tag, `${tag}</video>${tag}`), /more than one/);
-  assert.match(full['privacy/website/index.html'], /a film, a moving picture, and a sound\. They come from this website too/);
+  assert.match(full['privacy/website/index.html'], /a film, a moving picture of Denbo, and a sound\. They come from this website too/);
   const without = build({ ...made.media, loop: null }, made.mediaContent); assert.doesNotMatch(without['index.html'], /class="loop"|id="hover"|loop\.mjs/); assert.ok(!Object.keys(without).some((n) => /loop/.test(n)));
 });
 test('the loop: an entry is complete, silent and has the shape of the still picture, or it is refused', () => {

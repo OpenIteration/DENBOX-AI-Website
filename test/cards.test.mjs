@@ -43,7 +43,8 @@ test('hostile text in the catalog stays text', () => {
   assert.doesNotMatch(one, /<script|data-words="[^"]*"[^>]*alert/);
 });
 test('scripts only where they are named, and only what they need', () => {
-  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { const named = [...given.site.mascot.shown ? ['index.html', 'tour/index.html'] : [], 'models/index.html', 'fit/index.html', 'help/index.html'].includes(name); assert.equal((text.match(/<script/g) ?? []).length, named ? 1 : 0, name); assert.equal(text.includes("script-src 'self'"), named, name); }
+  const his = given.site.mascot.shown ? { 'index.html': ['loop.mjs', 'unfold.mjs'], 'tour/index.html': ['figure.mjs'] } : {}, own = { ...his, 'models/index.html': ['models.js'], 'fit/index.html': ['calculator.mjs'], 'help/index.html': ['help.mjs'] };
+  for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { assert.deepEqual([...text.matchAll(/<script(?:[^>]*src="[^"]*\/([^"]+)")?/g)].map((m) => m[1]).sort(), own[name] ?? [], name); assert.equal(text.includes("script-src 'self'"), name in own, name); }
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
   assert.equal(judge(files), '');
   assert.match(swap('models/index.html', '</main>', '<script>1</script></main>'), /script, form/);

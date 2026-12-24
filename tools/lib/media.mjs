@@ -101,6 +101,6 @@ export function screenshot(id, { media, base, page }) {
 export const figureParts = ({ media, base }, n) => (media.figure ? { slot: ` data-model="${base}assets/media/${media.figure.file}" data-fin="${n}"`, controls: '<div class="turn"><button type="button" class="button button-quiet waiting">Show in 3D</button><label hidden>Fold and unfold <input type="range" min="0" max="100" value="100"></label></div>' } : { slot: '', controls: '' });
 /** One sentence for the page about the privacy of this website. */
 export function loads(media, name) {
-  const what = [media.film && 'a film', media.loop && 'a moving picture', media.sound && 'a sound'].filter(Boolean);
+  const what = [media.film && 'a film', media.loop && `a moving picture of ${escapeHtml(name)}`, media.sound && 'a sound'].filter(Boolean);
   return `${media.figure ? `<p>The tour can show ${escapeHtml(name)} in 3D. The model for it comes from this website too, and only when you press the button for it.</p>` : ''}${what.length ? `<p>The home page also has ${new Intl.ListFormat('en').format(what)}. ${what.length > 1 ? 'They come' : 'It comes'} from this website too, and only when you press the button for it.</p>` : ''}`;
 }

@@ -1,6 +1,6 @@
 # Places for film, loop, sound, 3D and pictures of the app
 
-`data/media.json` fills the places. The files go into `assets/media/`. Today only `figure` is filled. An empty place leaves nothing on a page: no words, no element, no script and no permission in the page's own rules.
+`data/media.json` fills the places. The files go into `assets/media/`. Today `loop` and `figure` are filled. An empty place leaves nothing on a page: no words, no element, no script and no permission in the page's own rules.
 
 | Place | Page | Files | Limit |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ The build stops if a file is missing, too large, of another kind, or carries not
 - **Screenshots are real recordings of the app.** Drawings and boards of the film don't belong here. A made-up project in the picture is right, private data is not.
 - **Does it show the mascot?** Then it also goes into the list in `design/ARTWORK-LICENSE.md`. Every other file is named in `test/artwork.test.mjs`. Until one of the two is done, that test fails.
 - **The transcript** says what is seen and heard, and every word on the screen. Only plain text and simple formatting. It must be enough for somebody who never plays the film.
-- **The loop** lies exactly over the first picture of the home page. So it has the same cut, 4 to 3, its first frame is that still picture, and its ground has the color of the page (`--stage`), one file for the light page and one for the dark one. Phones get the small ones. The last frame leads into the first without repeating it. The browser takes the first file of a list that it can play, so the smaller one comes first. The build reads the size of the picture from the MP4 and refuses a file with a sound track.
+- **The loop** lies exactly over the first picture of the home page. So it has the same cut, 4 to 3, its first frame is that still picture, and its ground has the color of the page (`--stage`), one file for the light page and one for the dark one. Phones get the small ones. The last frame leads into the first without repeating it. The browser takes the first file of a list that it can play, so the smaller one comes first. The build reads the size of the picture from the MP4 and refuses a file with a sound track. The files carry the color label sRGB. With the usual label for films, BT.709, Chrome and WebKit show the ground up to 6 steps lighter than the page, and it stands there as a faint box. `test/loop.mjs` compares the two, so don't convert the files without looking at that.
 - **The sound** runs along with the motion: 0.5 seconds folding, 0.35 seconds rest, 0.9 seconds unfolding.
 
 ## How it behaves
