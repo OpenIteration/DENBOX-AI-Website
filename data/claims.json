@@ -102,7 +102,7 @@
     "legal": {
       "state": "available",
       "text": "Keep the documents of a legal case together. Cloud models are refused there.",
-      "limit": "A cloud model doesn’t get the earlier text either if you move the chat out of its case. The app sorts and quotes documents. It is not legal advice.",
+      "limit": "A cloud model doesn’t get the earlier text either if you move the chat out of its case. The app sorts and quotes documents. Its reports and drafts can contain wrong dates, invented details and invented court decisions, also where it says that details were checked. Compare everything with your documents. It is not legal advice.",
       "evidence": [
         { "file": "studio.py", "says": "if model['runtime']=='cloud' and caseenv().get('HARBOR_CASE'):return retry(" },
         { "file": "docs/THREAT_MODEL.md", "says": "elsewhere a cloud model gets only earlier messages a cloud model was asked itself" },
