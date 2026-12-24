@@ -21,9 +21,9 @@ toc: yes
 
 ### Can my Mac run it?
 
-::also requirements compatible intel m1 m2 m3 m4 memory ram version supported windows
+::also requirements compatible intel m1 m2 m3 m4 memory ram version supported windows iphone ipad android phone tablet
 
-It needs an Apple chip (M1 or later) and macOS 14 or later. [Here is how to check](page:compatibility#find-out-which-mac-you-have). With 8 GB of memory you may get no answer from a model. [How much is enough](page:fit)
+It needs a Mac with an Apple chip (M1 or later) and macOS 14 or later. It doesn’t run on iPhone, iPad, Android or Windows. [Here is how to check](page:compatibility#find-out-which-mac-you-have). With 8 GB of memory you may get no answer from a model. [How much is enough](page:fit)
 
 ### macOS won’t open the app. What should I do?
 
@@ -35,7 +35,7 @@ That is expected with this preview, because Apple has not checked it. Read [why 
 
 ::also login sign register hugging face password free cost price
 
-No. You need a Hugging Face account only for cloud models, and for models whose publisher asks for one.
+No. You need a Hugging Face account only for cloud models. The app can’t download a model whose publisher has to approve you first, even with an account.
 
 ### The app says “No model chosen”
 
@@ -52,7 +52,7 @@ The app can’t answer without an AI model, and none is included. Write a messag
 Here is the short version. [The guide](page:start) has every step, also for a model folder you already have.
 
 1. Write a message and press **Send**. The app downloads a model that fits your Mac and then answers. It says so before you send.
-2. Do you want another model? Open **Preferences**, then **Models**, press **Open the catalogue** and type its name into the search field.
+2. Do you want another model? Open **Preferences**, then **Models**, press **Open the catalogue** and type its name into the search field. The [list of models](page:models#compare-models) says what to type. For a GGUF model, set the list of formats beside the field to **GGUF** first.
 3. Look at the download size, the memory and the license. Then press **Download**.
 4. The app checks every file and asks the model a test question. When it says **Ready**, press **Use this model**.
 
@@ -90,7 +90,7 @@ The app shows the reason next to the model. The usual ones are:
 - It has a format the app can’t run. It runs MLX and GGUF.
 - It needs its own program code. The app never runs that. Since version 0.16.1 it also refuses such a model if you added it earlier.
 - It is of a kind that the app doesn’t run. Since version 0.17 some kinds of picture models no longer work, because the program code for them comes with limits on its use or without a clear license: {gone}. The app says so and deletes nothing. Among the kinds that work are {works}.
-- Its publisher has to approve you first on Hugging Face.
+- Its publisher has to approve you first on Hugging Face. The app can’t download such a model, also not with a token. If you already have its files on your Mac, you can [add them from there](page:start#use-a-model-folder-you-already-have), and the app checks them first.
 
 ## Using the app
 
@@ -167,9 +167,9 @@ You don’t need any of them for chatting or for documents. [What each permissio
 
 ::also halt cancel abort emergency keyboard shortcut agent click slider
 
-Press **Stop** in the chat, or Control-Option-Command-period from any app. The app begins no further step.
+Press **Stop** in the chat. In a task in Mac apps, Control-Option-Command-period also works from any app. In a task on the web, press Stop Agent in the browser window, or Command-period while that window is in front. The app begins no further step.
 
-**The shortcut depends on your keyboard.** It works where an English or German keyboard has the period. On French, Belgian, Turkish Q and Dvorak keyboards that key has another sign. Use the **Stop** button there. You find it in the chat and in the blue bar.
+**Control-Option-Command-period depends on your keyboard.** It works where an English or German keyboard has the period. On French, Belgian, Turkish Q and Dvorak keyboards that key has another sign. Use the **Stop** button there. You find it in the chat and in the blue bar.
 
 What has already begun is different. A click that is under way can still go out, and a step on a web page can still finish. If a slider is moving in another app, Stop cuts the movement off.
 
@@ -274,13 +274,13 @@ If you know someone else with 0.16.0 or 0.16.1, please tell them.
 
 ::also save copy export move another transfer
 
-Open **Preferences**, then **General**, and choose **Back up chats, files and cases…**. You get one file. Models, passwords and tokens are not in it. The backup can be read by anyone who has the file, so keep it in a safe place.
+Open **Preferences**, then **General**, and choose **Back up chats, files and cases…**. You get one file. Models, passwords, tokens, plugins and the private folders of connections are not in it. For a move to another Mac, keep your plugin folders and add them there again. The backup can be read by anyone who has the file, so keep it in a safe place.
 
 ### How do I restore it?
 
 ::also restore backup recover recovery bring back import
 
-In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups. Connections, plugins, scheduled tasks, cloud answers and some other things are off afterwards, until you switch them on again.
+In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups. Connections, plugins, scheduled tasks, cloud answers and some other things are off afterwards, until you switch them on again. On another Mac, plugins stay blocked until you add them again.
 
 Restore only backups that you made yourself. A backup from someone else also brings their notes and the instructions of their chats, and from then on these work like your own.
 

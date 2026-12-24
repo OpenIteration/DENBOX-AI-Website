@@ -220,8 +220,10 @@ main > * + .scene { margin-top: var(--s9); }
   .scene { display: grid; align-items: center; min-height: clamp(34rem, 44vw, 47rem); padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
   .scene-text { max-width: 35rem; padding: var(--s7) 0 var(--s8); }
   /* The ground of the picture already has the color of the scene. The narrow mask only hides the rounding of the file format at its edge. */
-  .scene picture { position: absolute; inset-block: 0; right: max(-9rem, (100% - 92rem) / 2); aspect-ratio: 4 / 3; }
-  .scene :is(img, canvas) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  /* The text beside the picture has 35rem. The mascot begins a fifth of the way into his picture and must not reach into the text: in a narrow window the picture gets smaller and stays in the middle of the height. */
+  .scene picture { --off: max(-9rem, (100% - 92rem) / 2); position: absolute; inset-block: 0; right: var(--off); display: flex; align-items: center; aspect-ratio: 4 / 3; max-width: calc((100% - var(--off) - max(var(--gap), (100% - var(--page-width)) / 2) - 35rem - var(--s3)) * 1.25); }
+  .scene :is(img, canvas) { aspect-ratio: 4 / 3; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene canvas { margin-block: auto; }
   /* Beside the text there is no room below the picture. So the strip is below the text. */
   .scene:is(:has(#unfold), :has(#alive)) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
   :is(.scene > #unfold:not([hidden]), .play) { inset-inline: max(var(--gap), (100% - var(--page-width)) / 2) auto; bottom: var(--s6); }
@@ -295,19 +297,12 @@ main .guide li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 var(--
 main > .view { display: grid; grid-template-rows: 0fr; margin-top: 0; transition: grid-template-rows .45s cubic-bezier(.3, .1, .2, 1); }
 main > .view.up { grid-template-rows: 1fr; }
 .view > div { min-height: 0; margin-inline: -5px; padding-inline: 5px; overflow: hidden; }
-.look { position: relative; height: min(26.25rem, 60vh); height: min(26.25rem, 60svh); margin-top: var(--s4); overflow: hidden; border-radius: var(--radius); background: var(--stage); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.look { position: relative; height: min(26.25rem, 60vh); height: min(26.25rem, 60svh); margin-top: var(--s4); overflow: hidden; border-radius: var(--radius); background: var(--stage); cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .look.held { cursor: grabbing; }
 .look canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .knobs { display: grid; gap: var(--s1) var(--s6); padding-block: var(--s3) 5px; }
 @media (min-width: 40rem) { .knobs { grid-template-columns: 1fr 1fr; } }
 .knobs label { font-size: var(--size-small); }
-/* Our own look, because the handle of WebKit is white and can't be seen on the light page. */
-.knobs input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: var(--s1) 0 0; background: none; cursor: pointer; }
-.knobs input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--muted); }
-.knobs input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--muted); }
-.knobs input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: -10px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
-.knobs input::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
-@media (forced-colors: active) { .knobs input::-webkit-slider-runnable-track { background: CanvasText; } .knobs input::-moz-range-track { background: CanvasText; } .knobs input::-webkit-slider-thumb { background: ButtonText; forced-color-adjust: none; } .knobs input::-moz-range-thumb { background: ButtonText; forced-color-adjust: none; } }
 @media (prefers-reduced-motion: reduce) { main > .view { transition: none; } }
 .waiting { visibility: hidden; }
 @media (scripting: none) { .turn { display: none; } }
@@ -340,6 +335,8 @@ main > :is(.filter:not(.find), .models, .empty) { max-width: none; margin-top: v
 .often { margin-top: var(--s5); }
 .often p { font-weight: 600; }
 .often ul { margin-top: var(--s2); }
+/* These questions often take two lines and have no markers. Without a gap between them, also on a touch screen, nobody sees where one ends. */
+.often li.alone + li.alone { margin-top: var(--s2); }
 .filter.find .result:has(button[hidden]) { min-height: 0; }
 .find ol { grid-column: 1 / -1; padding-left: 1.5rem; }
 .find ol:empty { display: none; }
@@ -380,7 +377,14 @@ main > .calculator { max-width: none; margin-top: var(--s6); }
 .fields :is(input:not([type="radio"], [type="range"]), select) { appearance: none; padding: 0 var(--s3); border: 1px solid var(--muted); border-radius: var(--radius-control); background-color: var(--card); color: var(--text); font: 400 1.0625rem/1.4 var(--font); }
 .calculator .fields select { padding-right: 2.5rem; text-overflow: ellipsis; background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(-45deg, #0000 50%, currentColor 50%); background-size: 6px 6px; background-position: right 17px center, right 11px center; background-repeat: no-repeat; }
 .fields [aria-invalid="true"] { border: 2px solid var(--problem); }
-.fields :is([type="range"], [type="radio"]) { accent-color: var(--text); }
+.fields [type="radio"] { accent-color: var(--text); }
+/* Sliders, on the calculator and below the 3D view. Our own look, because the handle of WebKit is white and can't be seen on the light page. */
+:is(.knobs input, .fields [type="range"]) { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: var(--s1) 0 0; background: none; cursor: pointer; }
+:is(.knobs input, .fields [type="range"])::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--muted); }
+:is(.knobs input, .fields [type="range"])::-moz-range-track { height: 4px; border-radius: 2px; background: var(--muted); }
+:is(.knobs input, .fields [type="range"])::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: -10px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
+:is(.knobs input, .fields [type="range"])::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
+@media (forced-colors: active) { :is(.knobs input, .fields [type="range"])::-webkit-slider-runnable-track { background: CanvasText; } :is(.knobs input, .fields [type="range"])::-moz-range-track { background: CanvasText; } :is(.knobs input, .fields [type="range"])::-webkit-slider-thumb { background: ButtonText; forced-color-adjust: none; } :is(.knobs input, .fields [type="range"])::-moz-range-thumb { background: ButtonText; forced-color-adjust: none; } }
 .wrong { margin-top: var(--s1); font-weight: 600; color: var(--problem); }
 .hint { margin-top: var(--s1); font-size: var(--size-small); line-height: 1.45; color: var(--muted); }
 .fields fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }

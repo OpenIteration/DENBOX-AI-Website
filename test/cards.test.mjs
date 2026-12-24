@@ -15,8 +15,19 @@ test('every model has a card with its state, its page and a guide', () => {
   assert.equal(cards.length, models.length);
   models.forEach((m, i) => {
     assert.ok(cards[i].includes(`>${STATES[m.denbox.state]}</span>`), m.id); assert.ok(cards[i].includes(`href="${m.source.url}"`), m.id);
-    assert.match(cards[i], m.denbox.state === 'not-supported' ? /help\/#the-model-is-not-offered-or-says-it-cant-be-used/ : /start\/#just-write/);
+    assert.match(cards[i], m.denbox.state === 'not-supported' ? /help\/#the-model-is-not-offered-or-says-it-cant-be-used/ : m.denbox.first ? /start\/#just-write/ : /help\/#set-up-a-model/);
   });
+});
+test('“How to set it up” leads to steps that end with that model', () => {
+  // A first message downloads one of these two and no other. Which one depends on the Mac, so each card also gives the name to search for.
+  assert.deepEqual(models.filter((m) => m.denbox.first).map((m) => m.id), ['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit']);
+  models.forEach((m, i) => {
+    const runs = m.denbox.state !== 'not-supported';
+    assert.equal(cards[i].includes('start/#just-write'), Boolean(m.denbox.first), m.id);
+    assert.equal(cards[i].includes(`<dt>Search for</dt><dd><code>${m.source.repo.split('/')[1]}</code></dd>`), runs, m.id);
+  });
+  assert.match(files['start/index.html'], /id="just-write"(?:(?!<h2)[^])*?Do you want the other one\? <a href="[^"]*help\/#set-up-a-model"/);
+  assert.match(files['help/index.html'], /id="set-up-a-model"[^]*?set the list of formats beside the field to <strong>GGUF<\/strong> first/);
 });
 test('“tested” stands only where the data says so', () => {
   models.forEach((m, i) => {

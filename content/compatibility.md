@@ -6,7 +6,7 @@ toc: yes
 ---
 # Will it work on my Mac?
 
-::lead You need a Mac with Apple silicon and macOS 14 or later. Macs with an Intel processor can’t run it.
+::lead You need a Mac with Apple silicon and macOS 14 or later. Macs with an Intel processor can’t run it. It also doesn’t run on iPhone, iPad or Android.
 
 ## Find out which Mac you have
 
@@ -23,7 +23,7 @@ toc: yes
 | Chip | Apple M1 | Faster chips answer faster |
 | macOS | 14 | Really used only on macOS 27 |
 | Memory | No fixed number, it depends on the model | With 8 GB, don’t count on answers |
-| Free disk space | About 1.1 GB for the app | A model takes {models} more, depending on the model |
+| Free disk space | About 1.1 GB for the app | A model takes {models} more, and its download has to leave 6 GB free |
 | Internet | To download the app and a model | Not needed for chatting after that |
 
 **How much memory is enough?** Before every answer the app works out what the chosen model needs, and that much has to be free. For a chat of normal length that is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A long chat needs more. With 8 GB in all, macOS may not leave enough free even for the smallest one. [Work it out for your Mac](page:fit)

@@ -166,6 +166,8 @@
         { "file": "docs/COMPUTER_AGENT.md", "says": "On real sites and apps only a few safe paths were tried" },
         { "file": "docs/INSTALL.md", "says": "The common password apps, terminals, browsers, finance apps and other AI apps, System Settings and DENBOX AI itself are blocked on purpose" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "DENBOX knows the common password apps, terminals, browsers, finance and AI apps, not every one." },
+        { "file": "docs/INSTALL.md", "says": "In a task in Mac apps, Control-Option-Command-period works too, from any app. In a Browse task, press Stop Agent in the browser window" },
+        { "file": "agent.py", "says": "Press Stop Agent or ⌘. to end it." },
         { "file": "tests/test_gate.py" }
       ]
     },
@@ -286,10 +288,12 @@
     "backup": {
       "state": "available",
       "text": "Save your chats, files, cases and knowledge documents in one backup file and restore them later. Every file is checked.",
-      "limit": "Models, passwords and tokens are not in the backup.",
+      "limit": "Models, passwords, tokens, plugins and the private folders of connections are not in the backup.",
       "evidence": [
         { "file": "docs/CHANGELOG.md", "says": "checks every file against that list, shows what the backup holds and asks before anything happens" },
         { "file": "docs/CHANGELOG.md", "says": "passwords and tokens (they stay in the Keychain) are not included" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "A backup does not hold plugins, the private folders of connections (`tooldata`), agent undo copies, downloaded models or passwords." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "After a restore on another Mac, plugins show as blocked until they are added again." },
         { "file": "tests/test_backup.py" }
       ]
     },

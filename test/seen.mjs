@@ -36,5 +36,21 @@ export const SPLIT = () => {
   return [...bad].slice(0, 6);
 };
 
+/** In the page: dots of the mascot that stand behind the headings and sentences beside him, in his still pictures. TEXT below sees only text over text. */
+export const BEHIND = async () => {
+  let hit = 0;
+  for (const scene of document.querySelectorAll('.scene')) {
+    const img = scene.querySelector('picture img'); if (!img) continue; img.loading = 'eager'; await img.decode();
+    const b = img.getBoundingClientRect(), s = getComputedStyle(img), k = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight), [px, py] = s.objectPosition.split(' ').map((v) => parseFloat(v) / 100), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    const c = document.createElement('canvas'); c.width = Math.round(b.width); c.height = Math.round(b.height); if (!c.width || !c.height) continue;
+    const pen = c.getContext('2d', { willReadFrequently: true }); pen.drawImage(img, (b.width - w) * px, (b.height - h) * py, w, h);
+    const ground = getComputedStyle(scene).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number), walk = document.createTreeWalker(scene.querySelector('.scene-text'), NodeFilter.SHOW_TEXT), g = document.createRange();
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) { if (!t.data.trim() || t.parentElement.closest('.actions')) continue; g.selectNodeContents(t);
+      for (const r of g.getClientRects()) { const x = Math.max(0, Math.round(r.left - b.left)), y = Math.max(0, Math.round(r.top - b.top)), wide = Math.min(c.width, Math.round(r.right - b.left)) - x, high = Math.min(c.height, Math.round(r.bottom - b.top)) - y; if (wide < 1 || high < 1) continue;
+        const d = pen.getImageData(x, y, wide, high).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250 && Math.max(...[0, 1, 2].map((n) => Math.abs(d[i + n] - ground[n]))) > 40) hit++; } }
+  }
+  return hit;
+};
+
 /** Runs before the page: a weak device. There the living mascot stays away and none of his files is loaded, so the still picture and its rendered unfolding can be tried. test/alive.mjs tries the living one. */
 export const WEAK = () => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { configurable: true, get: () => 2 });

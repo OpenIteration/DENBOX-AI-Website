@@ -33,12 +33,14 @@ export function modelCards(catalog, link, tag) {
     const words = [m.name, m.publisher, m.original, m.license, LICENSES[m.license] ?? '', m.format, m.quantization.label, m.architecture.type, m.architecture.experts > 0 ? 'mixture of experts' : ''].join(' ').toLowerCase();
     const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
     const size = m.downloadBytes === UNKNOWN ? 'Not known' : `${(m.downloadBytes / 1e9).toFixed(1)} GB`;
+    // "Just write" downloads only the models marked "first", and which of them depends on the Mac. Any model that runs is found in the app's catalogue, by the name of its repository.
+    const first = m.denbox.first === true, guide = !runs ? 'page:help#the-model-is-not-offered-or-says-it-cant-be-used' : first ? 'page:start#just-write' : 'page:help#set-up-a-model';
     return `<article class="model" aria-labelledby="${id}" data-use="${uses.join(' ')}" data-format="${m.format}" data-size="${sizeOf(m)}" data-state="${m.denbox.state}" data-words="${escapeHtml(words)}">
 <h3 id="${id}">${escapeHtml(m.name)} <span>${escapeHtml(m.quantization.label === UNKNOWN ? m.format : `${m.format}, ${m.quantization.label}`)}</span></h3>
 <span class="state state-model-${m.denbox.state}">${STATES[m.denbox.state]}</span>
 <p>${escapeHtml(m.denbox.text)}</p>
-<dl class="facts">${fact('Can use', reads(m))}${fact('Download', size)}${fact('Memory', memory(m))}${fact('License', escapeHtml(m.license === UNKNOWN ? 'Not known' : LICENSES[m.license] ?? m.license))}${fact('Published by', escapeHtml(m.publisher === m.original.split('/')[0] ? m.publisher : `${m.publisher}, from ${m.original}`))}</dl>
-<p class="links"><a href="${link(runs ? 'page:start#just-write' : 'page:help#the-model-is-not-offered-or-says-it-cant-be-used')}">${runs ? 'How to set it up' : 'Why it doesn’t run'}<span class="unseen">: ${escapeHtml(m.name)}, ${m.format}</span></a> <a href="${escapeHtml(link(m.source.url))}">Model page<span class="unseen"> of ${escapeHtml(m.name)}, ${m.format}, on Hugging Face</span></a></p>
+<dl class="facts">${fact('Can use', reads(m))}${fact('Download', size)}${fact('Memory', memory(m))}${fact('License', escapeHtml(m.license === UNKNOWN ? 'Not known' : LICENSES[m.license] ?? m.license))}${fact('Published by', escapeHtml(m.publisher === m.original.split('/')[0] ? m.publisher : `${m.publisher}, from ${m.original}`))}${runs ? fact('Search for', `<code>${escapeHtml(m.source.repo.split('/')[1])}</code>`) : ''}</dl>
+<p class="links"><a href="${link(guide)}">${runs ? 'How to set it up' : 'Why it doesn’t run'}<span class="unseen">: ${escapeHtml(m.name)}, ${m.format}</span></a> <a href="${escapeHtml(link(m.source.url))}">Model page<span class="unseen"> of ${escapeHtml(m.name)}, ${m.format}, on Hugging Face</span></a></p>
 </article>`;
   };
   const choice = (name, label, options) => `<label>${label}<select name="${name}"><option value="">Any</option>${Object.entries(options).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;

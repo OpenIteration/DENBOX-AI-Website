@@ -96,8 +96,8 @@ join({
   change: settle,
   leave() { away = true; settle(); leave(); },
   back() { away = false; settle(); },
-  /** He does it himself while he is alive. */
-  unfold: () => moving && him.running() && him.unfold(),
+  /** He does it himself while he is alive. Asked again while he is at it, he goes on: the pictures must not take over halfway through. */
+  unfold() { if (!moving || !him.running()) return false; him.unfold(); return true; },
 });
 document.addEventListener('visibilitychange', settle);
 // Back and forward in the history can bring back this page as it was left.

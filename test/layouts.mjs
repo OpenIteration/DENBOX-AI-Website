@@ -1,5 +1,6 @@
 // Every page on phones, tablets and desktops, upright and turned, with touch, and with very long names.
 //   node tools/stage.mjs && WEB_TOOLS=<folder with playwright> node test/layouts.mjs [folder for pictures]
+// ONLY=webkit or ONLY=chromium takes one engine.
 // WebKit here is the engine of the test tool. It is not Safari on an iPhone.
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
 import { serve } from '../tools/preview.mjs';
 import { inputs, root } from '../tools/stage.mjs';
-import { SPLIT, TEXT, WEAK } from './seen.mjs';
+import { BEHIND, SPLIT, TEXT, WEAK } from './seen.mjs';
 
 const { chromium, webkit } = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
 const site = readSite(), pictures = process.argv[2], address = (s) => `http://127.0.0.1:${s.address().port}${site.base}`; if (pictures) mkdirSync(pictures, { recursive: true });
@@ -38,8 +39,15 @@ const COVERED = async () => {
   return hit;
 };
 
-for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]]) {
+for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
   const browser = await type.launch(launch);
+  // Where the text and the mascot first stand side by side, the window is narrowest for both. 1024 is also a 1280 window at 125%.
+  if (site.mascot.shown) for (const [width, height] of [[1024, 600], [1024, 768], [1040, 800], [1152, 700], [1440, 900]]) for (const colorScheme of ['light', 'dark']) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' }), page = await context.newPage(); await page.goto(base);
+    const behind = await page.evaluate(BEHIND); is(!behind, `${engine} ${width}x${height} ${colorScheme}: no part of the mascot stands behind the text`, `${behind} dots`);
+    if (pictures) await page.screenshot({ path: path.join(pictures, `${engine}-side-by-side-${width}x${height}-${colorScheme}.png`) });
+    await context.close();
+  }
   for (const [size, [width, height, more]] of Object.entries(SIZES)) {
     const context = await browser.newContext({ viewport: { width, height }, ...more }), page = await context.newPage(); await page.addInitScript(WEAK);
     for (const [kind, from] of [['', base], ['long names, ', address(other)]]) for (const [name, url] of pages) {
@@ -51,6 +59,7 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
         const list = await page.evaluate(() => { const l = [...document.querySelectorAll('.toc li')]; return { rows: new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size, all: l.length }; }); is(width >= 640 || list.rows <= Math.ceil(list.all / 2), `${at}: the list of sections stands in two columns`, `${list.rows} lines for ${list.all}`);
         const starts = await page.evaluate(() => [...document.querySelectorAll('.guide p')].map((e) => Math.round(e.getBoundingClientRect().top))); is(width < 768 || new Set(starts).size <= 1, `${at}: texts side by side begin at the same height`, starts.join());
       }
+      if (name === 'help') { const gaps = await page.evaluate(() => { const links = [...document.querySelectorAll('.often li a')].map((e) => e.getBoundingClientRect()); return links.slice(1).map((r, i) => Math.round(r.top - links[i].bottom)); }); is(gaps.length > 2 && gaps.every((g) => g >= 8), `${at}: a gap between the questions people ask often`, gaps.join()); }
       if (more.hasTouch && !kind) { const small = await page.evaluate(TARGETS); is(!small.length, `${at}: everything to press is 44 px high`, small.slice(0, 6).join(' | ')); }
     }
     // The mascot unfolded and folded, with one button and, where a sound is filled in, with two
