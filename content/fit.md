@@ -36,7 +36,7 @@ If the result is more than 80% of your Mac’s memory, the app doesn’t offer t
 
 **With 8 GB in all, don’t count on answers.** macOS may not leave 4 GB free. The need was measured on one Mac with 48 GB only.
 
-This careful result is the upper end on this page. The lower end leaves out the 8% and counts only 0.1 GB for the work, because two small models needed hardly more than that for short answers. So the app shows one number, and this page shows a range.
+This careful result is the upper end on this page. The lower end leaves out the 8% and counts only 0.6 GB for the work. That is the least we measured, on one Mac with small models. Most answers needed more. So the app shows one number, and this page shows a range.
 
 **An example with round numbers.** A model has 4 GB of files, and the conversation needs 1 GB. It reads only text. That makes 4.32 + 1 + 1.75 = 7.07 GB. A Mac with 16 GB allows 12.8 GB, so it fits. A Mac with 8 GB allows 6.4 GB, so it doesn’t.
 

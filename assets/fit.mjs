@@ -5,8 +5,8 @@ export const GB = 2 ** 30;
 
 /** The rule of the released app, version 0.16.3: estimate(), conversation() and compatibility() in its models.py. picture and unknown are in GB. */
 export const APP = Object.freeze({ version: '0.16.3', context: 8192, weights: 1.08, work: 1.75, picture: 1.3, unknown: 25, share: 0.8, bytesPerNumber: 2 });
-/** Working space at least, in GB: what two measured models used beyond their weights and a short conversation. */
-export const LEAST_WORK = 0.1;
+/** Working space at least, in GB: the least that the whole process used beyond weights and conversation in all measured cases. */
+export const LEAST_WORK = 0.6;
 /** What should stay for macOS and other apps beside a model, in GB: as much as the smallest Mac has altogether. Our choice, nobody measured it. */
 export const LEAST_REST = 8;
 

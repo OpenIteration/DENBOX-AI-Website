@@ -4,8 +4,8 @@
   "experiments": {
     "models": {
       "claim": "speed-models", "date": "2026-12-14", "version": "0.10.0",
-      "method": "Each model was downloaded with the app and wrote an answer of at least 218 tokens. Speed and the highest use of memory were noted. A token is a piece of a word.",
-      "also": "The app had estimated 5.3 GB and 2.9 GB. Both estimates were too high, which is the safer side to be wrong on.",
+      "method": "Each model was downloaded with the app and wrote an answer of at least 218 tokens. The speed was noted. A token is a piece of a word.",
+      "also": "The public record also names 3.3 GB and 1.2 GB of memory. That is only what the model library counts for itself. The whole app needs more, so don’t plan with these numbers.",
       "evidence": [
         { "file": "docs/BENCHMARKS.md", "says": "0.10.0 models on the bundled runtime (M4 Max 48 GB only; other Macs will be slower)" },
         { "file": "docs/BENCHMARKS.md", "says": "Generation (≥ 218 tokens)" }
