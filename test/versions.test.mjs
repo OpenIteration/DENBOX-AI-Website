@@ -69,14 +69,14 @@ test('people who still have 0.16.0 or 0.16.1 are told so, with every public noti
   for (const [v, next] of [['0.16.0', 'What is new'], ['0.16.1', 'What was corrected']]) { const e = entry(v), i = e.indexOf('Don’t use this version any more'); assert.ok(i > 0 && i < e.indexOf(next), v); for (const u of of(`v${v}`)) assert.ok(e.includes(u), `${v}: ${u}`); }
   assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry('0.16.4'), /Don’t use this version|Please use 0/);
 });
-const LINE = '0.16.4 fixes a security problem when restoring backups. Please update.';
-test('one line, without details, tells everybody with an older version to update', () => {
+const LINE = '0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please update.';
+test('one line tells everybody with an older version to update', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
   assert.equal(given.notices.fix.text, LINE);
   for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
-  for (const e of [two, three]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(entry('0.16.4').includes(`<li>${LINE}</li>`)); assert.ok(files['help/index.html'].includes('0.16.4 fixes a security problem when restoring backups. Please <a'));
-  // No other word about it, and nobody is told any more that an older version is safe.
-  for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/restoring backups/g)) assert.match(html.slice(m.index - 60, m.index + 40), /0\.16\.4 fixes a security problem when restoring backups\. Please /, f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
+  for (const e of [two, three]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(entry('0.16.4').includes(`<li>${LINE}</li>`)); assert.ok(files['help/index.html'].includes('0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please <a'));
+  // It is the same line everywhere, and nobody is told any more that an older version is safe.
+  for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/three security problems/g)) assert.ok(html.slice(m.index - 13).startsWith('0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please '), f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
 });
 test('0.16.0 to 0.16.2: the wrong licenses are named', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');

@@ -3,15 +3,15 @@
   "releases": [
     {
       "tag": "v0.16.4",
-      "commit": "",
-      "sha256": "",
-      "size": 0,
+      "commit": "7a20601a1ee6f075e160e720db054d5fbbedc499",
+      "sha256": "1008b1d09d26b9e510523ec560c56d096c02d71257f5b9c0f61c7c73e658c028",
+      "size": 281889792,
       "signed": false,
       "notarized": false,
       "chip": "Apple silicon (M1 or later)",
       "minimumMacOS": "14",
       "testedOn": "M4 Max with 48 GB of memory, macOS 27",
-      "reviewed": ""
+      "reviewed": "2026-12-23"
     }
   ]
 }

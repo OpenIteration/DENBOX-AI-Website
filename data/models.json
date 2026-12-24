@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "0000000000000000000000000000000000000000",
+  "app": "7a20601a1ee6f075e160e720db054d5fbbedc499",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "models": [
     {

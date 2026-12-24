@@ -1,8 +1,86 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI",
-  "verifiedAt": "2026-12-23T21:00:51.187Z",
+  "verifiedAt": "2026-12-24T04:10:32.299Z",
   "releases": [
+    {
+      "tag_name": "v0.16.4",
+      "name": "DENBOX AI v0.16.4 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-24T04:05:56.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.16.4",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 3319,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/BUILD_VERIFICATION.md",
+          "digest": "sha256:d49925c0cccfd2075a2b589f8d259d7851f11639e88058f3d095e04677ece036"
+        },
+        {
+          "name": "DENBOX-AI-v0.16.4-macOS-arm64-Developer-Preview.dmg",
+          "size": 281889792,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/DENBOX-AI-v0.16.4-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:1008b1d09d26b9e510523ec560c56d096c02d71257f5b9c0f61c7c73e658c028"
+        },
+        {
+          "name": "DENBOX-AI-v0.16.4-SBOM.cdx.json",
+          "size": 352912,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/DENBOX-AI-v0.16.4-SBOM.cdx.json",
+          "digest": "sha256:025333db5a398bf5eed4f17a78b285863aec61058ecd1de25667641feb472ecd"
+        },
+        {
+          "name": "libiconv-1.18.tar.gz",
+          "size": 5822590,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/libiconv-1.18.tar.gz",
+          "digest": "sha256:3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+        },
+        {
+          "name": "lxml-6.2.1.tar.gz",
+          "size": 4483231,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/lxml-6.2.1.tar.gz",
+          "digest": "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 4239,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/RELEASE_NOTES.md",
+          "digest": "sha256:b0a2d9982c08f7963f8c4210a1fad148665ec7ec738c1f826333c96b6cf229a8"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/SHA256SUMS.txt",
+          "digest": "sha256:10dbfa042ffd6da5dbb47400ead7445842ca717aa3422bf96e52fe39c3ff6d51"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 5647,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.16.4/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:d2da7965db0c10b57c9a0f13808bd080abc04bc9e3ef053e68fd7e481aefc99a"
+        }
+      ],
+      "notes": {
+        "changes": "",
+        "limits": ""
+      },
+      "commit": "7a20601a1ee6f075e160e720db054d5fbbedc499",
+      "checksums": {
+        "DENBOX-AI-v0.16.4-macOS-arm64-Developer-Preview.dmg": "1008b1d09d26b9e510523ec560c56d096c02d71257f5b9c0f61c7c73e658c028",
+        "DENBOX-AI-v0.16.4-SBOM.cdx.json": "025333db5a398bf5eed4f17a78b285863aec61058ecd1de25667641feb472ecd",
+        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
+        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      },
+      "servedSize": 281889792
+    },
     {
       "tag_name": "v0.16.3",
       "name": "DENBOX AI v0.16.3 — Developer Preview (Unsigned / Not Notarized)",
@@ -71,15 +149,7 @@
       "notes": {
         "changes": "",
         "limits": ""
-      },
-      "commit": "5c8d5638ae576a46f5ae603e0ee8a96c3d148cad",
-      "checksums": {
-        "DENBOX-AI-v0.16.3-macOS-arm64-Developer-Preview.dmg": "aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364",
-        "DENBOX-AI-v0.16.3-SBOM.cdx.json": "025333db5a398bf5eed4f17a78b285863aec61058ecd1de25667641feb472ecd",
-        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
-        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
-      },
-      "servedSize": 281847808
+      }
     },
     {
       "tag_name": "v0.16.2",

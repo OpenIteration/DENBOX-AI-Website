@@ -3,7 +3,11 @@
   "news": {
     "v0.16.4": [
       { "title": "What was corrected", "changes": [
-        { "text": "0.16.4 fixes a security problem when restoring backups. Please update.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "" }] }
+        { "text": "0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please update.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Security corrections, nothing new." }] },
+        { "text": "Restoring a backup from somebody else could change more than your chats, up to running a program.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Restoring a backup from somebody else could change more than your chats, up to running a program." }] },
+        { "text": "Pull and push on the Code page, in a project from somebody else that you had trusted, could run a program or hand your sign-in for the Git server to a stranger. Could this have happened to you? Then make a new token or password at your Git server.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Pull and push on the Code page, in a project from somebody else that you had trusted, could run a program or hand your sign-in for the Git server to a stranger." }] },
+        { "text": "Browse tasks could open links and send some forms on a site you had allowed, without asking.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Browse tasks could open links and send some forms on an allowed site without asking." }] },
+        { "text": "After the update, make a new backup once. After every restore, connections, plugins and scheduled tasks are off until you switch them on again.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "After the update, make a new backup once." }] }
       ] }
     ],
     "v0.16.3": [
@@ -49,7 +53,7 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.16.4", "text": "0.16.4 fixes a security problem when restoring backups. Please update." },
+  "fix": { "by": "v0.16.4", "text": "0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please update." },
   "replaced": {
     "v0.16.3": { "by": "v0.16.4", "why": [] },
     "v0.16.2": {
