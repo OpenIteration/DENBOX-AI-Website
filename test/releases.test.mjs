@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved } from '../tools/lib/releases.mjs';
+import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved, judgeNumbers, missingNumbers } from '../tools/lib/releases.mjs';
+import { enter } from '../tools/enter.mjs';
 import { answer, github, release, review, COMMIT, HASH, NOW, OTHER, SIZE } from './github.mjs';
 
 const approved = [review('v0.16.0'), review('v0.17.0'), review('v1.0.0', { signed: true, notarized: true })];
@@ -157,26 +158,38 @@ test('only two parts of the notes are used, and foreign links become words', () 
   assert.deepEqual(n, { changes: '- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\n- Two bad', limits: '- Three' });
   assert.ok(readNotes('## What is new\n' + 'x'.repeat(1e6)).changes.length <= 4000);
 });
-test('the copy in Git offers v0.16.3 exactly as reviewed', () => {
+test('the copy in Git offers the reviewed version, exactly as reviewed', () => {
   const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
   const s = summary(readSnapshot(read('releases.json')), read('approved-releases.json').releases, 'saved');
-  assert.equal(s.stable, null);
-  assert.equal(s.preview.offer.file.sha256, 'aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364');
-  assert.equal(s.preview.offer.file.size, 281847808); assert.equal(s.preview.offer.review.signed, false);
+  const [newest] = read('approved-releases.json').releases;
+  assert.equal(s.stable, null); assert.equal(s.preview.tag_name, newest.tag); assert.deepEqual(s.preview.offer.reasons, []);
+  assert.equal(s.preview.offer.file.sha256, newest.sha256); assert.equal(s.preview.offer.file.size, newest.size); assert.equal(s.preview.offer.review.signed, false);
 });
 
 test('a reviewed release that no longer matches the saved copy stops the build, instead of losing its button quietly', () => {
-  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))), list = read('approved-releases.json').releases, copy = () => structuredClone(read('releases.json')), dmg = (c) => c.releases[0].assets.find((a) => a.name.endsWith('.dmg'));
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))), list = read('approved-releases.json').releases, copy = () => structuredClone(read('releases.json')), dmg = (c) => c.releases[0].assets.find((a) => a.name.endsWith('.dmg')), [{ tag }] = list, about = (words) => new RegExp(`${tag.replaceAll('.', '\\.')}${words}`);
   assert.deepEqual(judgeApproved(copy(), list), []);
   const wrong = (change, word) => { const c = copy(); change(c); const bad = judgeApproved(c, list); assert.ok(bad.length && bad.every((b) => b.startsWith('data/releases.json: ')), String(word)); assert.match(bad.join('\n'), word); };
-  wrong((c) => { dmg(c).digest = `sha256:${'0'.repeat(64)}`; }, /v0\.16\.3.*checksum differs/);
-  wrong((c) => { dmg(c).size += 1; }, /v0\.16\.3.*size differs/);
-  wrong((c) => { dmg(c).name = 'DENBOX-AI.dmg'; }, /v0\.16\.3.*no file named/);
-  wrong((c) => { c.releases[0].servedSize = 5; }, /v0\.16\.3.*server offers 5/);
-  wrong((c) => { delete c.releases[0].commit; }, /v0\.16\.3.*no known commit/);
-  wrong((c) => { c.releases = c.releases.filter((r) => r.tag_name !== 'v0.16.3'); }, /v0\.16\.3 is reviewed but not in the saved copy/);
+  wrong((c) => { dmg(c).digest = `sha256:${'0'.repeat(64)}`; }, about('.*checksum differs'));
+  wrong((c) => { dmg(c).size += 1; }, about('.*size differs'));
+  wrong((c) => { dmg(c).name = 'DENBOX-AI.dmg'; }, about('.*no file named'));
+  wrong((c) => { c.releases[0].servedSize = 5; }, about('.*server offers 5'));
+  wrong((c) => { delete c.releases[0].commit; }, about('.*no known commit'));
+  wrong((c) => { c.releases = c.releases.filter((r) => r.tag_name !== tag); }, about(' is reviewed but not in the saved copy'));
   wrong((c) => { c.repository = 'somebody/else'; }, /cannot be used/);
-  const older = copy(); older.releases.unshift(structuredClone({ ...older.releases[0], tag_name: 'v0.17.0', html_url: older.releases[0].html_url.replace('v0.16.3', 'v0.17.0'), assets: [] }));
+  const older = copy(); older.releases.unshift(structuredClone({ ...older.releases[0], tag_name: 'v0.17.0', html_url: older.releases[0].html_url.replace(tag, 'v0.17.0'), assets: [] }));
   assert.deepEqual(judgeApproved(older, list), [], 'a new release that nobody has reviewed yet has no button, and that is right');
-  dmg({ releases: [older.releases[1]] }).digest = `sha256:${'0'.repeat(64)}`; assert.match(judgeApproved(older, list).join(), /v0\.16\.3.*checksum differs/, 'also if it is not the newest any more');
+  dmg({ releases: [older.releases[1]] }).digest = `sha256:${'0'.repeat(64)}`; assert.match(judgeApproved(older, list).join(), about('.*checksum differs'), 'also if it is not the newest any more');
+});
+test('a version whose numbers are still missing is never published', () => {
+  const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))), full = { ...review('v0.16.4'), reviewed: '2027-01-11' }, claims = { source: { tag: 'v0.16.4', commit: COMMIT } }, notices = { news: { 'v0.16.4': [{ changes: [{ text: 'x', evidence: [{ file: 'a.md', says: 'x' }] }] }] }, fix: { by: 'v0.16.4' } };
+  const bad = (change = {}, more = {}) => judgeNumbers({ approved: [{ ...full, ...change }], claims, notices, ...more }).join('\n');
+  assert.equal(bad(), ''); assert.deepEqual(missingNumbers([full]), []);
+  for (const k of ['commit', 'sha256', 'size', 'reviewed']) for (const v of ['', undefined, 0, null]) assert.match(bad({ [k]: v }), new RegExp(`v0\\.16\\.4: ${k} is empty or wrong`));
+  assert.match(bad({ commit: '0'.repeat(40) }), /commit is empty/); assert.match(bad({ tag: 'v0.16.3' }), /describes v0\.16\.4, but v0\.16\.3 is offered/); assert.match(bad({ commit: 'd'.repeat(40) }), /not the commit of the offered version/);
+  assert.match(bad({}, { notices: { ...notices, news: { 'v0.16.4': [{ changes: [{ text: 'x', evidence: [{ file: 'a.md', says: '' }] }] }] } } }), /no source yet/); assert.match(bad({}, { notices: { ...notices, fix: { by: 'v0.16.3' } } }), /belongs to/); assert.match(judgeNumbers({ approved: [], claims, notices }).join(), /no release/);
+  // tools/enter.mjs writes the commit to three files, and to nothing else in them.
+  const text = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), files = Object.fromEntries(['data/claims.json', 'data/models.json', '.github/workflows/checks.yml'].map((n) => [n, text(n)])), next = '1234567890'.repeat(4), after = enter(files, next);
+  for (const [n, t] of Object.entries(files)) { const at = after[n].indexOf(next); assert.ok(at > 0 && after[n].split(next).length === 2, n); assert.equal(after[n].slice(0, at) + t.slice(at, at + 40) + after[n].slice(at + 40), t, n); }
+  assert.throws(() => enter({ ...files, 'data/models.json': '{}' }, next), /models\.json/);
 });

@@ -74,5 +74,5 @@ test('the example about GPU memory: sample numbers, right results, and what the 
   assert.ok(SAMPLE.lengths.every((n) => estimate({ model: m, memory: SAMPLE.memory, context: n }).app), 'the app offers it in every case');
   const html = ceilingExample({ models }), page = readFileSync(new URL('../content/gpu.md', import.meta.url), 'utf8');
   assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>17\.3 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.6 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
-  for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI 0.16.3 doesn’t know this limit', '::claims plan-perflimiter', 'Quit DENBOX AI and open it again', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
+  for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI 0.16.4 doesn’t know this limit', '::claims plan-perflimiter', 'Quit DENBOX AI and open it again', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
 });

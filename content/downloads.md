@@ -50,8 +50,8 @@ If macOS says that the app contains malware or will damage your computer, don’
 - The app takes about 1.1 GB of disk space.
 - No AI model is included. You [choose one in the app](page:models), and it takes {models} more, depending on the model.
 - There is no engine for voice, recordings, video or making pictures in this file, and no decoder for sound and video.
-- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
-- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/THIRD_PARTY_NOTICES.md) names them.
+- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
+- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/THIRD_PARTY_NOTICES.md) names them.
 - The two files on the release page that end in `.tar.gz` are the source code of parts made by others. You don’t need them to use the app.
 - The app doesn’t update itself. [How to update](page:help#how-do-i-update-the-app).
 

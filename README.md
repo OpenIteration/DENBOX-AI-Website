@@ -72,7 +72,7 @@ There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use th
 ## When the app has a new release
 
 1. `node tools/releases.mjs` shows what GitHub offers and what differs from the saved copy.
-2. Read the release and its `BUILD_VERIFICATION.md`. Add the tag, size, checksum and signature to `data/approved-releases.json`.
+2. Read the release and its `BUILD_VERIFICATION.md`. Put the tag, commit, size, checksum and signature first in `data/approved-releases.json`, then run `node tools/enter.mjs`: it writes the commit to `data/claims.json`, `data/models.json` and the workflow of the checks. The pages can be prepared before the image is built. Until every number is there, `tools/check.mjs` names what is missing and fails.
 3. `node tools/releases.mjs --write` saves the new copy. Write down in `data/notices.json` what the version brought, if its release notes have no part “What is new”. Does it replace a version that nobody should use any more? Take that one off the list of approved releases and name it there under `replaced`, with the public notices. It is then never offered again, and the pages tell people who still have it.
 4. Go through `data/claims.json` and `data/models.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches.
 5. Run the checks and commit.

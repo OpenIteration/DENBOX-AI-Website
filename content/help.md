@@ -6,7 +6,7 @@ toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for version 0.16.3, the developer preview.
+::lead Find your question below. All answers are for version 0.16.4, the developer preview.
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -199,11 +199,11 @@ The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer
 
 ### I still have an older version
 
-::also 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+::also 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.16.2?** It is as safe as 0.16.3, so the questions below are not for you. Please update all the same. Like the two versions before it, 0.16.2 contains parts made by others whose licenses our notes named wrongly or not at all. Did you pass on a copy? Then please pass on 0.16.3 instead. [What was wrong](page:versions#published-versions)
+**You have 0.16.3 or 0.16.2?** 0.16.4 fixes a security problem when restoring backups. Please [update](#how-do-i-update-the-app). The questions below are not for you. Like the two versions before it, 0.16.2 also contains parts made by others whose licenses our notes named wrongly or not at all. Did you pass on a copy? Then please pass on 0.16.4 instead. [What was wrong](page:versions#published-versions)
 
 **You have 0.16.0 or 0.16.1?** Make a backup, then [update the app](#how-do-i-update-the-app). Your chats, files, models and settings stay. After that, go through these questions:
 

@@ -20,7 +20,7 @@ Runs on: Macs with Apple silicon, macOS 14 or later
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
 State: Developer preview
-Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.3/LICENSE)
+Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/LICENSE)
 Windows: There is no version to download
 :::
 

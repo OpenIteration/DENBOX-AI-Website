@@ -15,7 +15,7 @@ test('every experiment has its date, version, method, Mac, limits and public rec
   }
   for (const part of shown) {
     for (const k of ['When', 'How', 'Mac', 'Limits', 'Public record']) assert.ok(part.includes(`<dt>${k}</dt>`), k);
-    assert.match(part, /href="https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/blob\/v0\.16\.3\/docs\//);
+    assert.match(part, /href="https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/blob\/v0\.16\.4\/docs\//);
   }
 });
 test('questions without a measurement stand apart and promise no result', () => {

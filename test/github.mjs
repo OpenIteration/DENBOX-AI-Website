@@ -10,7 +10,7 @@ export function release(tag, { prerelease = true, draft = false, at = '2027-01-1
   return { tag_name: tag, name: `DENBOX AI ${tag}`, draft, prerelease, published_at: at, body, html_url: `https://github.com/${repo}/releases/tag/${tag}`,
     assets: assets ?? [asset(dmg, size, digest), ...(sums ? [asset(sums, 100, null)] : [])] };
 }
-export const review = (tag, more = {}) => ({ tag, sha256: HASH, size: SIZE, signed: false, notarized: false, chip: 'Apple silicon', minimumMacOS: '14', testedOn: 'a test Mac', ...more });
+export const review = (tag, more = {}) => ({ tag, commit: COMMIT, sha256: HASH, size: SIZE, signed: false, notarized: false, chip: 'Apple silicon', minimumMacOS: '14', testedOn: 'a test Mac', ...more });
 
 const answer = (status, body, headers = {}) => new Response(status === 204 || body === null ? null : body, { status, headers });
 

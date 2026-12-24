@@ -1,6 +1,11 @@
 {
-  "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that are never offered again, with their successor. Most have security problems, and why names the public notices. With \"safe\" the reason is another one: why then says what the version contains, and the pages say that it is not about safety.",
+  "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that are never offered again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.16.4": [
+      { "title": "What was corrected", "changes": [
+        { "text": "0.16.4 fixes a security problem when restoring backups. Please update.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "" }] }
+      ] }
+    ],
     "v0.16.3": [
       { "title": "What was wrong with the licenses of 0.16.0, 0.16.1 and 0.16.2", "changes": [
         { "text": "They contained video libraries (FFmpeg, x264 and others) that are under the GPL. Our notes named another license, the LGPL-2.1. That was wrong. The libraries came inside OpenCV, a picture library.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Our notes said LGPL-2.1." }, { "file": "docs/CHANGELOG.md", "says": "The eight FFmpeg libraries themselves say \"GPL version 3 or later\"" }] },
@@ -15,9 +20,9 @@
         { "text": "The recommended models and all other kinds work as before.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "The recommended models and all other kinds work as before." }] }
       ] },
       { "title": "What it means for you", "changes": [
-        { "text": "This is not about your safety. 0.16.2 has the same security corrections as 0.16.3.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "It has all security corrections of 0.16.2." }] },
+        { "text": "This version was not about your safety. It has the same security corrections as 0.16.2.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "It has all security corrections of 0.16.2." }] },
         { "text": "If you only use the app, there is nothing to do but update. Your chats, files, models and settings stay.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "If you only use DENBOX AI: nothing to do except to update." }] },
-        { "text": "Did you pass on a copy of an older version? The licenses of these parts have conditions of their own for that. Please pass on 0.16.3 instead.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "whose licences have conditions of their own for passing them on" }] }
+        { "text": "Did you pass on a copy of an older version? The licenses of these parts have conditions of their own for that. Please pass on a newer one instead.", "evidence": [{ "file": "docs/RELEASE-0.16.3.md", "says": "whose licences have conditions of their own for passing them on" }] }
       ] }
     ],
     "v0.16.2": [
@@ -44,15 +49,17 @@
       ] }
     ]
   },
+  "fix": { "by": "v0.16.4", "text": "0.16.4 fixes a security problem when restoring backups. Please update." },
   "replaced": {
+    "v0.16.3": { "by": "v0.16.4", "why": [] },
     "v0.16.2": {
-      "by": "v0.16.3", "safe": true,
+      "by": "v0.16.4", "contains": true,
       "why": [
         { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.16.3" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.16.3",
+      "by": "v0.16.4",
       "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -60,7 +67,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.16.3",
+      "by": "v0.16.4",
       "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

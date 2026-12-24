@@ -176,8 +176,7 @@ ${checked()}</section>`;
       const words = (s) => markdown(s, { link: officialLink, top: 4 }).html;
       const old = notices.replaced[r.tag_name], news = notices.news[r.tag_name];
       return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a></p>${
-        old?.safe ? `<div class="note" role="note"><p><strong>Please use ${escapeHtml(old.by.slice(1))} instead.</strong> This is not about your safety: ${escapeHtml(r.tag_name.slice(1))} has the same security corrections. ${contains(r.tag_name, old)}</p></div>`
-          : old ? `<div class="warning" role="note"><p><strong>Don’t use this version any more.</strong> ${replacedBy(r.tag_name, old)}</p></div>` : ''}${
+        old ? `<div class="warning" role="note"><p><strong>Don’t use this version any more.</strong> ${replacedBy(r.tag_name, old)}</p></div>` : ''}${
         news ? news.map((p) => `<h4>${escapeHtml(p.title)}</h4><ul>${p.changes.map((c) => `<li>${escapeHtml(c.text)}</li>`).join('')}</ul>`).join('') : r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
     }).join('\n') + checked();
   }
@@ -185,13 +184,16 @@ ${checked()}</section>`;
   /** Why a version was replaced, with a link to each public notice. */
   const reasons = (why) => { const all = why.map((w) => `<a href="${escapeHtml(address(w.url, 'notices'))}">${escapeHtml(w.text)}</a>`); return all.length < 3 ? all.join(', and ') : `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}`; };
   const whatToDo = `<a href="${address('page:help#i-still-have-an-older-version', 'notices')}">What to do</a>`;
-  const replacedBy = (tag, old) => `Please replace it with ${escapeHtml(old.by.slice(1))}. In ${escapeHtml(tag.slice(1))}, ${reasons(old.why)}. ${whatToDo}`;
   /** What a version contains that its successor does not. Not a matter of safety. */
-  const contains = (tag, old) => `But ${escapeHtml(tag.slice(1))} contains ${reasons(old.why)}.`;
-  /** For people who still have a version that was replaced: one note for all versions with the same successor. What they have in common is said once, and a version that is safe has a line of its own. "short" is for the page about security: it leaves the reasons to the Help page. */
+  const contains = (tag, old) => `${escapeHtml(tag.slice(1))} contains ${reasons(old.why)}.`;
+  /** The one line about the correction in the newest version. Everybody with an older one reads it first. */
+  const fix = (by) => (notices.fix?.by === by ? `${escapeHtml(notices.fix.text)} ` : '');
+  const replacedBy = (tag, old) => (old.contains || !old.why.length ? `${fix(old.by)}${old.why.length ? `${contains(tag, old)} ` : ''}${whatToDo}` : `Please replace it with ${escapeHtml(old.by.slice(1))}. In ${escapeHtml(tag.slice(1))}, ${reasons(old.why)}. ${whatToDo}`);
+  /** For people who still have a version that was replaced: one note for all versions with the same successor. The correction in the newest version comes first. What the others have in common is said once, and what a version only contains has a line of its own. "short" is for the page about security: it leaves the reasons to the Help page. */
   const outdated = (kind) => [...new Set(Object.values(notices.replaced).map((o) => o.by))].map((by) => {
     const all = Object.entries(notices.replaced).filter(([, o]) => o.by === by).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })), number = (tag) => escapeHtml(tag.slice(1));
-    const olds = all.filter(([, o]) => !o.safe), safe = all.filter(([, o]) => o.safe), lines = [];
+    const olds = all.filter(([, o]) => !o.contains && o.why.length), more = all.filter(([, o]) => o.contains), lines = [];
+    if (fix(by)) lines.push(`<strong>${fix(by).trim()}</strong> <a href="${address('page:help#how-do-i-update-the-app', 'notices')}">How to update</a>`);
     if (olds.length) {
       const ask = `<strong>Do you still have version ${olds.map(([tag]) => number(tag)).join(' or ')}?</strong> Please replace it with ${number(by)}.`;
       const shared = olds[0][1].why.filter((w) => olds.every(([, o]) => o.why.some((x) => x.url === w.url)));
@@ -199,7 +201,7 @@ ${checked()}</section>`;
       lines.push(kind === 'short' ? `${ask} ${olds.length > 1 ? 'These versions have' : 'It has'} known security problems. ${whatToDo}`
         : `${ask} ${[...(shared.length ? [`In ${olds.map(([tag]) => number(tag)).join(' and ')}, ${reasons(shared)}.`] : []), ...own.map(([tag, why]) => `In ${number(tag)}${shared.length ? ' also' : ''}, ${reasons(why)}.`)].join(' ')} ${whatToDo}`);
     }
-    for (const [tag, o] of safe) lines.push(kind === 'short' ? `Version ${number(tag)} has the same security corrections as ${number(by)}.` : `<strong>Do you have version ${number(tag)}?</strong> It is as safe as ${number(by)}, but please use ${number(by)} instead. ${contains(tag, o).replace(/^But /, '')}`);
+    if (kind !== 'short') for (const [tag, o] of more) lines.push(`<strong>Do you have version ${number(tag)}?</strong> ${contains(tag, o)}`);
     return `<div class="note">${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
   }).join('\n');
 

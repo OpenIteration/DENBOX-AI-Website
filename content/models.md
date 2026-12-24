@@ -12,7 +12,7 @@ toc: yes
 
 ## Models the app recommends
 
-The app shows these in **Preferences**, then **Model**. The numbers come from its source, version 0.16.3.
+The app shows these in **Preferences**, then **Model**. The numbers come from its source, version 0.16.4.
 
 | Model | Download | Suggested for |
 | --- | --- | --- |

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { grouped, megabytes } from '../tools/lib/text.mjs';
 import { markdown } from '../tools/lib/markdown.mjs';
 import { officialLink, collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
@@ -62,13 +63,13 @@ test('another base path works everywhere', async () => {
 test('the download page: warning, name, size and checksum before the button', async () => {
   const html = (await build())['downloads/index.html'];
   const at = (s) => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; };
-  const button = at('Download the preview for Mac (282 MB)');
-  for (const s of ['No Apple Developer ID signature, not notarized', '<dt>Channel</dt><dd>Developer preview</dd>', 'Apple silicon (M1 or later). It doesn’t run on Macs with an Intel processor', 'macOS 14 or later', 'not notarized by Apple', '281,847,808 bytes', 'aa7531a0678e12bf5e11aa195fd82fade07a0a590edadd3ea280fc047b295364']) assert.ok(at(s) < button, s);
+  const { tag, size, sha256 } = given.approved[0], button = at(`Download the preview for Mac (${megabytes(size)})`);
+  for (const s of ['No Apple Developer ID signature, not notarized', '<dt>Channel</dt><dd>Developer preview</dd>', 'Apple silicon (M1 or later). It doesn’t run on Macs with an Intel processor', 'macOS 14 or later', 'not notarized by Apple', `Version ${tag.slice(1)}`, `${grouped(size)} bytes`, sha256]) assert.ok(at(s) < button, s);
   assert.match(html, /There is no stable version yet\./); assert.match(html, /<h2 id="dl-windows">Windows<\/h2><p>There is no Windows version to download\.<\/p>/);
   // Windows: no address, size, checksum or button. The steps name the size and the list with the same checksum.
   const windows = html.slice(html.indexOf('aria-labelledby="dl-windows"')).split('</section>')[0]; assert.doesNotMatch(windows, /<a |\d (?:MB|GB)|[0-9a-f]{64}|<code>/);
   assert.match(html, /<th scope="row">Windows<\/th><td>There is no version to download<\/td><td>–<\/td><td>–<\/td><td>–<\/td>/); assert.match(html, /<th scope="row">Mac, stable<\/th><td>Nothing yet<\/td><td>–/);
-  assert.match(html, /The size must be 281,847,808 bytes/); assert.match(html, /<code>SHA256SUMS\.txt<\/code> on <a href="https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases\/tag\/v0\.16\.3">/);
+  assert.ok(html.includes(`The size must be ${grouped(size)} bytes`)); assert.ok(html.includes(`<code>SHA256SUMS.txt</code> on <a href="https://github.com/OpenIteration/DENBOX-AI/releases/tag/${tag}">`));
   assert.match(html, /last checked against GitHub on \d+ \w+ 20\d\d/);
 });
 test('no match, no download button: every page keeps the way to the official page', async () => {
@@ -115,7 +116,7 @@ test('the inspection finds what must not be published', async () => {
   broken(edit('help/index.html', end, '<p>Run xattr -d first</p></main>'), /switching off protection/);
   broken(edit('help/index.html', end, '<p>10,000 downloads</p></main>'), /count/);
   broken(edit('index.html', given.claims.claims['plan-gguf'].text, `</p></li></ul><p>${given.claims.claims['plan-gguf'].text}`), /not labelled/);
-  broken(edit('downloads/index.html', '/releases/download/v0.16.3/', '/releases/download/v0.15.0/'), /not reviewed/);
+  broken(edit('downloads/index.html', `/releases/download/${given.approved[0].tag}/`, '/releases/download/v0.15.0/'), /not reviewed/);
   broken((f) => { f['downloads/index.html'] = f['downloads/index.html'].replaceAll('not notarized by Apple', 'fine'); }, /no warning/);
   broken((f) => { f['help/index.html'] = f['privacy/index.html']; }, /title also used/);
 });

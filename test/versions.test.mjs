@@ -43,15 +43,15 @@ test('a change has to be public, later than the release and missing in it', () =
   assert.match(judge({ stage: 'draft' }, { later: () => false }), /is contained in/);
   assert.match(judgeDevelopment({ after: 'v0.15.0', changes: [] }, 'v0.16.0', git).join(), /belongs to/);
 });
-test('0.16.0, 0.16.1 and 0.16.2 are never offered again, whatever GitHub shows and whatever their review says', async () => {
+test('0.16.0 to 0.16.3 are never offered again, whatever GitHub shows and whatever their review says', async () => {
   const made = async (list, approved) => build({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github(list) }) });
-  assert.deepEqual(Object.keys(given.notices.replaced).sort(), ['v0.16.0', 'v0.16.1', 'v0.16.2']); assert.ok(!given.approved.some((a) => given.notices.replaced[a.tag]));
-  assert.doesNotMatch(Object.values(build()).join(), /releases\/download\/v0\.16\.[012]/);
-  for (const tag of ['v0.16.0', 'v0.16.1', 'v0.16.2']) {
+  assert.deepEqual(Object.keys(given.notices.replaced).sort(), ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3']); assert.ok(!given.approved.some((a) => given.notices.replaced[a.tag]));
+  assert.doesNotMatch(Object.values(build()).join(), /releases\/download\/v0\.16\.[0123]/);
+  for (const tag of ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3']) {
     const old = release(tag);
-    // 0.16.3 taken back, or its file changed: then there is no button at all.
-    for (const list of [[old], [release('v0.16.3', { size: 5e8 }), old]]) assert.doesNotMatch(Object.values(await made(list, given.approved)).join(), /releases\/download\//);
-    await assert.rejects(made([old], [review(tag)]), (e) => e.message.includes(`${tag} was replaced by v0.16.3 and must not be offered`));
+    // 0.16.4 taken back, or its file changed: then there is no button at all.
+    for (const list of [[old], [release('v0.16.4', { size: 5e8 }), old]]) assert.doesNotMatch(Object.values(await made(list, given.approved)).join(), /releases\/download\//);
+    await assert.rejects(made([old], [review(tag)]), (e) => e.message.includes(`${tag} was replaced by v0.16.4 and must not be offered`));
   }
 });
 test('people who still have 0.16.0 or 0.16.1 are told so, with every public notice', () => {
@@ -59,7 +59,7 @@ test('people who still have 0.16.0 or 0.16.1 are told so, with every public noti
   assert.equal(new Set(all).size, 5); assert.equal(new Set(both).size, 3); assert.ok(both.every((u) => all.includes(u)), '0.16.0 has every problem of 0.16.1 too');
   for (const u of all) assert.match(u, /^https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/security\/advisories\/GHSA(-[0-9a-z]{4}){3}$/);
   for (const f of ['downloads/index.html', 'versions/index.html', 'help/index.html']) for (const u of all) assert.ok(files[f].includes(`href="${u}"`), `${f}: ${u}`);
-  for (const f of ['downloads/index.html', 'versions/index.html', 'project/index.html']) assert.match(files[f], /<\/strong> Please replace it with 0\.16\.3\.[^]*?help\/#i-still-have-an-older-version"/);
+  for (const f of ['downloads/index.html', 'versions/index.html', 'project/index.html']) assert.match(files[f], /<\/strong> Please replace it with 0\.16\.4\.[^]*?help\/#i-still-have-an-older-version"/);
   // One note for both versions. What they share is said once, and what only 0.16.0 has is said of 0.16.0.
   for (const f of ['downloads/index.html', 'project/index.html']) assert.equal(files[f].split('Do you still have version').length, 2, f);
   const note = /Do you still have version 0\.16\.0 or 0\.16\.1\?[^]*?<\/div>/.exec(files['downloads/index.html'])[0], [shared, own] = note.split('In 0.16.0 also, ');
@@ -67,16 +67,23 @@ test('people who still have 0.16.0 or 0.16.1 are told so, with every public noti
   assert.match(files['project/index.html'], /These versions have known security problems\./);
   const entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`));
   for (const [v, next] of [['0.16.0', 'What is new'], ['0.16.1', 'What was corrected']]) { const e = entry(v), i = e.indexOf('Don’t use this version any more'); assert.ok(i > 0 && i < e.indexOf(next), v); for (const u of of(`v${v}`)) assert.ok(e.includes(u), `${v}: ${u}`); }
-  assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry('0.16.3'), /Don’t use this version|Please use 0/);
+  assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry('0.16.4'), /Don’t use this version|Please use 0/);
 });
-test('0.16.2 is said to be safe, and replaced only because of its licenses', () => {
+const LINE = '0.16.4 fixes a security problem when restoring backups. Please update.';
+test('one line, without details, tells everybody with an older version to update', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
-  assert.match(two, /class="note" role="note"><p><strong>Please use 0\.16\.3 instead\.<\/strong> This is not about your safety: 0\.16\.2 has the same security corrections\. But 0\.16\.2 contains <a [^>]*>parts made by others whose licenses our notes named wrongly or not at all<\/a>\./);
-  assert.doesNotMatch(two, /Don’t use this version|class="warning"/);
+  assert.equal(given.notices.fix.text, LINE);
+  for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong> <a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
+  for (const e of [two, three]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(entry('0.16.4').includes(`<li>${LINE}</li>`)); assert.ok(files['help/index.html'].includes('0.16.4 fixes a security problem when restoring backups. Please <a'));
+  // No other word about it, and nobody is told any more that an older version is safe.
+  for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/restoring backups/g)) assert.match(html.slice(m.index - 60, m.index + 40), /0\.16\.4 fixes a security problem when restoring backups\. Please /, f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
+});
+test('0.16.0 to 0.16.2: the wrong licenses are named', () => {
+  const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
+  assert.match(two, /0\.16\.2 contains <a [^>]*>parts made by others whose licenses our notes named wrongly or not at all<\/a>\./);
   // What was wrong is said plainly, for all three versions, with the name of the license.
-  for (const s of ['What was wrong with the licenses of 0.16.0, 0.16.1 and 0.16.2', 'under the GPL', 'LGPL-2.1. That was wrong', '16 fonts', 'D1 and Sapiens2', 'Janus, DeepSeek-VL', 'Four gaps are left', '0.16.2 has the same security corrections as 0.16.3', 'Did you pass on a copy']) assert.ok(three.includes(s), s);
-  assert.match(files['downloads/index.html'], /Do you have version 0\.16\.2\?<\/strong> It is as safe as 0\.16\.3, but please use 0\.16\.3 instead\. 0\.16\.2 contains <a /);
-  assert.match(files['project/index.html'], /Version 0\.16\.2 has the same security corrections as 0\.16\.3\./); assert.match(files['help/index.html'], /You have 0\.16\.2\?<\/strong> It is as safe as 0\.16\.3/);
+  for (const s of ['What was wrong with the licenses of 0.16.0, 0.16.1 and 0.16.2', 'under the GPL', 'LGPL-2.1. That was wrong', '16 fonts', 'D1 and Sapiens2', 'Janus, DeepSeek-VL', 'Four gaps are left', 'It has the same security corrections as 0.16.2', 'Did you pass on a copy']) assert.ok(three.includes(s), s);
+  assert.match(files['downloads/index.html'], /Do you have version 0\.16\.2\?<\/strong> 0\.16\.2 contains <a /);
   // The wrong license is named nowhere as a true one.
   for (const [f, html] of Object.entries(files)) for (const m of String(html).matchAll(/LGPL/g)) assert.ok(f === NOTES && html.slice(m.index - 60, m.index).includes('Our notes named another license'), f);
 });

@@ -6,7 +6,7 @@ toc: yes
 ---
 # Get started
 
-::lead DENBOX AI is open and asks for an AI model. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.16.3.
+::lead DENBOX AI is open and asks for an AI model. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.16.4.
 
 ::actions [Set up a recommended model](#set-up-a-recommended-model) | [Use a model folder you have](#use-a-model-folder-you-already-have)
 
