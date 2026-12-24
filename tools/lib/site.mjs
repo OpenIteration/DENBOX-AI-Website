@@ -180,12 +180,13 @@ ${checked()}</section>`;
   }
 
   function history() {
-    // Versions that were replaced are no longer published. What the page says about them comes from data/notices.json, whatever GitHub shows, and nothing leads to their release page.
-    const gone = Object.entries(notices.replaced).map(([tag, r]) => ({ tag_name: tag, published_at: r.published, gone: true, notes: {} }));
+    // What the page says about a version that was replaced comes from data/notices.json, whatever GitHub shows. Nothing leads to its release page, except to one that may still be public ("public") while GitHub shows it.
+    const gone = Object.entries(notices.replaced).map(([tag, r]) => ({ tag_name: tag, published_at: r.published, notes: {}, gone: !r.public || (releases.state !== 'none' && !releases.history.some((x) => x.tag_name === tag)), at: r.public && releases.history.find((x) => x.tag_name === tag)?.html_url }));
     return [...releases.history.filter((r) => !notices.replaced[r.tag_name]), ...gone].sort((a, b) => compareTags(b.tag_name, a.tag_name)).map((r) => {
-      const words = (s) => markdown(s, { link: officialLink, top: 4 }).html;
+      // An address of one of our own documents, written out in the notes, becomes a link with a short name. It would not fit on a small phone.
+      const words = (s) => markdown(s.replace(/(?<![(<\[\w/])https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/blob\/v[\d.]+\/(?:docs\/)?([A-Z][A-Z_]*)\.md(?![\w#])/g, (url, name) => `[${name.replaceAll('_', ' ').toLowerCase()}](${url})`), { link: officialLink, top: 4 }).html;
       const old = notices.replaced[r.tag_name], news = notices.news[r.tag_name];
-      return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${r.gone ? `Developer preview, published on ${day(r.published_at)}. It can’t be downloaded any more.` : `${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a>`}</p>${
+      return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${notices.replaced[r.tag_name] ? `Developer preview, published on ${day(r.published_at)}.${r.gone ? ' It can’t be downloaded any more.' : ''}${r.at ? ` <a href="${escapeHtml(r.at)}">Release page of ${escapeHtml(r.tag_name)}</a>` : ''}` : `${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a>`}</p>${
         old ? `<div class="warning" role="note"><p><strong>Don’t use this version any more.</strong> ${replacedBy(r.tag_name, old)}</p></div>` : ''}${
         news ? news.map((p) => `<h4>${escapeHtml(p.title)}</h4><ul>${p.changes.filter((c) => !c.mascot || site.mascot.shown).map((c) => `<li>${escapeHtml(c.text.replace(/\{(works|gone)\}/g, (_, k) => kinds[k]))}</li>`).join('')}</ul>`).join('') : r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
     }).join('\n') + checked();

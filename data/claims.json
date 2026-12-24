@@ -2,13 +2,13 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app.",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.17.0",
-    "commit": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
-    "checked": "2026-12-23"
+    "tag": "v0.17.1",
+    "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
+    "checked": "2026-12-24"
   },
   "states": {
-    "available": "In the public download v0.17.0, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
-    "preview": "In the public download v0.17.0, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
+    "available": "In the public download v0.17.1, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
+    "preview": "In the public download v0.17.1, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
     "planned": "Not in any public release. There is no date."
   },
   "claims": {
@@ -17,15 +17,17 @@
       "text": "The AI model answers on your Mac. After the model is downloaded, chatting works without the internet.",
       "limit": "No model is included. The app downloads one with your first message, or you choose one yourself.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "Chats, documents and files stay on your Mac, and the language model runs locally with MLX" },
+        { "file": "README.md", "says": "Chats, documents, code, pictures and legal case files stay on your Mac; the language model runs locally with MLX or llama.cpp" },
         { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "Reopen with HTTPS blocked (proxy to a closed port) | PASS: chat and model choice kept" }
       ]
     },
     "chats": {
       "state": "available",
       "text": "Search your chats, ask for a new answer, edit a question and continue from there, or use a temporary chat that is erased when you leave it.",
+      "limit": "While a temporary chat is open, it is stored on this Mac. A Time Machine backup made in that time can keep it.",
       "evidence": [
         { "file": "DENBOX-FEATURES.md", "says": "New temporary chat, erased on leaving, quitting or after a crash" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "A Time Machine backup made in that time can keep it, also after you have left the chat." },
         { "file": "DENBOX-FEATURES.md", "says": "Regenerate with version history; edit and resubmit; branch when editing an earlier message" },
         { "file": "tests/test_chats.py" }
       ]
@@ -187,7 +189,7 @@
         { "file": "docs/ONBOARDING.md", "says": "It returns the largest model that runs well, not the largest that fits" },
         { "file": "docs/ONBOARDING.md", "says": "**This is a careful rule and not a measurement:** no other chip was tried." },
         { "file": "docs/DOWNLOAD_INTEGRITY.md", "says": "A mismatch deletes the file and fails the download" },
-        { "file": "docs/RELEASE_BLOCKERS.md", "says": "Only one Mac (M4 Max, 48 GB, macOS 27) was available" },
+        { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "file": "tests/test_models.py" }
       ]
     },
@@ -220,7 +222,7 @@
       "text": "Already have a model folder? The app reads it without running anything from it and lists every problem, with what to do about each.",
       "limit": "A GGUF file is checked by its header. Whether everything the model needs is inside, only the test answer shows. Rarer kinds of models need parts that the app does not contain. It refuses them and says why.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "reads any model folder without running anything and lists every problem, each with what to do" },
+        { "file": "docs/CHANGELOG.md", "says": "reads any model folder (MLX, safetensors, GGUF) without running anything and lists every problem at once" },
         { "file": "docs/CHANGELOG.md", "says": "\"Check a model folder…\" checks GGUF files from their header: cut-off downloads, missing or mixed-up parts, architecture, chat template. Whether everything the model needs is inside shows the test that follows." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "(Janus, DeepSeek-VL), D1 models, Sapiens2, and MiniCPM-OCR with settings that measure small writing are refused with the reason" },
         { "file": "tests/test_left_out.py" },
@@ -246,7 +248,7 @@
       "evidence": [
         { "file": "docs/KNOWN_ISSUES.md", "says": "On a Mac with 8 GB the recommended Qwen3-1.7B-4bit wants about 3.8 GB free for a short question" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "With 16 GB, Qwen3-VL-4B wants about 6.2 GB for a short question" },
-        { "file": "docs/RELEASE-0.16.1.md", "says": "No smaller Mac was tried, and with 8 GB there may not be enough free memory even for the smallest model" },
+        { "file": "docs/RELEASE-0.17.1.md", "says": "No Mac with 8 or 16 GB was available to us" },
         { "file": "resources.py", "says": "r['free_inactive_bytes']<amount*G" },
         { "file": "tests/test_memory.py" }
       ]
@@ -286,7 +288,7 @@
       "text": "Save your chats, files, cases and knowledge documents in one backup file and restore them later. Every file is checked.",
       "limit": "Models, passwords and tokens are not in the backup.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "your chats, files, cases and knowledge documents, checked file by file" },
+        { "file": "docs/CHANGELOG.md", "says": "checks every file against that list, shows what the backup holds and asks before anything happens" },
         { "file": "docs/CHANGELOG.md", "says": "passwords and tokens (they stay in the Keychain) are not included" },
         { "file": "tests/test_backup.py" }
       ]
@@ -296,7 +298,7 @@
       "text": "Choose what to remove from your Mac. It goes to the Trash first, so you can still put it back.",
       "limit": "Passwords and tokens stay in the macOS Keychain. You remove those yourself.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "choose what to move to the Trash. Uninstalling the app keeps your data" },
+        { "file": "docs/INSTALL.md", "says": "moves what you tick to the macOS Trash" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "does not remove passwords of connections or your Hugging Face token from the Keychain" },
         { "file": "tests/test_erase.py" }
       ]
@@ -306,7 +308,7 @@
       "text": "A Diagnostics page checks the app and can start it in a safe mode. Reports leave out your chats and remove passwords, tokens, e-mail addresses and personal folder names.",
       "limit": "A report is only saved on your Mac. Nothing is sent.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "tokens, passwords, e-mail addresses and personal folder names are removed" },
+        { "file": "docs/CHANGELOG.md", "says": "passwords written in settings or addresses, e-mail addresses and personal folder names are removed from the event log and from saved diagnostic reports" },
         { "file": "docs/THREAT_MODEL.md", "says": "No chat/file content collected" },
         { "file": "tests/test_health.py" },
         { "file": "tests/test_redact.py" }
@@ -335,7 +337,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "a Mac with Apple silicon (M1 or later) and macOS 14 or later" },
+        { "file": "docs/RELEASE-0.17.1.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -354,7 +356,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "Apple has not checked it" },
+        { "file": "docs/RELEASE-0.17.1.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -362,14 +364,15 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "To update, download a newer release and replace the app; your data folder is kept" }
+        { "file": "docs/RELEASE-0.17.1.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.17.1.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
       "state": "available",
       "text": "The download contains no engine for voice chat, speech, recordings, video or making pictures. Those features say that they are not installed. It has no decoder for sound and video either, so it can’t read such files.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "Picture, video and speech engines are optional and are not included in this download" },
+        { "file": "docs/RELEASE-0.17.1.md", "says": "Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "those features say so" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "the app ships no decoder (ffmpeg) and no speech engine. It says so." }
       ]
@@ -477,7 +480,8 @@
       "text": "A stable version that is signed with an Apple Developer ID and notarized by Apple.",
       "limit": "This needs an Apple Developer Program membership, which the project does not have yet.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "Signing needs an Apple Developer Program membership, which the project does not have yet" }
+        { "file": "docs/SIGNING.md", "says": "An Apple Developer Program membership (paid, yearly, in your name or your company's)." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Blockers (need the owner; the older record is RELEASE_BLOCKERS.md): signing and notarization" }
       ]
     },
     "gguf": {
@@ -519,7 +523,7 @@
       "label": "Limit",
       "text": "There is no Windows version to download.",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.0.md", "says": "DENBOX AI is a private AI workspace for Apple silicon Macs" }
+        { "file": "README.md", "says": "A Mac with Apple Silicon and macOS 14 or later" }
       ]
     }
   }

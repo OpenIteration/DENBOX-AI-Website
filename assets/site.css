@@ -87,6 +87,10 @@ pre code { white-space: pre-wrap; }
 .table.wide tbody th { width: 24%; }
 table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 th, td { padding: var(--s3) var(--s4) var(--s3) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+/* Room for the ring around a link in the last column. */
+:is(th, td):last-child { padding-right: var(--s2); }
+/* On the narrowest screens three columns need every pixel, or the last one is cut off. */
+@media (max-width: 22rem) { main .table table { font-size: .9375rem; } main .table :is(th, td):not(:last-child) { padding-right: var(--s2); } }
 thead th { font-size: var(--size-small); color: var(--muted); font-weight: 600; }
 tbody th { font-weight: 600; width: 34%; }
 

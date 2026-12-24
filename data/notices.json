@@ -1,6 +1,23 @@
 {
-  "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that are never offered again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out: its download is no longer public, so the Versions page takes the day and the words from here and not from GitHub. fix: the one line for everybody who does not have the newest version yet.",
+  "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.17.1": [
+      { "title": "What was corrected", "changes": [
+        { "text": "0.17.1 fixes security problems of all versions before it. Please update.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "**A correction of 0.17.0. If you use 0.17.0 or 0.16, please update.**" }, { "file": "SECURITY.md", "says": "These problems are in 0.17.0 and earlier. Please update." }] },
+        { "text": "Connected programs and the commands you allow the agent are kept better apart from your other programs, and from the app’s own folder with your chats. A few system tools no longer work inside them.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "Connected programs and the commands you allow the agent are kept better apart from your other programs and from DENBOX AI's own data, with your chats. A few system tools no longer work inside them" }] },
+        { "text": "Did you connect a program, or allow the agent a command, that you don’t fully trust? If another connection had a password at that time, please change that password.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "If you connected a program, or allowed the agent a command, that you do not fully trust: if another connection had a password while such a program ran, change that password." }] },
+        { "text": "The question before a connected program starts says when it can also change the open project.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "The question before a connected program starts says when it can also change the open project." }] },
+        { "text": "If your chat history was damaged and rescued, a file from such a chat is exported only after you allow that chat, like the other exports.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "A file from a chat of a damaged history is exported only after you allow that chat, like the other exports." }] },
+        { "text": "If the app was closed during a task, a step that a pause had held back is now explained in plain words.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "After DENBOX AI was closed during a task, a step that a pause had held back is explained in words for you." }] },
+        { "text": "After a restore, a task no longer says that no file was changed when the backup had no list of its files.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "After a restore, a task no longer says that no file was changed when the backup did not hold its list of files." }] },
+        { "text": "More programs can be connected, for example Python programs that were installed with pipx.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "More programs start as connections: Python programs that pipx installed in" }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "Your chats, files, models and settings stay as they are." }, { "file": "docs/RELEASE-0.17.1.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "Do you come from 0.17.0? The helper for tasks in Mac apps is the same as before.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "From 0.17.0: DENBOX Control, the helper for tasks in Mac apps, is the same as before." }] },
+        { "text": "Do you come from 0.16? Then read what to know before you update to 0.17.0 as well. It stands below. After the update there can be things to look through. The Help page names them for each version.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "From 0.16: read also \"If you update\" in the notes of 0.17.0" }, { "file": "docs/RELEASE-0.17.1.md", "says": "From 0.16.0 to 0.16.3 there can be more to look through." }] }
+      ] }
+    ],
     "v0.17.0": [
       { "title": "What is new", "changes": [
         { "text": "You can just write. If the app has no model, your first message downloads one that fits your Mac, and then it is answered. The app says before you send which model that is and how large. You can pause or cancel it.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Send a message while there is no model, and DENBOX downloads the one it chose for this Mac by itself, then answers." }, { "file": "docs/CHANGELOG.md", "says": "After Cancel, or Discard in Preferences → Models, nothing starts by itself any more, only with the button." }] },
@@ -97,18 +114,19 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.17.0", "text": "0.17.0 fixes security problems of all versions before it. It also leaves out parts made by others whose licenses don’t fit the way we pass the app on. Please update." },
+  "fix": { "by": "v0.17.1", "text": "0.17.1 fixes security problems of all versions before it. Please update." },
   "replaced": {
-    "v0.16.4": { "by": "v0.17.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.17.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.17.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.17.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.17.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.17.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.17.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.17.0",
+      "by": "v0.17.1",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -116,7 +134,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.17.0",
+      "by": "v0.17.1",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

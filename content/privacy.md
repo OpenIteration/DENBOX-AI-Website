@@ -54,7 +54,7 @@ If something in it looks like a password or a key, the app names it, and you hav
 
 The provider’s own privacy rules apply, and it may charge you.
 
-**The rest stays on your Mac.** That is pictures, sound and video, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. If a chat holds one of the last four, the app doesn’t use a cloud model in it at all. If a version before 0.17.0 wrote in the chat, it leaves out what you didn’t ask a cloud model at the time, and says how many messages that is.
+**The rest stays on your Mac.** That is pictures, sound and video, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. If a chat holds one of the last four, the app doesn’t use a cloud model in it at all. If version 0.16 or older wrote in the chat, it leaves out what you didn’t ask a cloud model at the time, and says how many messages that is.
 
 **The app can’t recognize everything.** Read the text before you agree, also the parts that are folded. Private text that you typed or pasted yourself is in it, and so is a note you saved from a private answer. If you want to be sure, use a new chat for a cloud model.
 

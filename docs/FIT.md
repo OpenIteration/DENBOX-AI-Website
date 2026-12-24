@@ -1,6 +1,6 @@
 # The memory estimate
 
-`assets/fit.mjs` answers: how much memory does a model need, and does that fit this Mac? It counts like **the app, version 0.17.0**: the same range, the same limit. It is an estimate, not a measurement. `node tools/fit.mjs <clone of the app>` runs the app’s own functions with the same models and names every difference.
+`assets/fit.mjs` answers: how much memory does a model need, and does that fit this Mac? It counts like **the app, version 0.17.1**: the same range, the same limit. It is an estimate, not a measurement. `node tools/fit.mjs <clone of the app>` runs the app’s own functions with the same models and names every difference.
 
 1 GB is 1,073,741,824 bytes in all results, as in the app and in “a Mac with 16 GB”. Sizes in `data/models.json` are in bytes.
 

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
+  "app": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "kinds": {
     "about": "Kinds of MLX models and what the described version does with them. works: the main kinds it runs, not all of them. gone: every kind that it stopped running. name: the word on the pages. types: the model_type in a config.json, without the ending _text. tools/check.mjs refuses empty lists and an entry below that does not fit them. The texts take the names from here: {works} and {gone}.",

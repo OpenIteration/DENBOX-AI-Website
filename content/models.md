@@ -14,7 +14,7 @@ toc: yes
 
 If the app has no model, your first message starts the download of Qwen3 1.7B or Qwen3-VL 4B, whichever runs better on your Mac. It says so before you send. It never takes Qwen3 8B by itself, because we have not run it ourselves yet. [How it works](page:start#just-write)
 
-You find all three in **Preferences**, then **Models**. The numbers come from the app’s source, version 0.17.0.
+You find all three in **Preferences**, then **Models**. The numbers come from the app’s source, version 0.17.1.
 
 | Model | Download | Suggested for |
 | --- | --- | --- |

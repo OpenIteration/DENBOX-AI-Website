@@ -41,11 +41,11 @@ test('Markdown from elsewhere stays text', () => {
 });
 test('hostile release notes and names cannot change a page', async () => {
   const body = `## What is new\n${HOSTILE}\n\n## Known limitations\n${HOSTILE}`;
-  const rel = release('v0.17.0', { body }); rel.name = '</title><script>alert(1)</script>';
-  const files = await build(await made([rel], [review('v0.17.0')]));
+  const rel = release('v0.98.0', { body }); rel.name = '</title><script>alert(1)</script>';
+  const files = await build(await made([rel], [review('v0.98.0')]));
   for (const p of ['downloads/index.html', 'versions/index.html']) assert.doesNotMatch(files[p], /<script|<img src=x|<iframe|<svg|example\.org"/);
   assert.match(files['versions/index.html'], /&lt;script&gt;/);
-  assert.deepEqual(judge(files, { approved: [review('v0.17.0')] }).filter((b) => !/slogan/.test(b)), []);
+  assert.deepEqual(judge(files, { approved: [review('v0.98.0')] }).filter((b) => !/slogan/.test(b)), []);
 });
 
 test('the real site passes the inspection', async () => assert.deepEqual(judge(await build()), []));
@@ -74,9 +74,9 @@ test('the download page: warning, name, size and checksum before the button', as
 });
 test('no match, no download button: every page keeps the way to the official page', async () => {
   const cases = [
-    await made([release('v0.17.0', { digest: null, sums: null })], [review('v0.17.0')]),
-    await made([release('v0.17.0')], [review('v0.17.0')], { served: 5 }),
-    await made([release('v0.17.0')], []),
+    await made([release('v0.98.0', { digest: null, sums: null })], [review('v0.98.0')]),
+    await made([release('v0.98.0')], [review('v0.98.0')], { served: 5 }),
+    await made([release('v0.98.0')], []),
     { releases: await collect({ snapshot: null, approved: given.approved }) },
     await made([], given.approved),
   ];
@@ -155,4 +155,8 @@ test('staging writes the site, and refuses to empty a foreign folder', async () 
     assert.equal((await get('/DENBOX-AI-Website/%2e%2e/%2e%2e/%2e%2e/etc/hosts')).status, 404); assert.equal((await get('/%zz')).status, 400);
     server.close(); server.closeAllConnections();
   } finally { rmSync(out, { recursive: true, force: true }); }
+});
+test('an address of our own documents in the notes becomes a link with a short name', async () => {
+  const at = 'https://github.com/OpenIteration/DENBOX-AI/blob/v0.98.0/docs/KNOWN_ISSUES.md', files = await build(await made([release('v0.98.0', { body: `## Known faults\n- Everything else: ${at}\n- Elsewhere: https://example.org/docs/KNOWN_ISSUES.md` })], [review('v0.98.0')]));
+  assert.ok(files['versions/index.html'].includes(`Everything else: <a href="${at}">known issues</a>`)); assert.doesNotMatch(files['versions/index.html'], /href="https:\/\/example/);
 });
