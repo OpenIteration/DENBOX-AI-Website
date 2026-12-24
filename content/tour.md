@@ -145,7 +145,7 @@ The coding agent works in a project folder that you open under **Code**. You cho
 | **Edit** | Shows each change first | Before each change |
 | **Agent** | Writes changes right away. **Undo these changes** brings the files back | Before each command and each call of a connected tool |
 
-Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network and can’t reach your other files. In the project it can’t read files with the usual names for passwords and keys, such as `.env`. Undo doesn’t cover files that a command changed, so read it before you say yes. You can also allow exactly this command for the rest of the task.
+Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network. It can’t read the rest of your home folder, but it can read files elsewhere, for example on another disk. In the project it can’t read `.env` and some other files for passwords and keys. It can read others, for example `credentials.json`. Undo doesn’t cover files that a command changed, so look at what it reads and changes before you say yes. You can also allow exactly this command for the rest of the task.
 
 ::claims coding-agent
 
