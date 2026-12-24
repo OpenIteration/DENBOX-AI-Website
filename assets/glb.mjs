@@ -30,7 +30,7 @@ export function read(buffer) {
   g.nodes.forEach((n, i) => { for (const c of n.children ?? []) { check(nodes[c] && nodes[c].parent < 0 && c !== i, 'parts'); nodes[c].parent = i; } });
   // Parents before children. A circle would never get into the list.
   const order = []; while (order.length < nodes.length) { const next = nodes.flatMap((n, i) => (!order.includes(i) && (n.parent < 0 || order.includes(n.parent)) ? [i] : [])); check(next.length, 'parts in a circle'); order.push(...next); }
-  const eye = nodes.findIndex((n) => g.cameras?.[n.camera]?.type === 'orthographic'); check(eye >= 0, 'no flat camera');
+  const eye = nodes.findIndex((n) => g.cameras?.[n.camera]?.type === 'orthographic'); check(eye >= 0, 'no flat camera'); check(nodes[eye].turn.slice(0, 3).every((v) => Math.abs(v) < 1e-3), 'the camera must look straight from the front');
   // Blender writes one movement for each part. They all run together, from folded to unfolded.
   const tracks = (g.animations ?? []).flatMap((a) => a.channels.map((c) => {
     const s = a.samplers[c.sampler], path = { translation: 'move', rotation: 'turn', scale: 'size' }[c.target.path]; check(path && nodes[c.target.node] && ['LINEAR', 'STEP', undefined].includes(s.interpolation), 'kind of movement');
@@ -56,12 +56,33 @@ export function pose(model, part) {
   for (const i of model.order) { const own = place(set[i].move, set[i].turn, set[i].size), up = model.nodes[i].parent; world[i] = up < 0 ? own : times(world[up], own); }
   return world;
 }
-/** What the camera sees, in the form WebGL wants. The camera only turns and moves, so its inverse is simple. */
-export function look(model, world) {
-  const m = world[model.eye], { xmag, ymag, znear, zfar } = model.camera, back = new Float32Array(16);
-  for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) back[c * 4 + r] = m[r * 4 + c]; back[12 + r] = -(m[r * 4] * m[12] + m[r * 4 + 1] * m[13] + m[r * 4 + 2] * m[14]); }
-  back[15] = 1;
-  return times(new Float32Array([1 / xmag, 0, 0, 0, 0, 1 / ymag, 0, 0, 0, 0, 2 / (znear - zfar), 0, 0, 0, (zfar + znear) / (znear - zfar), 1]), back);
+/** The corners of the box around each part, once for a model. */
+const boxes = (model) => (model.boxes ??= model.nodes.map((n) => {
+  if (n.mesh < 0) return []; const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const { points } of model.meshes[n.mesh]) for (let i = 0; i < points.length; i++) { const k = i % 3; if (points[i] < lo[k]) lo[k] = points[i]; if (points[i] > hi[k]) hi[k] = points[i]; }
+  return [0, 1, 2, 3, 4, 5, 6, 7].map((c) => [c & 1 ? hi[0] : lo[0], c & 2 ? hi[1] : lo[1], c & 4 ? hi[2] : lo[2]]);
+}));
+const corners = (model, world) => boxes(model).flatMap((b, i) => b.map(([x, y, z]) => { const m = world[i]; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; }));
+const least = (model, world) => corners(model, world).reduce((v, p) => Math.min(v, p[1]), Infinity), smooth = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+/** The room he needs from folded to unfolded and at every angle: rings, each with its distance from the upright axis and its height. The floor is a little below the lowest point he ever reaches. */
+export function extent(model) {
+  const all = Array.from({ length: 21 }, (_, i) => corners(model, pose(model, i / 20))), lowest = (points) => points.reduce((v, p) => Math.min(v, p[1]), Infinity), first = all[0], every = all.flat(), top = every.reduce((v, p) => Math.max(v, p[1]), -Infinity), least_ = lowest(every), low = least_ - (top - least_) * 0.02, rest = lowest(first);
+  const body = [0, 2].map((k) => first.reduce((v, p) => Math.max(v, Math.abs(p[k])), 0)), rings = Array.from({ length: 24 }, () => [0, Infinity, -Infinity]), room = { top, low, rest, body, wide: 0, rings };
+  // Folded he stands lower than in the file, see floor(). Both heights count.
+  all.forEach((points, i) => { const lift = floor(model, room, pose(model, i / 20), i / 20).lift; for (const [x, y, z] of points) for (const h of [y, y + lift]) { const r = Math.hypot(x, z), g = rings[Math.min(23, Math.max(0, Math.floor((h - low) / (top - low) * 24)))]; g[0] = Math.max(g[0], r); g[1] = Math.min(g[1], h); g[2] = Math.max(g[2], h); room.wide = Math.max(room.wide, r); } });
+  rings.push([Math.hypot(...body) * 1.25, low, low]); return room;
+}
+/** How far he is moved up or down, and how high he then hovers. Folded he stands on the floor. While he unfolds he rises, and he never goes through it. */
+export function floor(model, room, world, part) { const here = least(model, world), lift = Math.max((room.low - room.rest) * (1 - smooth(part * 2)), room.low - here); return { lift, gap: here + lift - room.low }; }
+/** Turns him about his upright axis and moves him up. */
+export const turned = (angle, up) => { const c = Math.cos(angle), s = Math.sin(angle); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, up, 0, 1]); };
+/** A camera in front, a little above him, as near as the whole room allows. eye is what WebGL wants, from is where it stands. */
+export function camera({ wide, top, low, rings }, aspect) {
+  const middle = (top + low) / 2, far = (top - low) * 4.5, down = 0.2, c = Math.cos(down), s = Math.sin(down); let across = 0, above = 0, below = 0;
+  for (const [r, ...heights] of rings) for (const h of heights) for (let i = 0; r && i < 24; i++) { const a = i * Math.PI / 12, y = h - middle, z = r * Math.cos(a), deep = far - (y * s + z * c), v = (y * c - z * s) / deep; across = Math.max(across, Math.abs(r * Math.sin(a)) / deep); above = Math.max(above, v); below = Math.max(below, -v); }
+  const tall = Math.max((above + below) / 2, across / aspect) * 1.06, shift = (above - below) / 2 / tall, near = far - wide * 3, end = far + wide * 3;
+  const lens = new Float32Array([1 / (tall * aspect), 0, 0, 0, 0, 1 / tall, 0, 0, 0, shift, (end + near) / (near - end), -1, 0, 0, 2 * end * near / (near - end), 0]), back = new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, -middle * c, -middle * s - far, 1]);
+  return { eye: times(lens, back), from: [0, middle + far * s, far * c] };
 }
 /** The number of the fin a part belongs to, or -1. Their names have fin-a, fin-b or fin-c in them. */
 export function finOf(model, i) { for (; i >= 0; i = model.nodes[i].parent) { const f = /(?:^|-)fin-([abc])(?![a-z])/.exec(model.nodes[i].name); if (f) return 'abc'.indexOf(f[1]); } return -1; }

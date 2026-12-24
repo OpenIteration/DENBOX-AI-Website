@@ -258,12 +258,26 @@ main .guide li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 var(--
 .pose p { flex: 1 1 9rem; min-width: 0; font-size: var(--size-h3); }
 .pose .fine { display: block; }
 /* only with the mascot */
-.pose canvas { flex: none; width: 7rem; height: 7rem; }
-.pose .away { display: none; }
-.turn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+.turn { margin-top: var(--s2); }
 .turn .button { min-height: 44px; font-size: var(--size-small); }
-.turn label { font-size: var(--size-small); }
-.turn input { width: 9rem; min-height: 44px; margin: 0 0 0 var(--s2); vertical-align: middle; accent-color: var(--text); }
+/* The stage for the 3D view opens below the chapter's line, so the button and the drawing stay where they are. */
+main > .view { display: grid; grid-template-rows: 0fr; margin-top: 0; transition: grid-template-rows .45s cubic-bezier(.3, .1, .2, 1); }
+main > .view.up { grid-template-rows: 1fr; }
+.view > div { min-height: 0; margin-inline: -5px; padding-inline: 5px; overflow: hidden; }
+.look { position: relative; height: min(26.25rem, 60vh); height: min(26.25rem, 60svh); margin-top: var(--s4); overflow: hidden; border-radius: var(--radius); background: var(--stage); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.look.held { cursor: grabbing; }
+.look canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.knobs { display: grid; gap: var(--s1) var(--s6); padding-block: var(--s3) 5px; }
+@media (min-width: 40rem) { .knobs { grid-template-columns: 1fr 1fr; } }
+.knobs label { font-size: var(--size-small); }
+/* Our own look, because the handle of WebKit is white and can't be seen on the light page. */
+.knobs input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 44px; margin: var(--s1) 0 0; background: none; cursor: pointer; }
+.knobs input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--muted); }
+.knobs input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--muted); }
+.knobs input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 24px; height: 24px; margin-top: -10px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
+.knobs input::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border: 3px solid var(--bg); border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--text); }
+@media (forced-colors: active) { .knobs input::-webkit-slider-runnable-track { background: CanvasText; } .knobs input::-moz-range-track { background: CanvasText; } .knobs input::-webkit-slider-thumb { background: ButtonText; forced-color-adjust: none; } .knobs input::-moz-range-thumb { background: ButtonText; forced-color-adjust: none; } }
+@media (prefers-reduced-motion: reduce) { main > .view { transition: none; } }
 .waiting { visibility: hidden; }
 @media (scripting: none) { .turn { display: none; } }
 /* until here */

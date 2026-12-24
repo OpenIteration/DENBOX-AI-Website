@@ -281,7 +281,7 @@ ${checked()}</section>`;
         case 'guide':
           chapters.push(...inner.trim().split('\n').map((l) => { const [, title, href, caption] = /^\[([^\]]+)\]\((#[a-z-]+)\) \| (.+)$/.exec(l) ?? []; if (!title) throw new Error(`${page.id}: a chapter needs [title](#place) | caption`); return { title, href, caption }; }));
           return `<nav class="guide" aria-label="Chapters"><ol>${chapters.map((c, i) => `<li>${fan(i, drawings)}<a href="${c.href}">${escapeHtml(c.title)}</a><p>${escapeHtml(c.caption)}</p></li>`).join('')}</ol></nav>`;
-        case 'pose': { const n = argument - 1, { slot, controls } = figureParts({ media, base }, n); return `<div class="pose"${slot}>${pointing(n, drawings)}${controls ? '<div>' : ''}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(chapters[n].caption)}</p>${controls ? `${controls}</div>` : ''}</div>`; }
+        case 'pose': { const n = argument - 1, { slot, controls, view } = figureParts({ media, base }, n); return `<div class="pose"${slot}>${pointing(n, drawings)}${controls ? '<div>' : ''}<p><span class="fine">${argument} of ${chapters.length}</span> ${escapeHtml(chapters[n].caption)}</p>${controls ? `${controls}</div>` : ''}</div>${view}`; }
         case 'steps': {
           const step = (c, word) => (c ? `<a class="button button-quiet" href="${c.href}">${word}${escapeHtml(c.title)}</a>` : ''), n = argument - 1;
           return `<nav class="steps" aria-label="Chapter ${argument} of ${chapters.length}">${step(chapters[n - 1], 'Back: ')}${step(chapters[+argument], 'Next: ')}</nav>`;

@@ -97,8 +97,9 @@ export function screenshot(id, { media, base, page }) {
   const at = (n) => `${base}assets/media/${n}`;
   return `<figure class="shot"><picture>${s.dark ? `<source media="(prefers-color-scheme: dark)" srcset="${at(s.dark)}">` : ''}<img src="${at(s.light)}" width="${s.width}" height="${s.height}" alt="${escapeHtml(s.alt)}" loading="lazy"></picture><figcaption>${escapeHtml(s.caption)} <span class="fine">DENBOX AI ${escapeHtml(s.version.slice(1))}</span></figcaption></figure>`;
 }
-/** What stands beside the drawing at a chapter. The button is there but not seen until the script knows that 3D works, so nothing shifts. */
-export const figureParts = ({ media, base }, n) => (media.figure ? { slot: ` data-model="${base}assets/media/${media.figure.file}" data-fin="${n}"`, controls: '<div class="turn"><button type="button" class="button button-quiet waiting">Show in 3D</button><label hidden>Fold and unfold <input type="range" min="0" max="100" value="100"></label></div>' } : { slot: '', controls: '' });
+/** What belongs to the drawing at a chapter: a button beside it, and below it the stage for the 3D view. The button is there but not seen until the script knows that 3D works, so nothing shifts. The stage takes no room until it opens. */
+export const figureParts = ({ media, base }, n) => (media.figure ? { slot: ` data-model="${base}assets/media/${media.figure.file}" data-fin="${n}"`, controls: '<div class="turn"><button type="button" class="button button-quiet waiting">Show in 3D</button></div>',
+  view: '<div class="view" hidden><div><div class="look"></div><div class="knobs"><label>Fold and unfold <input type="range" min="0" max="100" value="100"></label><label>Turn <input type="range" min="-180" max="180" step="5" value="0"></label></div></div></div>' } : { slot: '', controls: '', view: '' });
 /** One sentence for the page about the privacy of this website. */
 export function loads(media, name) {
   const what = [media.film && 'a film', media.loop && `a moving picture of ${escapeHtml(name)}`, media.sound && 'a sound'].filter(Boolean);

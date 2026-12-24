@@ -5,7 +5,7 @@ import path from 'node:path';
 import { collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
 import { EMPTY, judgeMedia, readList } from '../tools/lib/media.mjs';
-import { finOf, look, pose, read, times } from '../assets/glb.mjs';
+import { camera, extent, finOf, floor, pose, read, times, turned } from '../assets/glb.mjs';
 import { makeFigure } from './media/make-figure.mjs';
 import { judgeSite } from '../tools/check.mjs';
 import { inputs, root } from '../tools/stage.mjs';
@@ -65,6 +65,24 @@ test('a transcript cannot bring anything but text', () => {
 });
 
 const bytes = (b) => new Uint8Array(b).buffer, glb = (change) => read(bytes(makeFigure({ change })));
+/** What the camera sees, as a flat picture, like the drawing. Only for this test: the website has a camera of its own. The one in the file only turns and moves, so its inverse is simple. */
+function look(model, world) {
+  const m = world[model.eye], { xmag, ymag, znear, zfar } = model.camera, back = new Float32Array(16);
+  for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) back[c * 4 + r] = m[r * 4 + c]; back[12 + r] = -(m[r * 4] * m[12] + m[r * 4 + 1] * m[13] + m[r * 4 + 2] * m[14]); }
+  back[15] = 1;
+  return times(new Float32Array([1 / xmag, 0, 0, 0, 0, 1 / ymag, 0, 0, 0, 0, 2 / (znear - zfar), 0, 0, 0, (zfar + znear) / (znear - zfar), 1]), back);
+}
+test('the 3D stage: he is never cut off, never below the floor, and stands on it when folded', () => {
+  for (const [name, file] of [['made up', wholeContent['figure.glb']], ...given.media.figure ? [['real', given.mediaContent[given.media.figure.file]]] : []]) {
+    const m = read(bytes(file)), room = extent(m), tall = room.top - room.low; let most = 0, near = Infinity, lowest = Infinity;
+    for (let f = 0; f <= 10; f++) {
+      const world = pose(m, f / 10), { lift, gap } = floor(m, room, world, f / 10), points = m.nodes.flatMap((n, i) => (n.mesh < 0 ? [] : m.meshes[n.mesh].flatMap(({ points: p }) => { const w = world[i], all = []; for (let k = 0; k < p.length; k += 3) all.push([0, 1, 2].map((r) => w[r] * p[k] + w[4 + r] * p[k + 1] + w[8 + r] * p[k + 2] + w[12 + r] + (r === 1 ? lift : 0))); return all; })));
+      const low = points.reduce((v, p) => Math.min(v, p[1]), Infinity) - room.low; assert.ok(low > -tall / 1000 && gap >= -1e-6, `${name}: goes through the floor at ${f / 10}`); if (!f) assert.ok(low < tall / 100, `${name}: folded he stands on the floor`); if (f === 10) lowest = low;
+      for (const aspect of [0.7, 0.83, 1.03, 1.6, 2.4]) { const { eye } = camera(room, aspect); for (let a = 0; a < 24; a++) { const e = times(eye, turned(a * Math.PI / 12, 0)); for (const [x, y, z] of points) { const w = e[3] * x + e[7] * y + e[11] * z + e[15], q = Math.max(Math.abs(e[0] * x + e[4] * y + e[8] * z + e[12]), Math.abs(e[1] * x + e[5] * y + e[9] * z + e[13])) / w; if (q > most) most = q; if (w < near) near = w; } } }
+    }
+    assert.ok(most < 0.99 && most > 0.85 && near > 0, `${name}: he reaches ${most.toFixed(3)} of the way to the edge`); assert.ok(lowest > tall / 100, `${name}: unfolded he hovers`);
+  }
+});
 test('the 3D model: folded, unfolding and unfolded, at the places of the drawing', () => {
   const m = read(bytes(wholeContent['figure.glb'])), where = (part, name) => { const w = pose(m, part), i = m.nodes.findIndex((n) => n.name === name), p = times(look(m, w), w[i]); return [48 + p[12] * 48, 48 - p[13] * 48]; };
   assert.ok(Buffer.from(makeFigure()).equals(wholeContent['figure.glb']), 'the file is the one the generator writes');
@@ -75,7 +93,7 @@ test('the 3D model: folded, unfolding and unfolded, at the places of the drawing
   assert.deepEqual(pose(m, -5), pose(m, 0)); assert.deepEqual(pose(m, 9), pose(m, 1)); assert.deepEqual(m.nodes.map((_, i) => finOf(m, i)), [-1, 0, 1, 2, -1, -1]);
 });
 test('the 3D model: what cannot be shown safely is refused, before anything is published', () => {
-  const refused = { 'needs extensions': (g) => { g.extensionsRequired = ['KHR_draco_mesh_compression']; }, 'pictures or skins': (g) => { g.images = [{ uri: 'https://example.org/x.png' }]; }, 'data outside': (g) => { g.buffers[0].uri = 'https://example.org/x.bin'; }, 'ends too early': (g) => { g.accessors[0].count = 1e6; }, 'parts in a circle|parts$': (g) => { g.nodes[1].children = [0]; }, 'no flat camera': (g) => { g.cameras[0].type = 'perspective'; }, 'no movement': (g) => { g.animations = []; }, 'kind of movement': (g) => { g.animations[0].samplers[0].interpolation = 'CUBICSPLINE'; }, 'too many parts': (g) => { for (let i = 0; i < 300; i++) g.nodes.push({}); }, 'only triangles': (g) => { g.meshes[0].primitives[0].mode = 1; }, corners: (g) => { g.accessors[g.meshes[0].primitives[0].indices].count = 35; }, 'fixed matrix': (g) => { g.nodes[0].matrix = []; } };
+  const refused = { 'needs extensions': (g) => { g.extensionsRequired = ['KHR_draco_mesh_compression']; }, 'pictures or skins': (g) => { g.images = [{ uri: 'https://example.org/x.png' }]; }, 'data outside': (g) => { g.buffers[0].uri = 'https://example.org/x.bin'; }, 'ends too early': (g) => { g.accessors[0].count = 1e6; }, 'parts in a circle|parts$': (g) => { g.nodes[1].children = [0]; }, 'no flat camera': (g) => { g.cameras[0].type = 'perspective'; }, 'straight from the front': (g) => { g.nodes[5].rotation = [0, 0.38, 0, 0.92]; g.nodes.forEach((n) => { if (n.camera !== undefined) n.rotation = [0, 0.38, 0, 0.92]; }); }, 'no movement': (g) => { g.animations = []; }, 'kind of movement': (g) => { g.animations[0].samplers[0].interpolation = 'CUBICSPLINE'; }, 'too many parts': (g) => { for (let i = 0; i < 300; i++) g.nodes.push({}); }, 'only triangles': (g) => { g.meshes[0].primitives[0].mode = 1; }, corners: (g) => { g.accessors[g.meshes[0].primitives[0].indices].count = 35; }, 'fixed matrix': (g) => { g.nodes[0].matrix = []; } };
   for (const [words, change] of Object.entries(refused)) assert.throws(() => glb(change), new RegExp(words), words);
   assert.throws(() => read(bytes(Buffer.from('not a model, only a few words'))), /not a GLB/); assert.throws(() => read(new ArrayBuffer(2_000_000)), /size/);
   const judged = (b) => judgeMedia(whole, { ...wholeContent, 'figure.glb': b }, TAG).join();
@@ -84,5 +102,6 @@ test('the 3D model: what cannot be shown safely is refused, before anything is p
 test('the 3D figure asks for its model once, by a button, and for nothing else', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
   const code = full['assets/figure.mjs'], more = (x) => judge({ ...full, 'assets/figure.mjs': `${code}\n${x}` }, made.media);
   assert.match(more("fetch('/other')"), /may send/); assert.match(more("fetch(slot.dataset.model, { credentials: 'omit', redirect: 'error' })"), /may send/); assert.match(more('new Image()'), /only the motion/); assert.match(more('document.cookie'), /may send/);
-  assert.equal((full['tour/index.html'].match(/class="button button-quiet waiting">Show in 3D/g) ?? []).length, 3); assert.doesNotMatch(full['tour/index.html'], /<canvas/); assert.doesNotMatch(code, /setInterval|scroll|wheel/);
+  assert.equal((full['tour/index.html'].match(/class="button button-quiet waiting">Show in 3D/g) ?? []).length, 3); assert.doesNotMatch(full['tour/index.html'], /<canvas/); // It never takes over scrolling. One line moves the page: it makes up for a stage that closes above the button.
+  assert.doesNotMatch(code.replace("scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' })", '').replace('focus({ preventScroll: true })', ''), /setInterval|scroll|wheel|preventDefault/i);
 });
