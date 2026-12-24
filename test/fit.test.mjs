@@ -24,11 +24,16 @@ test('the figures of the app for small, large and mixture-of-experts models', ()
   const says = (id) => [1500 + 8192, 32768].map((n) => Math.round(appNeed(model(id), n)));
   assert.deepEqual(['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit', 'qwen3-8b-4bit'].map(says), [[4, 6], [8, 11], [8, 11]]);
 });
-test('the two measurements of the app lie within the range', () => {
-  for (const [id, peak] of [['qwen3-1.7b-4bit', 1.2], ['qwen3-vl-4b-4bit', 3.3]]) {
-    const e = estimate({ model: model(id), memory: 48, context: 256 });      // answers of about 220 tokens. The app counts 1e9 bytes there
-    assert.ok(e.low <= (peak + 0.05) * 1e9 / GB && e.high >= peak * 1e9 / GB, `${id}: ${e.low} to ${e.high}`);
+test('the memory of the whole process, as measured, lies within the range', () => {
+  // Qwen3-VL-4B on one Mac (M4 Max, 48 GB), 23 December 2026: tokens read and written, GB of 2 ** 30 bytes. Not the 3.3 GB that only the model library counts.
+  for (const [tokens, used] of [[137, 3.75], [3212, 4.05], [6092, 4.99], [13093, 5.96], [31450, 8.02], [31450, 8.45]]) {
+    const e = estimate({ model: model('qwen3-vl-4b-4bit'), memory: 48, context: tokens });
+    assert.ok(e.low <= used && e.high >= used, `${tokens} tokens: ${e.low} to ${e.high}, measured ${used}`); assert.ok(used - e.low < 0.8, `${tokens} tokens: the lower end is close to what was measured`);
   }
+});
+test('no page gives the memory that only the model library counts as the memory of a model', () => {
+  const { claims } = JSON.parse(readFileSync(new URL('../data/claims.json', import.meta.url), 'utf8')), { experiments } = JSON.parse(readFileSync(new URL('../data/experiments.json', import.meta.url), 'utf8'));
+  assert.doesNotMatch(claims['speed-models'].text + claims['speed-models'].limit, /GB of memory|memory at most|(?:3\.3|1\.2) GB/); assert.match(experiments.models.also, /only what the model library counts for itself/);
 });
 test('what fits is offered by the app, and leaves room for the rest of the Mac', () => {
   for (const m of models) for (const memory of [8, 16, 18, 24, 32, 36, 48, 64, 96, 128]) {

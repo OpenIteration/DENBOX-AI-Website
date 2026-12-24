@@ -10,14 +10,16 @@
 | --- | --- | --- | --- |
 | Weights | size of the weight files | size of all downloaded files × 1.08 | `estimate()` in `models.py`; the size is `info['size']` from `details()` |
 | Conversation | with 2 bytes, and layers with a window count only the window | 2 × layers × key-value heads × head size × 2 or 4 bytes × tokens | `conversation()`. Head size is `head_dim`, or hidden size ÷ heads. 2 bytes if the config names `bfloat16` or `float16`, else 4 |
-| Work | 0.1 GB | 1.75 GB, and 1.3 GB more for one picture if the model reads pictures | upper end: `estimate()`, `PICTURE`. Lower end: see below |
+| Work | 0.6 GB | 1.75 GB, and 1.3 GB more for one picture if the model reads pictures | upper end: `estimate()`, `PICTURE`. Lower end: see below |
 | Limit | | 80% of the Mac’s memory, or a lower limit that a person types | `compatibility()` in `models.py`. The other 20% is the headroom for macOS and other apps |
 
 The upper end, rounded to one decimal, is exactly the app’s figure “Memory while answering”. So **fits** means: the app offers the model, as far as memory is concerned, and at least 8 GB stay for macOS and other apps. **Tight** means: only the lower end fits, and the app does not offer it, or the app offers it, but less than 8 GB stay. **Over** means: not even the lower end fits. **Unknown** means: the upper end cannot be calculated. The app then plans with 25 GB or more.
 
 The app decides with a conversation of 8,192 tokens. Another length changes our range, but not whether the app offers the model (`appAllows`).
 
-**Lower end of the work.** `docs/BENCHMARKS.md` of the app has two measurements: Qwen3-1.7B used 1.2 GB at most, Qwen3-VL-4B 3.3 GB. They count 1 GB as 1,000,000,000 bytes, because `modelcheck.py` divides by that number. In our unit that is 1.1 and 3.1 GB. Less the weights and a short conversation, 0.1 to 0.2 GB remain. Two small models on one Mac are little evidence, so the lower end is only a hint. The app’s own newer measurements found more: up to 0.8 GB for reading a long question, and 0.6 GB for the program.
+**Lower end of the work.** It is the least that the whole process used beyond the weights and the conversation. On 23 December 2026 the project measured this on one Mac (M4 Max, 48 GB) with a development version after 0.16.3: 24 cases with four made-up models in the shape of small real ones, 0.64 to 1.29 GB, and 19 cases with Qwen3-VL-4B, 0.71 to 1.76 GB. We round the least of them down to 0.6. The table is not in a release yet, so no page quotes it. Nobody measured this with the released version itself. Four shapes and one real model on one Mac are little evidence, so the lower end stays a hint.
+
+Until 23 December 2026 the lower end was 0.1 GB. That was a mistake: it came from the 3.3 and 1.2 GB in `docs/BENCHMARKS.md` of the app, which are only what the model library counts for itself. With Qwen3-VL-4B the whole process took 3.8 GB for a short question, 5.0 GB with a limit of 8,192 tokens and 8.0 to 8.5 GB with 32,768. For Qwen3-1.7B the whole process was not measured.
 
 ## Free memory before every answer
 
@@ -60,12 +62,12 @@ Figures of the app’s own code, 8,192 tokens and 32,768 tokens:
 
 | Model | Kind | App | Our range | App, long | Our range, long |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3 1.7B, 4-bit | small | 3.6 | 1.9 to 3.6 | 6.2 | 4.5 to 6.2 |
-| Qwen3-VL 4B, 4-bit | small, reads pictures | 7.3 | 4.1 to 7.3 | 10.7 | 7.5 to 10.7 |
-| Llama 3.3 70B, 4-bit | large | 44.2 | 39.6 to 44.2 | 51.7 | 47.1 to 51.7 |
-| Qwen3 30B A3B, 4-bit | mixture of experts | 19.8 | 16.8 to 19.8 | 22.0 | 19.1 to 22.0 |
-| gpt-oss 20B, 4-bit | mixture of experts, window in half of the layers | 14.7 | 11.5 to 14.7 | 16.9 | 12.1 to 16.9 |
-| Gemma 3 4B, 4-bit | config without heads | 25 | 3.3 to unknown | 25 | 3.3 to unknown |
+| Qwen3 1.7B, 4-bit | small | 3.6 | 2.4 to 3.6 | 6.2 | 5.0 to 6.2 |
+| Qwen3-VL 4B, 4-bit | small, reads pictures | 7.3 | 4.6 to 7.3 | 10.7 | 8.0 to 10.7 |
+| Llama 3.3 70B, 4-bit | large | 44.2 | 40.1 to 44.2 | 51.7 | 47.6 to 51.7 |
+| Qwen3 30B A3B, 4-bit | mixture of experts | 19.8 | 17.3 to 19.8 | 22.0 | 19.6 to 22.0 |
+| gpt-oss 20B, 4-bit | mixture of experts, window in half of the layers | 14.7 | 12.0 to 14.7 | 16.9 | 12.6 to 16.9 |
+| Gemma 3 4B, 4-bit | config without heads | 25 | 3.8 to unknown | 25 | 3.8 to unknown |
 
 - **Mixture of experts.** All weights stay in memory, also those of experts that are not used for a word. The number of experts changes nothing.
 - **Missing details.** If a config does not state layers or heads, the app plans with 25 GB. We say “unknown”.

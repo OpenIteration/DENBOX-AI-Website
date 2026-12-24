@@ -36,7 +36,7 @@ test('typed numbers: the size of the files counts first, nothing typed is not ze
 });
 test('usual cases without a script', () => {
   const t = usualCases(given.models), row = (name) => t.slice(t.indexOf(`<tr><th scope="row">${name}<`)).split('</tr>')[0];
-  assert.match(row('Qwen3 1.7B'), /1\.9 to 3\.6 GB<br>Mac with 16.GB or more/); assert.match(row('Qwen3 30B A3B'), /Mac with 32.GB.*Mac with 32.GB/); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(row('Gemma 3 4B'), /3\.3 GB or more<br>Not known which Mac/);
+  assert.match(row('Qwen3 1.7B'), /2\.4 to 3\.6 GB<br>Mac with 16.GB or more/); assert.match(row('Qwen3 30B A3B'), /Mac with 32.GB.*Mac with 32.GB/); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(row('Gemma 3 4B'), /3\.8 GB or more<br>Not known which Mac/);
   assert.match(t, /can’t run them: DeepSeek-V2 Lite \(MLX\), Qwen3 0\.6B \(GGUF\), Qwen3 8B \(GGUF\)/); assert.doesNotMatch(t, /NaN|undefined|null/);
   assert.match(page, /id="calculator" aria-label="Calculator" hidden>/); assert.match(page, /<noscript>/);
 });
@@ -73,6 +73,6 @@ test('the example about GPU memory: sample numbers, right results, and what the 
   assert.deepEqual(SAMPLE.lengths.map((n) => SAMPLE.ceilings.map((c) => at(n, c))), [['fits', 'fits'], ['tight', 'fits']]);
   assert.ok(SAMPLE.lengths.every((n) => estimate({ model: m, memory: SAMPLE.memory, context: n }).app), 'the app offers it in every case');
   const html = ceilingExample({ models }), page = readFileSync(new URL('../content/gpu.md', import.meta.url), 'utf8');
-  assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>16\.8 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.1 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
+  assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>17\.3 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.6 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
   for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI 0.16.3 doesn’t know this limit', '::claims plan-perflimiter', 'Quit DENBOX AI and open it again', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
 });
