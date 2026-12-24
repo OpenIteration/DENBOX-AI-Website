@@ -1,7 +1,7 @@
 ---
 title: Versions and plans
 description: What is new in each published version of DENBOX AI, what is under development and not in any download, and what is planned without a date.
-claims: no-updates plan-signed no-windows plan-gguf plan-servers plan-fit plan-perflimiter
+claims: no-updates plan-signed no-windows
 toc: yes
 ---
 # Versions and plans

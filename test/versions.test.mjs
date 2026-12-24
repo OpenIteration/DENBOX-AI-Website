@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collect } from '../tools/lib/releases.mjs';
+import { collect, judgeNumbers } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
+import { day } from '../tools/lib/text.mjs';
 import { judgeSite } from '../tools/check.mjs';
 import { judgeDevelopment } from '../tools/development.mjs';
 import { inputs } from '../tools/stage.mjs';
@@ -11,6 +12,8 @@ const given = inputs(), saved = await collect({ snapshot: given.snapshot, approv
 const build = (more = {}) => buildSite({ ...given, releases: saved, ...more });
 const NEW = 'Reads your handwriting in version 0.17.0', change = { stage: 'source', commit: 'abcdef1', file: 'docs/CHANGELOG.md', says: 'x', text: NEW };
 const with_ = (...more) => ({ ...given.development, changes: [...given.development.changes, ...more] });
+// The one version that is offered. Its number changes with every release, the rules below do not.
+const NEWEST = given.approved[0].tag, SHOWN = NEWEST.slice(1).replaceAll('.', '\\.');
 const NOTES = 'versions/index.html', part = (html) => { const a = html.indexOf('<h2 id="under-development">'), b = html.indexOf('<h2 id="later">'); assert.ok(a > 0 && b > a); return [html.slice(0, a), html.slice(a, b), html.slice(b)]; };
 
 test('a newer unreleased change appears under development only: no download, no statement, no other page changes', () => {
@@ -23,12 +26,12 @@ test('a newer unreleased change appears under development only: no download, no 
   assert.deepEqual(judgeSite({ files: after, site: given.site, claims: given.claims, approved: given.approved, media: given.media }), []);
 });
 test('a newer published version empties the list until it was checked, and an unreviewed one offers no file', async () => {
-  const made = async (approved) => build({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github([release('v0.17.0')]) }) });
-  for (const approved of [[], [review('v0.17.0')]]) {
+  const made = async (approved) => build({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github([release('v0.99.0')]) }) });
+  for (const approved of [[], [review('v0.99.0')]]) {
     const files = await made(approved), [, middle] = part(files[NOTES]);
-    assert.match(middle, /Version 0\.17\.0 has just been published/); assert.doesNotMatch(middle, /state-planned/);
+    assert.match(middle, /Version 0\.99\.0 has just been published/); assert.doesNotMatch(middle, /state-planned/);
     for (const c of given.development.changes) assert.ok(!files[NOTES].includes(c.text), c.text);
-    assert.equal(/releases\/download\/v0\.17\.0/.test(Object.values(files).join()), approved.length > 0);
+    assert.equal(/releases\/download\/v0\.99\.0/.test(Object.values(files).join()), approved.length > 0);
   }
 });
 test('no dates and no promises about what comes', () => {
@@ -43,15 +46,15 @@ test('a change has to be public, later than the release and missing in it', () =
   assert.match(judge({ stage: 'draft' }, { later: () => false }), /is contained in/);
   assert.match(judgeDevelopment({ after: 'v0.15.0', changes: [] }, 'v0.16.0', git).join(), /belongs to/);
 });
-test('0.16.0 to 0.16.3 are never offered again, whatever GitHub shows and whatever their review says', async () => {
+test('0.16.0 to 0.16.4 are never offered again, whatever GitHub shows and whatever their review says', async () => {
   const made = async (list, approved) => build({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github(list) }) });
-  assert.deepEqual(Object.keys(given.notices.replaced).sort(), ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3']); assert.ok(!given.approved.some((a) => given.notices.replaced[a.tag]));
-  assert.doesNotMatch(Object.values(build()).join(), /releases\/download\/v0\.16\.[0123]/);
-  for (const tag of ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3']) {
+  assert.deepEqual(Object.keys(given.notices.replaced).sort(), ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3', 'v0.16.4']); assert.ok(!given.approved.some((a) => given.notices.replaced[a.tag]));
+  assert.doesNotMatch(Object.values(build()).join(), /releases\/download\/v0\.16\.[01234]/);
+  for (const tag of ['v0.16.0', 'v0.16.1', 'v0.16.2', 'v0.16.3', 'v0.16.4']) {
     const old = release(tag);
-    // 0.16.4 taken back, or its file changed: then there is no button at all.
-    for (const list of [[old], [release('v0.16.4', { size: 5e8 }), old]]) assert.doesNotMatch(Object.values(await made(list, given.approved)).join(), /releases\/download\//);
-    await assert.rejects(made([old], [review(tag)]), (e) => e.message.includes(`${tag} was replaced by v0.16.4 and must not be offered`));
+    // The newest version taken back, or its file changed: then there is no button at all.
+    for (const list of [[old], [release(NEWEST, { size: 5e8 }), old]]) assert.doesNotMatch(Object.values(await made(list, given.approved)).join(), /releases\/download\//);
+    await assert.rejects(made([old], [review(tag)]), (e) => e.message.includes(`${tag} was replaced by ${NEWEST} and must not be offered`));
   }
 });
 test('people who still have 0.16.0 or 0.16.1 are told so, with every public notice', () => {
@@ -59,24 +62,24 @@ test('people who still have 0.16.0 or 0.16.1 are told so, with every public noti
   assert.equal(new Set(all).size, 5); assert.equal(new Set(both).size, 3); assert.ok(both.every((u) => all.includes(u)), '0.16.0 has every problem of 0.16.1 too');
   for (const u of all) assert.match(u, /^https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/security\/advisories\/GHSA(-[0-9a-z]{4}){3}$/);
   for (const f of ['downloads/index.html', 'versions/index.html', 'help/index.html']) for (const u of all) assert.ok(files[f].includes(`href="${u}"`), `${f}: ${u}`);
-  for (const f of ['downloads/index.html', 'versions/index.html', 'project/index.html']) assert.match(files[f], /<\/strong> Please replace it with 0\.16\.4\.[^]*?help\/#i-still-have-an-older-version"/);
+  for (const f of ['downloads/index.html', 'versions/index.html', 'project/index.html']) assert.match(files[f], new RegExp(`</strong> Please replace it with ${SHOWN}\\.[^]*?help/#i-still-have-an-older-version"`));
   // One note for both versions. What they share is said once, and what only 0.16.0 has is said of 0.16.0.
   for (const f of ['downloads/index.html', 'project/index.html']) assert.equal(files[f].split('Do you still have version').length, 2, f);
   const note = /Do you still have version 0\.16\.0 or 0\.16\.1\?[^]*?<\/div>/.exec(files['downloads/index.html'])[0], [shared, own] = note.split('In 0.16.0 also, ');
   assert.match(shared, /In 0\.16\.0 and 0\.16\.1, /); for (const u of all) { assert.equal(note.split(u).length, 2, u); assert.equal(shared.includes(u), both.includes(u), u); assert.equal(own.includes(u), !both.includes(u), u); }
   assert.match(files['project/index.html'], /These versions have known security problems\./);
   const entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`));
-  for (const [v, next] of [['0.16.0', 'What is new'], ['0.16.1', 'What was corrected']]) { const e = entry(v), i = e.indexOf('Don’t use this version any more'); assert.ok(i > 0 && i < e.indexOf(next), v); for (const u of of(`v${v}`)) assert.ok(e.includes(u), `${v}: ${u}`); }
-  assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry('0.16.4'), /Don’t use this version|Please use 0/);
+  for (const [v, next] of [['0.16.0', 'What was new'], ['0.16.1', 'What was corrected']]) { const e = entry(v), i = e.indexOf('Don’t use this version any more'); assert.ok(i > 0 && i < e.indexOf(next), v); for (const u of of(`v${v}`)) assert.ok(e.includes(u), `${v}: ${u}`); }
+  assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry(NEWEST.slice(1)), /Don’t use this version|Please use 0/);
 });
-const LINE = '0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please update.';
+const LINE = '0.17.0 fixes security problems of all versions before it. It also leaves out parts made by others whose licenses don’t fit the way we pass the app on. Please update.', THREE = '0.16.4 fixed three security problems: with backups, with pull and push, and with Browse tasks.';
 test('one line tells everybody with an older version to update', () => {
-  const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
+  const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3'), four = entry('0.16.4');
   assert.equal(given.notices.fix.text, LINE);
   for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
-  for (const e of [two, three]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(entry('0.16.4').includes(`<li>${LINE}</li>`)); assert.ok(files['help/index.html'].includes('0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please <a'));
-  // It is the same line everywhere, and nobody is told any more that an older version is safe.
-  for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/three security problems/g)) assert.ok(html.slice(m.index - 13).startsWith('0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please '), f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
+  for (const e of [two, three, four]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(four.includes(`<li>${THREE}</li>`)); assert.ok(files['help/index.html'].includes('You have 0.16.4, 0.16.3 or 0.16.2?</strong> 0.17.0 fixes security problems of all versions before it. Please <a'));
+  // Until the notes of 0.17.0 are public, nothing says what it is. Nobody is told that an older version is safe.
+  for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/0\.17\.0 fixes/g)) assert.ok(html.slice(m.index).startsWith('0.17.0 fixes security problems of all versions before it. '), f); if (f !== NOTES) assert.ok(!html.includes(THREE), f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
 });
 test('0.16.0 to 0.16.2: the wrong licenses are named', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
@@ -91,4 +94,17 @@ test('after Stop, no page promises that nothing more happens', () => {
   const files = build(), begun = /click that (has already begun|is under way) can still go out/;
   for (const f of ['help/index.html', 'tour/index.html', 'notebook/index.html']) assert.match(files[f], begun, f);
   assert.doesNotMatch(Object.values(files).join(), /Nothing after (it|the current step) is done/);
+});
+test('the history of versions that can no longer be downloaded does not depend on GitHub, and nothing leads to their release pages', async () => {
+  const made = async (list) => build({ releases: list === null ? await collect({ snapshot: null, approved: given.approved }) : await collect({ snapshot: null, approved: given.approved, live: true, now: NOW, fetch: github(list) }) });
+  const old = Object.keys(given.notices.replaced), part = (files) => /<h2 id="published-versions">[^]*?(?=<p>You get the current version)/.exec(files[NOTES])[0], none = await made([]), nothing = await made(null);
+  for (const files of [none, nothing, await made(old.map((t) => release(t)))]) {
+    assert.deepEqual([...part(files).matchAll(/<h3>([\d.]+)<\/h3>/g)].map((m) => `v${m[1]}`), [...old].sort().reverse());
+    for (const t of old) assert.ok(part(files).split(`<h3>${t.slice(1)}</h3>`)[1].startsWith(`<p class="fine">Developer preview, published on ${day(given.notices.replaced[t].published)}. It can’t be downloaded any more.</p>`), t);
+    for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) for (const t of old) assert.ok(!html.includes(`/releases/tag/${t}"`), `${f}: ${t}`);
+  }
+  const fresh = part(await made([release(NEWEST)])), n = NEWEST.slice(1); assert.ok(fresh.includes(`<h3>${n}</h3>`) && fresh.includes(`/releases/tag/${NEWEST}"`)); assert.ok(fresh.indexOf(`<h3>${n}<`) < fresh.indexOf('<h3>0.16.4<'));
+  assert.match(none['downloads/index.html'], /There is no preview at the moment/); assert.doesNotMatch(Object.values(none).join(), /releases\/download\//);
+  const bad = (change) => judgeNumbers({ approved: given.approved, claims: given.claims, notices: { ...given.notices, ...change } }).join();
+  assert.match(bad({ replaced: { ...given.notices.replaced, 'v0.16.3': { by: NEWEST, why: [] } } }), /v0\.16\.3 was replaced and needs its day/); assert.match(bad({ news: { ...given.notices.news, 'v0.16.0': undefined } }), /v0\.16\.0 was replaced and needs/); assert.doesNotMatch(bad({}), /was replaced and needs/);
 });

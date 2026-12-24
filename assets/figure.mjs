@@ -3,18 +3,20 @@ import { join, simple, whenAway } from './motion.mjs';
 // The mascot in 3D on a stage of his own below his chapter of the tour. Only an extra: the drawing is there before, during and after.
 // The model is loaded when a button is pressed. He unfolds once, then nothing moves unless somebody moves it, and nothing is drawn while nothing changes.
 const slots = [...document.querySelectorAll('.pose[data-model]')], dark = matchMedia('(prefers-color-scheme: dark)');
-const UNFOLD = 1400, FIRST = -30, DOTS = 1_600_000, PALE = 0.3; // milliseconds, degrees, most dots of a picture, what is left of the color of the other fins
+const UNFOLD = 1400, FIRST = -30, DOTS = 1_600_000, PALE = 0.3, NIGHT = 0.08; // milliseconds, degrees, most dots of a picture, what is left of the color of the other fins, and that on the dark stage
 const FIGURE = [`#version 300 es
   in vec3 point, normal; uniform mat4 part, eye; out vec3 side, spot;
   void main() { vec4 p = part * vec4(point, 1.0); side = mat3(part) * normal; spot = p.xyz; gl_Position = eye * p; }`, `#version 300 es
-  precision highp float; in vec3 side, spot; uniform vec3 color, glow, from, key, ground; uniform float clear, low, tall; out vec4 dot_;
+  precision highp float; in vec3 side, spot; uniform vec3 color, glow, from, key, ground; uniform float clear, low, tall, night; out vec4 dot_;
   void main() {
     vec3 n = normalize(side), v = normalize(from - spot); if (dot(n, v) < 0.0) n = -n;
     // The key light from the upper left, a weak light from the sky and the floor, less of it close to the floor, and a small gleam.
     float sky = 0.5 + 0.5 * n.y, near = smoothstep(0.0, 0.4, (spot.y - low) / tall);
     vec3 light = mix(vec3(0.13, 0.12, 0.12), vec3(0.34, 0.36, 0.40), sky) * mix(0.55, 1.0, near) + max(dot(n, key), 0.0) * vec3(0.98, 0.94, 0.86);
     float gleam = pow(max(dot(n, normalize(key + v)), 0.0), 48.0) * 0.22 + pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.10;
-    vec3 c = pow(min(color * light + gleam + glow, 1.0), vec3(1.0 / 2.2)); dot_ = vec4(mix(ground, c, clear), 1.0);
+    vec3 c = pow(min(color * light + gleam + glow, 1.0), vec3(1.0 / 2.2)); 
+    // The other fins fade into the ground. On the dark stage yellow would turn into brown there, so they fade into a cool gray that keeps their light and shade.
+    vec3 cool = ground + (0.18 + 0.66 * dot(c, vec3(0.30, 0.59, 0.11))) * vec3(0.52, 0.62, 0.74); dot_ = vec4(mix(mix(ground, cool, night), c, clear), 1.0);
   }`];
 const FLOOR = [`#version 300 es
   uniform mat4 eye; uniform float low, wide; out vec2 spot;
@@ -65,11 +67,11 @@ function draw() {
   gl.uniformMatrix4fv(at.eye, false, eye); gl.uniform1f(at.low, room.low); gl.uniform1f(at.wide, room.wide * 1.25); gl.uniform2f(at.half_, ...room.body); gl.uniform2f(at.away, -key[0] / key[1], -key[2] / key[1]); gl.uniform1f(at.turn, turn); gl.uniform1f(at.gap, gap); gl.uniform1f(at.pool, dark.matches ? 0.13 : 0.4); gl.uniform1f(at.deep, dark.matches ? 0.85 : 0.5);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   at = tools.figure.at; gl.useProgram(tools.figure.program); gl.enable(gl.DEPTH_TEST);
-  gl.uniformMatrix4fv(at.eye, false, eye); gl.uniform3fv(at.from, from); gl.uniform3fv(at.key, key); gl.uniform3fv(at.ground, ground); gl.uniform1f(at.low, room.low); gl.uniform1f(at.tall, room.top - room.low);
+  gl.uniformMatrix4fv(at.eye, false, eye); gl.uniform3fv(at.from, from); gl.uniform3fv(at.key, key); gl.uniform3fv(at.ground, ground); gl.uniform1f(at.low, room.low); gl.uniform1f(at.tall, room.top - room.low); gl.uniform1f(at.night, dark.matches ? 1 : 0);
   for (const p of tools.parts) {
     gl.bindVertexArray(p.group); gl.uniformMatrix4fv(at.part, false, times(whole, world[p.node])); gl.uniform3fv(at.color, p.color); gl.uniform3fv(at.glow, p.glow);
     // The fin of this chapter in full color, the others pale, as in the drawing.
-    gl.uniform1f(at.clear, p.fin < 0 || p.fin === Number(shown.dataset.fin) ? 1 : PALE); gl.drawElements(gl.TRIANGLES, p.count, p.kind, 0);
+    gl.uniform1f(at.clear, p.fin < 0 || p.fin === Number(shown.dataset.fin) ? 1 : dark.matches ? NIGHT : PALE); gl.drawElements(gl.TRIANGLES, p.count, p.kind, 0);
   }
 }
 function setFold(v) { fold = v; parts(shown).folds.value = Math.round(v * 100); }

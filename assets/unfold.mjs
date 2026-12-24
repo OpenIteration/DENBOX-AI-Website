@@ -1,4 +1,4 @@
-import { alone, join, pauseAll, resumeAll, simple, whenAway } from './motion.mjs';
+import { alone, does, free, join, pauseAll, resumeAll, simple, whenAway } from './motion.mjs';
 // Shows on the home page how the mascot folds up and unfolds. Only an extra: the still picture is complete without it.
 // The pictures are loaded when the button is pressed. Nothing moves on its own, and it ends on the still picture.
 // If there is a sound, it is off until somebody turns it on. The choice is not stored.
@@ -36,16 +36,19 @@ function go() {
   if (loud) { sound.currentTime = run.at / 1000; sound.play().catch(() => {}); }
   requestAnimationFrame(step);
 }
-function finish(words = label) { run?.canvas.remove(); run = null; button.textContent = words; button.style.minWidth = ''; }
+function finish(words = label) { run?.canvas.remove(); run = null; button.textContent = words; button.style.minWidth = ''; free(part); }
 async function press() {
   if (run) { if (run.held) resumeAll(); else pauseAll(); return; }
-  if (loading) return;
+  // The living mascot does it himself. The sound belongs to the pictures here.
+  if (loading || (!loud && does('unfold'))) return;
   loading = wanted = true; alone(part);
+  // On a slow line this takes seconds. The shorter word must not make the button smaller.
+  button.style.minWidth ||= `${button.getBoundingClientRect().width}px`; button.textContent = 'Loading…';
   try {
     const image = await sheet(), canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = VIEW; canvas.setAttribute('aria-hidden', 'true');
     // While the pictures were loading, somebody may have left the tab, asked for the simple view or started something else.
-    if (wanted && !simple() && !document.hidden) { run = { image, canvas, pen: canvas.getContext('2d'), ground: getComputedStyle(scene).backgroundColor, at: 0, frame: -1 }; go(); }
+    if (wanted && !simple() && !document.hidden) { run = { image, canvas, pen: canvas.getContext('2d'), ground: getComputedStyle(scene).backgroundColor, at: 0, frame: -1 }; go(); } else finish();
   } catch { finish('That didn’t load. Try again'); }
   loading = false;
 }

@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
+import { WEAK } from './seen.mjs';
 
 const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url);
 const { chromium, webkit } = req('playwright');
@@ -18,6 +19,8 @@ const pages = [...site.pages.map((p) => [p.id, p.path]), ['missing', 'help/no/su
 const SIZES = [[390, 844], [820, 1180], [1440, 900], [1920, 1080]];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
+const { alive } = JSON.parse(readFileSync(new URL('../data/media.json', import.meta.url))), HIS = new Set(alive ? [alive.file, 'living.mjs', ...alive.scripts] : []);
+
 let passed = 0; const failed = [];
 const is = (ok, name, extra = '') => { if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
 const engines = [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n);
@@ -26,7 +29,7 @@ for (const [engine, type, launch] of engines) {
   const browser = await type.launch(launch);
   const open = async (options, url, name) => {
     const context = await browser.newContext(options), errors = [];
-    const page = await context.newPage();
+    const page = await context.newPage(); await page.addInitScript(WEAK);
     // WebKit draws the icons of its own film player from blob addresses that it makes itself. They are not requests.
     page.on('request', (r) => { if (!r.url().startsWith(base) && !r.url().startsWith(`blob:${new URL(base).origin}/`)) errors.push(`outside request ${r.url()}`); });
     page.on('response', (r) => { if (r.status() >= 400 && !(name === 'missing' && r.url() === base + url)) errors.push(`${r.status()} ${r.url()}`); });
@@ -56,7 +59,8 @@ for (const [engine, type, launch] of engines) {
   for (const [width, scale] of [[390, 3], [1440, 2], [1920, 2]]) for (const colorScheme of ['light', 'dark']) { // Weight of the first view
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, colorScheme }), page = await context.newPage(), got = [];
     page.on('response', (r) => got.push(r)); await page.goto(base, { waitUntil: 'load' });
-    let bytes = 0; for (const r of got) bytes += (await r.body().catch(() => '')).length;
+    // The living mascot comes after the page has loaded. test/weight.mjs counts him.
+    let bytes = 0; for (const r of got) if (!HIS.has(r.url().split('/').at(-1))) bytes += (await r.body().catch(() => '')).length;
     is(bytes > 20_000 && bytes < 250_000, `${engine} ${width}@${scale} ${colorScheme}: first view of the home page under 250 kB`, `${bytes}`);
     console.log(`  ${engine} ${width}@${scale} ${colorScheme}: ${Math.round(bytes / 1000)} kB, ${got.length} files, uncompressed`);
     await context.close();
@@ -64,7 +68,7 @@ for (const [engine, type, launch] of engines) {
   { // Touch targets on a phone, and text at 200%
     const { page, context } = await open({ viewport: { width: 390, height: 844 } }, '');
     await page.click('.menu-button');
-    const small = await page.$$eval('header a, .menu-button, #model-filter input, #model-filter select, .fields input:not([type=radio]), .fields select, footer nav a, .button, summary', (a) => a.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent));
+    const small = await page.$$eval('header a, .menu-button, #model-filter input, #model-filter select, .fields input:not([type=radio]), .fields select, footer nav a, .button, summary', (a) => a.filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 40).map((e) => e.textContent));
     is(!small.length, `${engine}: menu entries and buttons are at least 40 px high`, small.join());
     await context.close();
     for (const [name, url] of pages) {
@@ -135,7 +139,7 @@ for (const [engine, type, launch] of engines) {
     is((await names()).length === total && !(await page.isVisible('#no-model')) && await at() === 'search', `${engine}: reset shows all and the focus is in the search field`, await at());
     await page.keyboard.type('OPENAI apache'); is((await names()).join() === 'gpt-oss 20B MLX, 4-bit', `${engine}: several words, any case`, (await names()).join());
     is(requests === 0 && !errors.length, `${engine}: filtering asks no server`, `${requests} ${errors.join()}`);
-    await page.click('.model:not([hidden]) a >> nth=0'); is(page.url() === base + 'start/#set-up-a-recommended-model', `${engine}: the card leads to the setup guide`, page.url());
+    await page.click('.model:not([hidden]) a >> nth=0'); is(page.url() === base + 'start/#just-write', `${engine}: the card leads to the setup guide`, page.url());
     await page.goBack(); const back = await names(), typed = await page.inputValue('#model-filter input'); is(typed ? back.length === 1 : back.length === total, `${engine}: after going back the list matches the field`, `${typed} ${back.length}`);
     await context.close();
   }
@@ -143,7 +147,7 @@ for (const [engine, type, launch] of engines) {
     const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'fit/', 'fit');
     const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', text = (s) => page.innerText(`#calculator ${s}`), press = async (...keys) => { for (const k of keys) await page.keyboard.press(k); };
     const at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim()), cell = (id) => text(`#part-${id} td`), asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => asked.push(r.url()));
-    is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '2.4 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
+    is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '2.0 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
     await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer/.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
     await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 4; i++) { await press(tab); order.push(await at()); }
     is(order.join() === 'memory,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
@@ -157,7 +161,7 @@ for (const [engine, type, launch] of engines) {
     await press('ArrowRight'); await page.focus('[name=memory]');
     await press('Meta+a'); await page.keyboard.type('72'); const before = [await cell('conversation'), await cell('total'), await cell('weights')];
     await page.focus('[name=context]'); await press('ArrowRight', 'ArrowRight'); const after = [await cell('conversation'), await cell('total'), await cell('weights')];
-    is(before[0] !== after[0] && before[1] !== after[1] && before[2] === after[2] && after[1] === '47.6 to 51.7 GB' && await text('.verdict') === 'Fits', `${engine}: a longer conversation changes its part and the sum`, `${before} | ${after}`);
+    is(before[0] !== after[0] && before[1] !== after[1] && before[2] === after[2] && after[1] === '47.2 to 51.7 GB' && await text('.verdict') === 'Fits', `${engine}: a longer conversation changes its part and the sum`, `${before} | ${after}`);
     is(/^32,768 tokens/.test(await page.getAttribute('[name=context]', 'aria-valuetext')), `${engine}: the slider speaks tokens`);
     await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('60'); is(/16,384 tokens/.test(await text('#change h2')), `${engine}: too long a conversation: a shorter one is offered first`, await text('#change')); await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && await at() === 'context', `${engine}: the shorter conversation fits`); await press('ArrowRight');
     await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('64');
@@ -166,8 +170,8 @@ for (const [engine, type, launch] of engines) {
     await pick('DeepSeek'); is(/Doesn’t run/.test(await text('.verdict')) && /refuses/.test(await text('.reason')) && !(await page.isVisible('#change')), `${engine}: a model with its own code stays marked`, await text('.reason'));
     await pick('Another'); await press(tab); is(await at() === 'files', `${engine}: own numbers come next`, await at());
     await page.keyboard.type('4,6'); await press(tab, tab); is(await at() === 'For the conversation', `${engine}: details can be reached`, await at()); await press('Enter');
-    for (const n of ['36', '8', '128']) { await press(tab); await page.keyboard.type(n); } is(await cell('total') === '6.0 to 8.6 GB' && /bfloat16/.test(await text('.notes')) && await text('.verdict') === 'Fits', `${engine}: own numbers give the figure of the app, with double the space where a detail is not known`, await cell('total'));
-    await press(tab, 'ArrowRight'); is(/Doesn’t run/.test(await text('.verdict')) && /GGUF format, whatever/.test(await text('.reason')), `${engine}: GGUF stays marked`, await text('.reason')); await press('ArrowLeft'); await page.focus('[name=headSize]'); await press('End');
+    for (const n of ['36', '8', '128']) { await press(tab); await page.keyboard.type(n); } is(await cell('total') === '5.6 to 8.6 GB' && /bfloat16/.test(await text('.notes')) && await text('.verdict') === 'Fits', `${engine}: own numbers give the figure of the app, with double the space where a detail is not known`, await cell('total'));
+    await press(tab, 'ArrowRight'); is(await text('.verdict') === 'Fits' && await cell('total') === '5.6 to 7.6 GB' && /whole conversation at once/.test(await text('.notes')), `${engine}: GGUF is counted by its own rule`, `${await cell('total')} ${await text('.notes')}`); await press('ArrowLeft'); await page.focus('[name=headSize]'); await press('End');
     await press('x'); is(await text('.verdict') === 'Not readable' && await page.getAttribute('[name=headSize]', 'aria-invalid') === 'true', `${engine}: a wrong number is named`);
     await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility with own numbers`, found.join());
     const kept = await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length, location.search + location.hash].join('|'));
@@ -227,25 +231,25 @@ for (const [engine, type, launch] of engines) {
     const at = `${engine} ${width} ${colorScheme} motion`, { page, context, errors } = await open({ viewport: { width, height }, colorScheme }, ''), asked = [];
     page.on('request', (r) => asked.push(r.url())); await page.waitForLoadState('networkidle');
     await page.evaluate(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); }).catch(() => {});
-    const boxes = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.scene-awake, .scene-awake img, .scene-awake .button, .glance, h2')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y + scrollY, b.width, b.height].map(Math.round); })));
+    const boxes = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.scene-awake, .scene-awake img, .scene-awake .button:not([hidden]), .glance, h2')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y + scrollY, b.width, b.height].map(Math.round); })));
     const scene = page.locator('.scene-awake'), button = page.locator('#unfold');
-    is(await button.isVisible() && !asked.some((u) => u.includes('unfold-')) && !(await page.locator('canvas').count()), `${at}: nothing moves or loads before the click`);
+    is(await button.isVisible() && !asked.some((u) => u.includes('unfold-')) && !(await page.locator('canvas:not(.alive)').count()), `${at}: nothing moves or loads before the click`);
     const over = await page.evaluate(() => { const b = document.querySelector('#unfold').getBoundingClientRect(); return [...document.querySelectorAll('.scene-awake .scene-text > *')].some((e) => { const t = e.getBoundingClientRect(); return t.right > b.left && t.left < b.right && t.bottom > b.top && t.top < b.bottom; }); });
     is(!over, `${at}: the button covers no text`);
     await button.scrollIntoViewIfNeeded(); await page.mouse.move(0, 0); const before = await boxes(), still = await scene.screenshot(), top = await page.evaluate(() => scrollY);
-    await button.focus(); await page.keyboard.press('Enter'); await page.waitForSelector('canvas');
-    const same = await page.evaluate(() => { const [a, b] = ['.scene-awake img', 'canvas'].map((s) => document.querySelector(s).getBoundingClientRect()); return ['x', 'y', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) < 1); });
+    await button.focus(); await page.keyboard.press('Enter'); await page.waitForSelector('canvas:not(.alive)');
+    const same = await page.evaluate(() => { const [a, b] = ['.scene-awake img', 'canvas:not(.alive)'].map((s) => document.querySelector(s).getBoundingClientRect()); return ['x', 'y', 'width', 'height'].every((k) => Math.abs(a[k] - b[k]) < 1); });
     is(same && await boxes() === before, `${at}: it plays exactly over the picture, nothing shifts`);
     await page.waitForTimeout(600); const folded = await scene.screenshot(); if (pictures) await scene.screenshot({ path: path.join(pictures, `${engine}-${width}-${colorScheme}-folded.png`) });
     is(!folded.equals(still), `${at}: he folds up`);
-    await page.waitForSelector('canvas', { state: 'detached', timeout: 6000 });
+    await page.waitForSelector('canvas:not(.alive)', { state: 'detached', timeout: 6000 });
     is(await boxes() === before && await page.evaluate(() => scrollY) === top && await page.evaluate(() => document.activeElement.id) === 'unfold', `${at}: it ends on the still picture, focus and place on the page stay`);
     await page.evaluate(() => document.activeElement.blur()); const far = await apart(still, await scene.screenshot()); is(far <= 1, `${at}: the end is the still picture (no dot differs by more than 1 of 255)`, `${far}`);
     is(asked.filter((u) => u.includes('unfold-')).length === 1 && asked.every((u) => u.startsWith(base)), `${at}: one file, from this website`, asked.join());
     is(await page.evaluate(() => window.moved) === 0, `${at}: no layout shift`); await context.close();
   }
   if (site.mascot.shown) { // Without screenshots, because taking one puts a style into the page, which WebKit reports
-    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, ''); await page.click('#unfold'); await page.waitForSelector('canvas'); await page.waitForSelector('canvas', { state: 'detached' });
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, ''); await page.click('#unfold'); await page.waitForSelector('canvas:not(.alive)'); await page.waitForSelector('canvas:not(.alive)', { state: 'detached' });
     is(!errors.length, `${engine}: the motion runs without an error`, errors.join()); await context.close();
   }
   if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him: a drawing of a page beside the text, the same for everyone
@@ -260,11 +264,11 @@ for (const [engine, type, launch] of engines) {
     is(!(await none.page.isVisible('#unfold')) && await none.page.isVisible('.scene-awake img') && await none.page.isVisible('text=Get DENBOX AI'), `${engine}: without scripts there is only the still picture`); await none.context.close();
     const lost = await open({ viewport: { width: 1440, height: 900 } }, ''); await lost.page.route('**/mascot-unfold-*', (r) => r.abort());
     await lost.page.click('#unfold'); await lost.page.waitForSelector('text=Try again');
-    is(!(await lost.page.locator('canvas').count()) && await lost.page.isVisible('.scene-awake img'), `${engine}: if the file does not load, the still picture stays and the button says so`); await lost.context.close();
+    is(!(await lost.page.locator('canvas:not(.alive)').count()) && await lost.page.isVisible('.scene-awake img'), `${engine}: if the file does not load, the still picture stays and the button says so`); await lost.context.close();
   }
   { // Help: the search lists what fits, sends nothing, hides no answer
     const { page, context, errors } = await open({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' }, 'help/'), asked = []; await page.waitForLoadState('networkidle');
-    page.on('request', (r) => { if (r.url() !== `${base}assets/icon.svg`) asked.push(r.url()); }); // Chrome asks for the icon of the page late
+    page.on('request', (r) => { if (![`${base}assets/icon.svg`, `${base}assets/mascot-icon-32.png`].includes(r.url())) asked.push(r.url()); }); // Chrome asks for the icon of the page late
     const all = await page.locator('main h3').count(), field = page.locator('#help-search input'), first = page.locator('#help-search li a').first();
     for (const [question, id] of [['How do I install a model for the first time?', 'set-up-a-model'], ['why is it so slow', 'answers-are-slow'], ['It cannot click buttons in other apps, is a permission missing?', 'it-cant-press-anything-in-another-app'], ['My model download failed', 'the-download-stopped'], ['the app crashed, are my chats lost?', 'the-app-closed-by-itself']]) {
       await field.fill(question); is(await first.getAttribute('href') === `#${id}`, `${engine}: help answers "${question}"`, await first.getAttribute('href'));

@@ -40,7 +40,7 @@ export function calculator(catalog, link) {
 }
 
 /** What fits, for a conversation as the app plans it and for a long one. From the same arithmetic as the calculator. */
-export function usualCases(catalog) {
+export function usualCases(catalog, tag) {
   const from = (m, context) => {
     const e = (memory) => estimate({ model: m, memory, context });
     const { low, high } = e(16), smallest = MACS.find((g) => e(g).verdict === 'fits' && appAllows(m, g));
@@ -50,7 +50,7 @@ export function usualCases(catalog) {
   const long = LENGTHS[4];
   return `<div class="table cases" role="region" aria-label="Table: usual cases" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col">Conversation of ${grouped(APP.context)} tokens</th><th scope="col">Long conversation, ${grouped(long)} tokens</th></tr></thead><tbody>${
     runs.map((m) => `<tr><th scope="row">${escapeHtml(m.name)}<br><span class="fine">${escapeHtml(`${m.format}, ${m.quantization.label}`)}</span></th><td>${from(m, APP.context)}</td><td>${from(m, long)}</td></tr>`).join('')}</tbody></table></div>
-<p class="fine">Not in the table, because version ${APP.version} can’t run them: ${others.map((m) => escapeHtml(`${m.name} (${m.format})`)).join(', ')}.</p>`;
+<p class="fine">Not in the table, because version ${escapeHtml(tag.slice(1))} can’t run ${others.length === 1 ? 'it' : 'them'}: ${others.map((m) => escapeHtml(`${m.name} (${m.format})`)).join(', ')}.</p>`;
 }
 
 /** The example on the page about GPU memory. Sample numbers, chosen for the page. The results come from the same arithmetic as the calculator. */

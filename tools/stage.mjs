@@ -19,11 +19,11 @@ const json = (...p) => JSON.parse(text(...p));
 
 /** Film, sound, 3D figure and screenshots: the real list, or a folder with a list and files of its own. */
 function mediaInputs(folder, mascot) {
-  const list = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8'))  : json('data/media.json'), media = mascot ? list : { ...list, loop: null, sound: null, figure: null }, at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
-  // The loop, the sound and the 3D figure belong to the mascot.
+  const list = folder ? JSON.parse(readFileSync(path.join(folder, 'media.json'), 'utf8'))  : json('data/media.json'), media = mascot ? list : { ...list, alive: null, sound: null, figure: null }, at = folder ?? path.join(root, 'assets/media'), mediaContent = {};
+  // The living figure, the sound and the 3D view belong to the mascot.
   if (media.madeUp && !folder) throw new Error('data/media.json lists made-up files');
   for (const n of readList(media)) if (existsSync(path.join(at, path.basename(n)))) mediaContent[n] = readFileSync(path.join(at, path.basename(n)));
-  for (const n of scriptFiles(media)) mediaContent[n] = text('assets', n);
+  for (const n of scriptFiles(media)) mediaContent[n] = folder && existsSync(path.join(folder, n)) ? readFileSync(path.join(folder, n), 'utf8') : text('assets', n);
   return { media, mediaContent };
 }
 
@@ -31,7 +31,7 @@ export function inputs({ media, mascot } = {}) {
   const site = readSite(undefined, mascot);
   let snapshot = null;
   try { snapshot = json('data/releases.json'); } catch { /* handled as "nothing usable" */ }
-  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), ...mediaInputs(media, site.mascot.shown), approved: json('data/approved-releases.json').releases,
+  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), ...mediaInputs(media, site.mascot.shown), approved: json('data/approved-releases.json').releases,
     sources: Object.fromEntries([...site.pages.map((p) => p.id), '404'].map((id) => [id, text('content', `${id}.md`)])),
     assets: Object.fromEntries(site.assets.map((a) => [a, /\.(?:webp|png)$/.test(a) ? readFileSync(path.join(root, 'assets', a)) : text('assets', a === 'icon.svg' && !site.mascot.shown ? 'icon-plain.svg' : a)])),
     drawings: site.mascot.shown ? { awake: text('design/mascot-awake.svg'), folded: text('design/mascot-folded.svg'), fins: json('design/mascot-fins.json') } : null };

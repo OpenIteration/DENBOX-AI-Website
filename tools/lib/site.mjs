@@ -6,9 +6,10 @@ import { markdown, inline } from './markdown.mjs';
 import { modelCards } from './cards.mjs';
 import { calculator, ceilingExample, usualCases } from './calculator.mjs';
 import { approvals, trace } from './example.mjs';
-import { EMPTY, allScripts, figureParts, filmBlock, hoverParts, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
+import { EMPTY, allScripts, figureParts, filmBlock, aliveParts, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
 import { SHEET, fan, pointing, styleBlock } from './design.mjs';
-import { RELEASES_PAGE, officialLink } from './releases.mjs';
+import { RELEASES_PAGE, compareTags, officialLink } from './releases.mjs';
+import { kindNames } from './models.mjs';
 
 // Pictures of the mascot. Each exists for light and dark and in two sizes.
 const SCENES = {
@@ -90,10 +91,14 @@ export function buildSite({ site, claims, releases, sources, assets, drawings, m
   if (wrong.length) throw new Error(`film, sound, screenshots:\n${wrong.join('\n')}`);
   const odd = judgeFields({ claims, models, experiments, development }); if (odd.length) throw new Error(`data that cannot be used:\n${odd.join('\n')}`);
 
+  // In the tab of the browser stands the icon of the app. Without the mascot it is a neutral drawing.
+  const tab = site.mascot.shown ? `<link rel="icon" href="${base}assets/mascot-icon-32.png" type="image/png">\n<link rel="apple-touch-icon" href="${base}assets/mascot-icon-180.png">` : `<link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">`;
   // Lines of a text that stand only in one case, see pick().
   const cases = { mascot: site.mascot.shown ? { name: site.mascot.name } : null };
   // A version that was replaced is never offered, whatever its review says.
   for (const r of [releases.stable, releases.preview]) if (r?.offer.ok && notices.replaced[r.tag_name]) throw new Error(`${r.tag_name} was replaced by ${notices.replaced[r.tag_name].by} and must not be offered (data/notices.json)`);
+  // Nor does a page lead to it if GitHub should show it again.
+  releases = Object.fromEntries(Object.entries(releases).map(([k, r]) => [k, r?.tag_name && notices.replaced[r.tag_name] ? null : r]));
 
   const address = (target, page) => {
     const m = /^page:([a-z]+)(#[a-z0-9-]+)?$/.exec(target);
@@ -122,6 +127,7 @@ export function buildSite({ site, claims, releases, sources, assets, drawings, m
 <dl class="facts">${row('When', `<time datetime="${x.date}">${day(x.date)}</time>, version ${escapeHtml(x.version)}`)}${row('How', escapeHtml(x.method))}${row('Mac', escapeHtml(experiments.mac))}${row('Limits', escapeHtml(c.limit))}${row('Public record', [...records.values()].join(', '))}</dl></div>`;
   }
   const claimOf = (id, page) => { const c = claims.claims[id]; if (!c) throw new Error(`${page}: unknown statement "${id}"`); return c; };
+  const kinds = { works: kindNames(models.kinds?.works), gone: kindNames(models.kinds?.gone) };
   const badge = (state, label) => `<span class="state state-${label ? 'record' : state}">${escapeHtml(label ?? STATE[state])}</span>`;
 
   // ---------- release blocks ----------
@@ -144,6 +150,9 @@ export function buildSite({ site, claims, releases, sources, assets, drawings, m
       row('Mac, stable', releases.stable, 'Nothing yet')}${row('Mac, developer preview', releases.preview, 'Nothing at the moment')}<tr><th scope="row">Windows</th><td>There is no version to download</td><td>–</td><td>–</td><td>–</td></tr></tbody></table></div>`;
   }
 
+  /** The icon of the app beside its download, so that people recognize it in the Finder. With the mascot only: he is on it. */
+  const appIcon = site.mascot.shown ? `<img class="app-icon" src="${base}assets/mascot-icon-144.webp" width="72" height="72" alt="The icon of the app: a yellow robot on a graphite tile">` : '';
+
   function download(channel) {
     const r = releases[channel];
     if (channel === 'windows') return `<section class="box" aria-labelledby="dl-windows"><h2 id="dl-windows">Windows</h2><p>There is no Windows version to download.</p><p>If another website offers DENBOX AI for Windows, it doesn’t come from this project. Don’t open it.</p></section>`;
@@ -156,7 +165,7 @@ export function buildSite({ site, claims, releases, sources, assets, drawings, m
     const { file, review } = r.offer;
     const warning = review.signed && review.notarized ? '' : `<div class="warning" role="note"><p><strong>Read this first.</strong> This file is ${review.signed ? 'signed but' : 'not signed with an Apple Developer ID, and it is'} not notarized by Apple. Apple has not checked it. macOS will probably refuse to open it at first.</p><p>It is meant for developers and technical testers. If you are not sure, wait for a stable version.</p></div>`;
     const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    return `${open}<p>Version ${version}, published on ${day(r.published_at)}.</p>${warning}
+    return `${open}${appIcon}<p>Version ${version}, published on ${day(r.published_at)}.</p>${warning}
 <dl class="facts">${fact('Channel', channel === 'stable' ? 'Stable' : 'Developer preview')}${fact('Chip', `${escapeHtml(review.chip)}. It doesn’t run on Macs with an Intel processor`)}${fact('System', `macOS ${escapeHtml(review.minimumMacOS)} or later`)}${r.tag_name === claims.source.tag ? fact('Memory', escapeHtml(claims.claims['free-memory'].short)) : ''}${fact('Signature', signing(review))}${fact('Tested on', escapeHtml(review.testedOn))}${fact('File', `<code>${escapeHtml(file.name)}</code>`)}${fact('Size', `${megabytes(file.size)} (${grouped(file.size)} bytes)`)}${fact('SHA-256', `<code>${file.sha256}</code>`)}${fact('Source', `<a href="https://github.com/${claims.source.repository}/tree/${r.commit}">${escapeHtml(r.tag_name)}, commit ${r.commit.slice(0, 7)}</a>`)}</dl>
 <p class="actions"><a class="button" href="${escapeHtml(file.url)}">Download ${channel === 'stable' ? 'DENBOX AI' : 'the preview'} for Mac (${megabytes(file.size)})</a> <a href="${escapeHtml(r.html_url)}">All files and notes on GitHub</a></p>
 <p><a href="#check-the-file">Check the file before you open it</a></p>
@@ -171,13 +180,14 @@ ${checked()}</section>`;
   }
 
   function history() {
-    if (!releases.history.length) return `<p>The list of versions is on ${official}.</p>`;
-    return releases.history.map((r) => {
+    // Versions that were replaced are no longer published. What the page says about them comes from data/notices.json, whatever GitHub shows, and nothing leads to their release page.
+    const gone = Object.entries(notices.replaced).map(([tag, r]) => ({ tag_name: tag, published_at: r.published, gone: true, notes: {} }));
+    return [...releases.history.filter((r) => !notices.replaced[r.tag_name]), ...gone].sort((a, b) => compareTags(b.tag_name, a.tag_name)).map((r) => {
       const words = (s) => markdown(s, { link: officialLink, top: 4 }).html;
       const old = notices.replaced[r.tag_name], news = notices.news[r.tag_name];
-      return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a></p>${
+      return `<article class="release"><h3>${escapeHtml(r.tag_name.slice(1))}</h3><p class="fine">${r.gone ? `Developer preview, published on ${day(r.published_at)}. It can’t be downloaded any more.` : `${r.prerelease ? 'Developer preview' : 'Stable version'}, published on ${day(r.published_at)}. <a href="${escapeHtml(r.html_url)}">Release page of ${escapeHtml(r.tag_name)}</a>`}</p>${
         old ? `<div class="warning" role="note"><p><strong>Don’t use this version any more.</strong> ${replacedBy(r.tag_name, old)}</p></div>` : ''}${
-        news ? news.map((p) => `<h4>${escapeHtml(p.title)}</h4><ul>${p.changes.map((c) => `<li>${escapeHtml(c.text)}</li>`).join('')}</ul>`).join('') : r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
+        news ? news.map((p) => `<h4>${escapeHtml(p.title)}</h4><ul>${p.changes.filter((c) => !c.mascot || site.mascot.shown).map((c) => `<li>${escapeHtml(c.text.replace(/\{(works|gone)\}/g, (_, k) => kinds[k]))}</li>`).join('')}</ul>`).join('') : r.notes.changes ? `<h4>What is new</h4>${words(r.notes.changes)}` : ''}${r.notes.limits ? `<h4>Known limits</h4>${words(r.notes.limits)}` : ''}</article>`;
     }).join('\n') + checked();
   }
 
@@ -224,12 +234,13 @@ ${checked()}</section>`;
   }
 
   /** Changes that are in no download. Shown on one page only, and only while the release they come after is the newest one. */
-  function underDevelopment(claimList) {
-    const newest = releases.history[0]?.tag_name;
-    if (newest && newest !== development.after) return `<p>Version ${escapeHtml(newest.slice(1))} has just been published. We are going through this list again. Until then, <a href="${escapeHtml(releases.history[0].html_url)}">its release page</a> says what is in it.</p>`;
+  function underDevelopment() {
+    const newest = releases.history.find((r) => !notices.replaced[r.tag_name])?.tag_name;
+    if (newest && newest !== development.after) return `<p>Version ${escapeHtml(newest.slice(1))} has just been published. We are going through this list again. Until then, <a href="${RELEASES_PAGE}/tag/${escapeHtml(newest)}">its release page</a> says what is in it.</p>`;
     const list = (stage) => `<ul class="claims">${development.changes.filter((c) => c.stage === stage).map((c) => `<li>${badge('planned')}<p>${escapeHtml(c.text)}</p></li>`).join('')}</ul>`;
+    if (!development.changes.length) return `<p>At the moment there is nothing to show here. What is in the published version stands in <a href="https://github.com/${claims.source.repository}/blob/${claims.source.tag}/docs/CHANGELOG.md">its list of changes</a>, written for developers.</p>`;
     return `${development.changes.some((c) => c.stage === 'source') ? `<h3>In the source, not in a download yet</h3>${list('source')}` : ''}
-<h3>Drafts</h3><p>Drafts can be read by anyone. They have not been accepted into the app yet.</p>${claimList(['plan-gguf', 'plan-servers', 'plan-fit', 'plan-perflimiter'])}${list('draft')}
+<h3>Drafts</h3><p>Drafts can be read by anyone. They have not been accepted into the app yet.</p>${list('draft')}
 <p class="fine">This is a selection, as of ${day(development.checked)}. What is in the published version stands in <a href="https://github.com/${claims.source.repository}/blob/${claims.source.tag}/docs/CHANGELOG.md">its list of changes</a>, written for developers.</p>`;
   }
 
@@ -242,7 +253,7 @@ ${checked()}</section>`;
 
   // ---------- pages ----------
   for (const page of [...site.pages, { id: '404', path: null }]) {
-    const doc = readPage(pick(sources[page.id] ?? '', cases, `content/${page.id}.md`, { models: modelSizes(models.models) }), `content/${page.id}.md`);
+    const doc = readPage(pick(sources[page.id] ?? '', cases, `content/${page.id}.md`, { models: modelSizes(models.models), ...kinds }), `content/${page.id}.md`);
     const ids = new Set(['content', 'main-menu', 'dl-stable', 'dl-preview', 'dl-windows', 'sources']);
     const link = (t) => address(t, page.id);
     const used = new Set(doc.claims);
@@ -260,7 +271,7 @@ ${checked()}</section>`;
         case 'media-loads': return loads(media, site.mascot.name);
         case 'security': return security(render);
         case 'contributing': return contributing(render);
-        case 'development': return underDevelopment(claimList);
+        case 'development': return underDevelopment();
         case 'experiment': return experiment(argument, page.id, used);
         // What can be downloaded comes first.
         case 'download': return argument === 'overview' ? overview() : argument === 'mac' ? (releases.stable?.offer.ok ? ['stable', 'preview'] : ['preview', 'stable']).map(download).join('\n') : download(argument);
@@ -295,13 +306,13 @@ ${checked()}</section>`;
         case 'scene': {
           if (!SCENES[argument]) throw new Error(`${page.id}: unknown scene "${argument}"`);
           if (!site.mascot.shown) return `<section class="scene scene-${argument} plain"><div class="scene-text">${render(inner)}</div>${argument === 'awake' ? SHEET : ''}</section>`;
-          const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, hover = hoverParts({ media, base }, site.mascot.name), unfold = media.sound || media.loop ? `<div class="play">${play}${soundCue({ media, base })}${hover.button}</div>${hover.player}` : play;
+          const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, alive = aliveParts({ media, base }), unfold = media.sound || media.alive ? `<div class="play">${alive.buttons}${play}${soundCue({ media, base })}</div>${alive.drawing}` : play;
           const file = (theme) => [800, 1600].map((w) => `${base}assets/mascot-${argument}-${theme}-${w}.webp ${w}w`).join(', '), sizes = '(min-width: 64rem) 62vw, 130vw';
           return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div><picture><source media="(prefers-color-scheme: dark)" srcset="${file('dark')}" sizes="${sizes}"><img src="${base}assets/mascot-${argument}-light-800.webp" srcset="${file('light')}" sizes="${sizes}" alt="${escapeHtml(SCENES[argument](site.mascot.name))}" width="1600" height="1200"${argument === 'awake' ? ' fetchpriority="high"' : ' loading="lazy"'}></picture>${argument === 'awake' ? unfold : ''}</section>`;
         }
-        case 'models': return modelCards(models, link);
+        case 'models': return modelCards(models, link, claims.source.tag);
         case 'calculator': return calculator(models, link);
-        case 'cases': return usualCases(models);
+        case 'cases': return usualCases(models, claims.source.tag);
         case 'ceiling': return ceilingExample(models);
         case 'trace': for (const id of ['passage-1', 'passage-2', 'statement-1', 'statement-2']) ids.add(id); return trace(example);
         case 'approvals': return approvals(inner, render, page.id);
@@ -340,7 +351,7 @@ ${checked()}</section>`;
 <meta http-equiv="Content-Security-Policy" content="${policy(site, media, page)}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-${page.path === null || page.hidden ? '<meta name="robots" content="noindex">\n' : ''}${canonical}${card}<link rel="icon" href="${base}assets/icon.svg" type="image/svg+xml">
+${page.path === null || page.hidden ? '<meta name="robots" content="noindex">\n' : ''}${canonical}${card}${tab}
 <link rel="stylesheet" href="${base}assets/tokens.css">
 <link rel="stylesheet" href="${base}assets/site.css">${alongside(assets, page).map((s) => `\n<link rel="modulepreload" href="${base}assets/${s}">`).join('')}${allScripts(site, media, page).map((s) => `\n${scriptTag(base, s, page.early && s === page.script)}`).join('')}
 </head>

@@ -1,11 +1,11 @@
-# Places for film, loop, sound, 3D and pictures of the app
+# Places for film, living mascot, sound, 3D and pictures of the app
 
-`data/media.json` fills the places. The files go into `assets/media/`. Today `loop` and `figure` are filled. An empty place leaves nothing on a page: no words, no element, no script and no permission in the page's own rules.
+`data/media.json` fills the places. The files go into `assets/media/`. Today `alive` and `figure` are filled. An empty place leaves nothing on a page: no words, no element, no script and no permission in the page's own rules.
 
 | Place | Page | Files | Limit |
 | --- | --- | --- | --- |
 | `film` | Home, after the three tasks | `.mp4` (H.264, AAC), if wanted also `.webm`; `.webp` poster; `.vtt` captions; `.md` transcript | 15 MB for the film, 300 kB for the poster |
-| `loop` | Home, over the first picture. Only in the version with the mascot | `.mp4` (H.264), if wanted also `.webm`, for the light and the dark page, each large and small, all without a sound track | 3 MB each |
+| `alive` | Home, over the first picture. Only in the version with the mascot | His model `.glb` in `assets/media/`, his module `denbo.mjs` with its own scripts and his sentences `lines.mjs` in `assets/`; if wanted his sounds `.m4a` with `sounds.mjs` | 700 kB for everything of him, as it travels; 125 kB for the sounds |
 | `sound` | Home, next to "Watch Denbo unfold". Only in the version with the mascot | `.m4a` | 120 kB |
 | `figure` | Tour, at each of the three chapters. Only in the version with the mascot | `.glb` | 1.5 MB, 60,000 triangles |
 | `screenshots.models` | Models | `.webp`, light, if wanted also dark | 300 kB each |
@@ -18,9 +18,7 @@
 "film": { "title": "Which page moved the deadline?", "text": "One or two sentences.", "seconds": 45, "version": "v0.16.3",
   "width": 1920, "height": 1080, "video": ["film.mp4", "film.webm"], "poster": "film-poster.webp",
   "captions": "film-en.vtt", "transcript": "film.md", "tone": true },
-"loop": { "seconds": 8,
-  "large": { "width": 1600, "height": 1200, "light": ["mascot-hover-light-1600.webm", "mascot-hover-light-1600.mp4"], "dark": ["mascot-hover-dark-1600.webm", "mascot-hover-dark-1600.mp4"] },
-  "small": { "width": 800, "height": 600, "light": ["mascot-hover-light-800.webm", "mascot-hover-light-800.mp4"], "dark": ["mascot-hover-dark-800.webm", "mascot-hover-dark-800.mp4"] } },
+"alive": { "file": "mascot-alive.glb", "scripts": ["denbo.mjs", "lines.mjs", "mind.mjs", "model.mjs", "view.mjs"], "sounds": "mascot-sounds.m4a" },
 "figure": { "file": "mascot.glb" },
 "sound": { "file": "unfold.m4a", "describes": "Three clicks and a low tone" },
 "screenshots": { "answer": { "light": "answer-light.webp", "dark": "answer-dark.webp", "width": 1600, "height": 1000,
@@ -32,16 +30,27 @@ The build stops if a file is missing, too large, of another kind, or carries not
 - **Screenshots are real recordings of the app.** Drawings and boards of the film don't belong here. A made-up project in the picture is right, private data is not.
 - **Does it show the mascot?** Then it also goes into the list in `design/ARTWORK-LICENSE.md`. Every other file is named in `test/artwork.test.mjs`. Until one of the two is done, that test fails.
 - **The transcript** says what is seen and heard, and every word on the screen. Only plain text and simple formatting. It must be enough for somebody who never plays the film.
-- **The loop** lies exactly over the first picture of the home page. So it has the same cut, 4 to 3, its first frame is that still picture, and its ground has the color of the page (`--stage`), one file for the light page and one for the dark one. Phones get the small ones. The last frame leads into the first without repeating it. The browser takes the first file of a list that it can play, so the smaller one comes first. The build reads the size of the picture from the MP4 and refuses a file with a sound track. The files carry the color label sRGB. With the usual label for films, BT.709, Chrome and WebKit show the ground up to 6 steps lighter than the page, and it stands there as a faint box. `test/loop.mjs` compares the two, so don't convert the files without looking at that.
+- **The living mascot** stands exactly over the first picture of the home page. The camera in `living.mjs` is the one of the rendered picture, so he takes its place without a jump. `lines.mjs` is only `export const lines = [...]`. Each sentence has at most 60 characters: two rows in his bubble.
 - **The sound** runs along with the motion: 0.5 seconds folding, 0.35 seconds rest, 0.9 seconds unfolding.
 
 ## How it behaves
 
-- Nothing plays or loads by itself. Only the poster and the captions come with the page.
-- The loop starts when somebody presses "Watch Denbo hover", and only then does it repeat. "Pause" and "Continue" stand in the same place. Pressing the button while it loads calls it off. It ends on the still picture when it is out of sight, when the page turns light or dark, with Reduce Motion, and when somebody starts the unfolding. Coming back starts nothing.
+- One thing starts by itself: the living mascot. Everything else waits for a press. Only the poster and the captions come with the page.
+- The living mascot starts when the page has loaded and at least half of his picture is in view. Before that none of his files is loaded. He never comes with Reduce Motion, when data should be saved, or without WebGL 2. The still picture is there from the first moment and stays if he can't come. He fades in over it in 0.4 seconds and only then begins to move.
+- He follows the pointer, notices clicks, scrolling and keys, and says something when nobody does anything. `assets/living.mjs` tells him that a key was pressed, never which one. The space bar scrolls the page as always and he hops; only after a click on him, with the pointer still there, it is for him alone.
+- On a weak device the still picture stays: with less than 4 GB of memory or fewer than 4 processor cores, as far as the browser says so. And after his first 3 seconds the page counts: if he drew less than 15 pictures a second, he goes and the still picture comes back.
+- "Sounds on" stands beside the other buttons, if `alive` names a file with sounds. They are loaded by that press and never before. Only what a person causes makes a sound.
+- "Pause" and "Stop talking" stand below the picture from the start. Pause holds him and draws nothing more. Both last until the page is left, because nothing is stored.
+- His sentences have a place of their own, two rows high, where neither text nor buttons are. They are hidden from screen readers, like the drawing, because a sentence that comes by itself would interrupt people who listen to the page. The picture keeps its description.
+- "Watch Denbo unfold" lets him do it himself while he moves. If he is paused or not there, the rendered pictures play as before.
+- He rests when he is out of sight or the tab is in the background, and goes on afterwards unless somebody paused him. If the browser takes his drawing away meanwhile, the still picture is there at once, and he comes back when somebody looks. After the fifth time the still picture stays.
 - The film starts without sound and with captions. The sound of the unfolding is off until somebody turns it on, and off again on the next visit, because nothing is stored.
-- If the film doesn't load, its transcript stands there instead. If the sound doesn't load, its button goes away and the motion still works. If the loop doesn't load, the still picture stays and its button says so.
+- If the film doesn't load, its transcript stands there instead. If the sound doesn't load, its button goes away and the motion still works. If the living mascot doesn't load, the still picture stays and his buttons go.
 - Without scripts the film has the browser's own controls. With Reduce Motion the simple view begins, see below.
+
+**The living mascot today.** His module comes from the app, byte for byte: `denbo.mjs`, `lines.mjs`, `mind.mjs`, `model.mjs`, `view.mjs` and `sounds.mjs`. `test/lines.test.mjs` checks his sentences by the rules of this website. What travels, scripts compressed: his scripts 30 kB, his model 512 kB (175 kB if the host compresses it, as GitHub Pages does), and after the press on "Sounds on" another 125 kB. Measured on 23 December 2026 on a Mac with an M4 Max in Chrome: the first view of the home page is 59 kB and its largest part is there after 1.5 seconds on a slow 4G line, as before. While he moves, the page's main thread is busy 1 to 2 % of the time, 4 % with the processor slowed to a quarter, and 0 % while he is paused. The work of the graphics chip is not in these numbers, and no real phone was measured.
+
+When he hops on a wide window, the tips of his fins fade out for a moment at the upper edge of the picture. More room above would not help: at 1440 px they would reach 72 px up, over the menu, and the header is only 61 px high.
 
 ## The mascot in 3D
 
@@ -75,14 +84,14 @@ Glass is drawn as a solid surface, so leave a pane in front of the eye out. The 
 
 ## Trying it
 
-`test/media/` has a made-up set: a test pattern of three seconds, a loop of one second, a tone, two pictures and a box with three fins (`make-figure.mjs` writes it).
+`test/media/` has a made-up set: a test pattern of three seconds, a stand-in for the living mascot that keeps a list of what the page asks of him, a tone, two pictures and a box with three fins (`make-figure.mjs` writes it).
 
 ```sh
 node tools/stage.mjs --media test/media --out build/fixture
 node tools/check.mjs build/fixture --media test/media
 WEB_TOOLS=/path/to/tools node test/places.mjs       # Chrome and WebKit, made-up files
 WEB_TOOLS=/path/to/tools node test/figure.mjs       # Chrome and WebKit, the real model
-WEB_TOOLS=/path/to/tools node test/loop.mjs         # Chrome and WebKit, the loop. --media <folder> tries other files
+WEB_TOOLS=/path/to/tools node test/alive.mjs        # Chrome and WebKit, the living mascot. --media test/media takes the stand-in
 ```
 
 The normal check refuses a website with these files, so they can't be published by mistake.
@@ -91,9 +100,9 @@ The normal check refuses a website with these files, so they can't be published 
 
 `assets/motion.mjs` holds what the parts have in common. Each part joins there.
 
-- **One pause for everything.** While the mascot moves, his button says "Pause", then "Continue". It stops and continues the motion, its sound, the loop and the film. The pause of the film does the same.
-- **One motion in the picture.** The unfolding and the loop share the first picture. Whichever is started last has it, the other one ends.
-- **Another tab.** Drawing, sound, loop and film stop. Coming back starts nothing; "Continue" or the controls of the film do.
+- **One pause for everything.** While the mascot moves, his button says "Pause", then "Continue". It stops and continues the motion, its sound, the living mascot and the film. The pause of the film does the same.
+- **One motion in the picture.** The rendered unfolding and the living mascot share the first picture. While the pictures play he is away, afterwards he comes back.
+- **Another tab.** Drawing, sound and film stop. Coming back starts nothing; "Continue" or the controls of the film do. Only the living mascot goes on by himself.
 - **Out of sight.** The motion ends on the still picture and its sound stops. The film plays on, so that its text can be read meanwhile.
 - **The simple view** begins with Reduce Motion or when the browser says that data should be saved. Then there is no player, no 3D button and no motion. The still pictures, every chapter of the tour and the text of the film are there. "Show the film", with its size, brings the player for whoever wants it. It still doesn't start by itself.
 

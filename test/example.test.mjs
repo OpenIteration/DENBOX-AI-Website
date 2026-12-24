@@ -15,8 +15,8 @@ test('the example says what it is, and links each statement with its sentence bo
   example.answer.forEach((a, i) => { assert.ok(html.includes(`id="statement-${i + 1}"`) && html.includes(`href="#passage-${a.from}"`) && html.includes(`id="passage-${a.from}" href="#statement-${i + 1}"`)); });
   assert.match(html, /\[1\] brief\.pdf, page 3/); assert.ok(tour.includes(example.outdated.text.split('. ')[0]), 'the tour quotes the old date as it stands in the file');
 });
-test('the tour says which examples need a model that reads pictures', () => {
-  for (const s of ['| Ask about a picture | A model on your Mac that reads text and pictures |', '| Let the app work in a project folder | A model on your Mac that reads text and pictures |', '| Let the app work in other Mac apps or on the web | The same, but so far we can’t recommend one, see below |', 'The app refuses cloud models here']) assert.ok(tour.includes(s), s);
+test('the tour says what kind of model each example needs', () => {
+  for (const s of ['| Ask about a picture | A model on your Mac that reads text and pictures |', '| Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |', '| Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any, see below |', 'The app refuses cloud models here']) assert.ok(tour.includes(s), s);
 });
 test('no page lets people expect tasks in Mac apps from the models that the app recommends', () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), failed = /failed our test[^.]* in all 25 rounds/;

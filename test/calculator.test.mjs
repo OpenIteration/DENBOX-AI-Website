@@ -32,12 +32,12 @@ test('typed numbers: the size of the files counts first, nothing typed is not ze
   for (const nothing of [null, undefined, 0]) { const e = estimate({ model: ownModel({ ...shape, files: nothing, billions: nothing }), memory: 16 }); assert.equal(e.verdict, 'unknown'); assert.deepEqual(e.missing, ['weights']); assert.equal(e.high, null); }
   const bare = estimate({ model: ownModel({ billions: 8, bits: 4 }), memory: 16 }); assert.equal(bare.verdict, 'unknown'); assert.deepEqual(bare.missing, ['layers', 'kvHeads', 'headSize']);
   assert.equal(estimate({ model: ownModel({ ...shape, billions: 8 }), memory: 24 }).verdict, 'fits');
-  assert.equal(ownModel({ ...shape, format: 'GGUF' }).denbox.state, 'not-supported');
+  assert.equal(ownModel({ ...shape, format: 'GGUF' }).denbox.state, 'unknown', 'the app runs GGUF too'); assert.ok(appNeed(ownModel({ ...shape, billions: 8, format: 'GGUF' })) > appNeed(ownModel({ ...shape, billions: 8, bits: 3, format: 'GGUF' })));
 });
 test('usual cases without a script', () => {
-  const t = usualCases(given.models), row = (name) => t.slice(t.indexOf(`<tr><th scope="row">${name}<`)).split('</tr>')[0];
-  assert.match(row('Qwen3 1.7B'), /2\.4 to 3\.6 GB<br>Mac with 16.GB or more/); assert.match(row('Qwen3 30B A3B'), /Mac with 32.GB.*Mac with 32.GB/); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(row('Gemma 3 4B'), /3\.8 GB or more<br>Not known which Mac/);
-  assert.match(t, /can’t run them: DeepSeek-V2 Lite \(MLX\), Qwen3 0\.6B \(GGUF\), Qwen3 8B \(GGUF\)/); assert.doesNotMatch(t, /NaN|undefined|null/);
+  const t = usualCases(given.models, 'v7.8.9'), row = (name) => t.slice(t.indexOf(`<tr><th scope="row">${name}<`)).split('</tr>')[0];
+  assert.match(row('Qwen3 1.7B'), /2\.0 to 3\.6 GB<br>Mac with 16.GB or more/); assert.match(row('Qwen3 30B A3B'), /Mac with 32.GB.*Mac with 32.GB/); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(row('Gemma 3 4B'), /3\.4 GB or more<br>Not known which Mac/);
+  assert.match(t, /can’t run it: DeepSeek-V2 Lite \(MLX\)\./); assert.doesNotMatch(t, /NaN|undefined|null/);
   assert.match(page, /id="calculator" aria-label="Calculator" hidden>/); assert.match(page, /<noscript>/);
 });
 test('the calculator may take one file of ours, and nothing else', () => {
@@ -66,13 +66,13 @@ test('one change makes a tight or failing model fit, and the app agrees', () => 
 test('own numbers get a suggestion too, a typed file size only a shorter conversation or another model', () => {
   const shape = { billions: 8, layers: 36, kvHeads: 8, headSize: 128, bits: 8 }, ask = (typed, memory, context) => change({ model: ownModel(typed), memory, context, others: models });
   assert.deepEqual(ask(shape, 19), { kind: 'bits', bits: 6 }); assert.deepEqual(ask({ ...shape, bits: 4 }, 20, 32768), { kind: 'context', context: 16384 });
-  assert.equal(ask({ ...shape, files: 8.5 }, 19).kind, 'model'); assert.equal(ask({ ...shape, format: 'GGUF' }, 4), null);
+  assert.equal(ask({ ...shape, files: 8.5 }, 19).kind, 'model'); assert.deepEqual(ask({ ...shape, format: 'GGUF' }, 19), { kind: 'bits', bits: 6 }); assert.equal(ask({ ...shape, format: 'GGUF' }, 4), null);
 });
 test('the example about GPU memory: sample numbers, right results, and what the released app says', () => {
   const m = model(SAMPLE.model), at = (context, ceiling) => estimate({ model: m, memory: SAMPLE.memory, ceiling, context }).verdict;
   assert.deepEqual(SAMPLE.lengths.map((n) => SAMPLE.ceilings.map((c) => at(n, c))), [['fits', 'fits'], ['tight', 'fits']]);
   assert.ok(SAMPLE.lengths.every((n) => estimate({ model: m, memory: SAMPLE.memory, context: n }).app), 'the app offers it in every case');
   const html = ceilingExample({ models }), page = readFileSync(new URL('../content/gpu.md', import.meta.url), 'utf8');
-  assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>17\.3 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.6 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
-  for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI 0.16.4 doesn’t know this limit', '::claims plan-perflimiter', 'Quit DENBOX AI and open it again', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
+  assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>17\.0 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.2 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
+  for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI can read this limit if you connect it', 'Without the connection it plans with 80%', '::claims perflimiter', 'Before an answer it looks at how much memory is free, not at your limit', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
 });

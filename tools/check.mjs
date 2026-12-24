@@ -5,8 +5,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { judgeMarkup } from './lib/markup.mjs';
 import { EMPTY, allScripts, mediaFiles, scriptFiles, policy as rules } from './lib/media.mjs';
-import { judgeModels } from './lib/models.mjs';
-import { RELEASES_PAGE, judgeApproved, judgeNumbers } from './lib/releases.mjs';
+import { judgeKinds, judgeModels } from './lib/models.mjs';
+import { judgeAbsolutes } from './lib/absolutes.mjs';
+import { RELEASES_PAGE, judgeApproved, judgeFixed, judgeNumbers, judgeWording } from './lib/releases.mjs';
 import { scriptTag } from './lib/site.mjs';
 import { inputs } from './stage.mjs';
 
@@ -19,8 +20,8 @@ const PRIVATE = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, 'an e-mail address'],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|hf_[A-Za-z0-9]{20,}|AIza[\w-]{30,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{30,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[\w-]{10,})|-----BEGIN [A-Z ]*PRIVATE KEY/, 'something that looks like a key'],
 ];
-const WEAKEN = /spctl|xattr|csrutil|quarantine|disable gatekeeper|turn off gatekeeper|allow apps (?:downloaded )?from anywhere/i;
-const HYPE = /\b(?:revolutionary|game.changing|cutting.edge|world.class|seamless|blazing|#1|best.in.class)\b|\b\d[\d,.]*\+? (?:downloads|users|customers|stars)\b/i;
+export const WEAKEN = /spctl|xattr|csrutil|quarantine|disable gatekeeper|turn off gatekeeper|allow apps (?:downloaded )?from anywhere/i;
+export const HYPE = /\b(?:revolutionary|game.changing|cutting.edge|world.class|seamless|blazing|#1|best.in.class)\b|\b\d[\d,.]*\+? (?:downloads|users|customers|stars)\b/i;
 
 /** files: { path: text }. Returns every problem found. */
 export function judgeSite({ files, site, claims, approved, media = EMPTY, base = site.base }) {
@@ -54,13 +55,13 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
     let rest = html;
     for (const s of scripts) { const tag = scriptTag(base, s, page.early && s === script); need(rest.includes(tag), `${f}: its script is missing`); rest = rest.replace(tag, ''); }
     // One film and one sound, only where data/media.json fills a place. They never start or load by themselves, and a film starts silent.
-    const loops = tags.filter((t) => t.name === 'video' && t.class === 'loop'), film = tags.filter((t) => t.name === 'video' && t.class !== 'loop'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
-    need(allowed || !(film.length + loops.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && loops.length <= (media.loop ? 1 : 0) && sound.length <= 1, `${f}: more than one film or sound`);
+    const alive = tags.filter((t) => t.name === 'canvas' || t.class === 'says'), film = tags.filter((t) => t.name === 'video'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
+    need(allowed || !(film.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && sound.length <= 1, `${f}: more than one film or sound`);
     for (const t of film) need('controls' in t && 'muted' in t && 'playsinline' in t && t.preload === 'none' && t.poster && t['aria-label'] && tags.some((x) => x.name === 'track' && x.kind === 'captions') && /<summary>Read what happens in the film<\/summary>/.test(html), `${f}: film without controls, captions, text or a silent start`);
-    // The loop is seen only after its button was pressed. It is no film: it has no sound, says nothing and is hidden from screen readers.
-    for (const t of loops) need('hidden' in t && 'muted' in t && 'playsinline' in t && t.preload === 'none' && t['aria-hidden'] === 'true' && !('controls' in t) && ids[f].has('hover'), `${f}: the loop must wait, silent and unseen, for its button`);
+    // The living mascot: his drawing and his words are unseen until his script shows them, and hidden from screen readers. The buttons for pause and for silence come with him.
+    need(alive.length === (scripts.includes('alive.mjs') ? 2 : 0) && alive.every((t) => 'hidden' in t && t['aria-hidden'] === 'true') && (!alive.length || ['alive', 'talk'].every((id) => ids[f].has(id))), `${f}: the living mascot must wait unseen, with a button to pause him and one to stop his talking`);
     for (const t of sound) need(t.preload === 'none' && !('controls' in t), `${f}: the sound loads by itself`);
-    need(![...film, ...loops, ...sound].some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
+    need(![...film, ...sound].some((t) => 'autoplay' in t || 'loop' in t), `${f}: plays by itself`);
     need(!/<(?:script|iframe|object|embed|form|style)\b/i.test(rest) && (scripts.length || !/<(?:input|select|textarea)\b/i.test(html)), `${f}: script, form or embedded content`);
     const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)?.[1];
     need(policy === rules(site, media, page), `${f}: content security policy`);
@@ -104,7 +105,8 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
       const t = c.text.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
       for (let i = html.indexOf(t); i >= 0; i = html.indexOf(t, i + 1)) need(/state-planned">Planned<\/span><p>$/.test(html.slice(0, i)) || /^[^<]* <span class="fine">Planned\./.test(html.slice(i)), `${f}: planned, but not labelled: ${c.text}`);
     }
-    need(words.includes('Windows') ? !/Windows[^.]{0,60}(?:is available|download now|out now)/i.test(words) : true, `${f}: Windows is not available`);
+    // Nothing may sound as if there were a Windows version.
+    need(!/Windows[^.]{0,60}(?:is available|download now|out now)|(?:preview|version|download) for Windows/i.test(words), `${f}: Windows is not available`);
   }
   const map = [...(files['sitemap.xml'] ?? '').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   need(map.join() === site.pages.filter((p) => !p.hidden).map((p) => site.origin + base + p.path).join(), 'sitemap.xml: pages');
@@ -114,7 +116,9 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
     need(at.startsWith('RIFF') && at.slice(8, 12) === 'WEBP' && b.length < (f.startsWith('assets/mascot-unfold-') ? 340_000 : 80_000), `${f}: not a WebP picture, or too large`);
     need(!/EXIF|XMP |ICCP/.test(at.slice(0, 64)) && !/<x:xmpmeta|Exif\0\0/.test(at), `${f}: carries notes about its origin`);
   }
-  for (const f of have.filter((x) => x.endsWith('.png'))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); need(text.startsWith('\x89PNG') && text.length < 150_000 && !/tEXt|iTXt|zTXt|eXIf|tIME/.test(text), `${f}: not a PNG picture, too large, or with notes about its origin`); }
+  for (const f of have.filter((x) => x.endsWith('.png'))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); need(text.startsWith('\x89PNG') && text.length < 150_000 && !/tEXt|iTXt|zTXt|eXIf|tIME/.test(text), `${f}: not a PNG picture, too large, or with notes about its origin`);
+    // The number in the name of an icon is its size, and it is small enough for every page.
+    const size = /-icon-(\d+)\.png$/.exec(f); if (size) { const b = Buffer.from(files[f], 'latin1'); need(b.readUInt32BE(16) === Number(size[1]) && b.readUInt32BE(20) === Number(size[1]) && b.length < 20_000, `${f}: another size than its name says, or too large`); } }
   // The large sheets for the motion are loaded by a click only, never by the page itself.
   for (const f of pages) need(!/<(?:img|source|link)\b[^>]*mascot-unfold-/.test(files[f]), `${f}: loads the pictures of the motion at once`);
   for (const p of site.pages.filter((x) => x.hidden)) for (const f of pages) need(!files[f].includes(`href="${base}${p.path}"`) , `${f}: links to the hidden page ${p.path}`);
@@ -122,11 +126,13 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
   for (const f of have.filter((x) => !words.includes(x))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); for (const [r, what] of [PRIVATE[0], PRIVATE[2]]) need(!r.test(text), `${f}: contains ${what}`); }
   for (const f of words) for (const [r, what] of PRIVATE) need(!r.test(files[f]), `${f}: contains ${what}: ${r.exec(files[f])?.[0].slice(0, 40)}`);
   for (const f of have.filter((x) => /\.m?js$/.test(x))) {
+    // alive.mjs may load two scripts of ours later: one so that the first view stays light, and the sounds after a press.
+    const ALIVE = 'assets/alive.mjs', later = "import('./living.mjs')", heard = "import('./sounds.mjs')";
     // The first lines of a script may take functions from other files of ours. Nothing else can be loaded, and nothing further down.
-    const LINE = /import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/[a-z]+\.mjs';\n)*/.exec(text)[0], from = (name) => [...first(files[name] ?? '').matchAll(LINE)].map((m) => `assets/${m[1]}`);
-    need(site.pages.some((p) => allScripts(site, media, p).some((s) => [`assets/${s}`, ...from(`assets/${s}`)].includes(f))), `${f}: a script that no page names`);
-    // The 3D figure may load its model: this one call, and the page's own rules allow only this website.
-    const model = "fetch(slot.dataset.model, { credentials: 'omit', redirect: 'error' })", figure = f === 'assets/figure.mjs' ? files[f].replace(model, '').replace("document.createElement('canvas')", '') : files[f];
+    const LINE = /import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/[a-z]+\.mjs';\n)*/.exec(text)[0], known = (list, name) => { if (!list.has(name) && have.includes(name)) { list.add(name); for (const m of first(files[name]).matchAll(LINE)) known(list, `assets/${m[1]}`); if (name === ALIVE && files[name].includes(later)) known(list, 'assets/living.mjs'); if (name === ALIVE && files[name].includes(heard)) known(list, 'assets/sounds.mjs'); } return list; };
+    need(site.pages.some((p) => allScripts(site, media, p).some((s) => known(new Set(), `assets/${s}`).has(f))), `${f}: a script that no page names`);
+    // The 3D figure and the living mascot may load their model, and he his sounds: these calls and no others, and the page's own rules allow only this website.
+    const model = (from, what = 'model') => `fetch(${from}.dataset.${what}, { credentials: 'omit', redirect: 'error' })`, may = { 'assets/figure.mjs': [model('slot'), "document.createElement('canvas')"], [ALIVE]: [model('canvas'), "document.createElement('canvas')", later, model('canvas', 'sounds'), heard] }[f] ?? [], figure = may.reduce((text, call) => text.replace(call, ''), files[f]);
     const own = first(figure), rest = own.replace(LINE, (l, name) => (have.includes(`assets/${name}`) ? '' : l)) + figure.slice(own.length);
     const code = rest.replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '');
     need(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import|eval|Function|localStorage|sessionStorage|indexedDB|cookie|innerHTML|outerHTML|insertAdjacentHTML|write|open|location)\b|https?:/.test(code), `${f}: may send, store or load something`);
@@ -148,9 +154,9 @@ export function readFolder(folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), at = args.indexOf('--media'), from = at < 0 ? undefined : args.splice(at, 2)[1];
-  const { site, claims, approved, snapshot, models, media, notices } = inputs({ media: from });
+  const { site, claims, approved, snapshot, models, media, notices, rewrite, sources, absolutes, scripts } = inputs({ media: from });
   const folder = path.join(args[0] ?? 'build/site', site.base), files = readFolder(folder);
-  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeSite({ files, site, claims, approved, media }), ...judgeModels(models, claims), ...judgeApproved(snapshot, approved)];
+  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeWording({ files: { ...Object.fromEntries(Object.entries(sources).map(([id, text]) => [`content/${id}.md`, text])), 'data/claims.json': JSON.stringify(claims.claims, null, 1) }, rewrite, claims, notices }), ...judgeAbsolutes({ sources, claims, absolutes }), ...judgeFixed(scripts), ...judgeSite({ files, site, claims, approved, media }), ...judgeModels(models, claims), ...judgeKinds(models), ...judgeApproved(snapshot, approved)];
   const size = Object.keys(files).reduce((n, f) => n + statSync(path.join(folder, f)).size, 0);
   console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address, release data and private data checked. ${models.models.length} models in the catalog.`);
   process.exitCode = bad.length ? 1 : 0;

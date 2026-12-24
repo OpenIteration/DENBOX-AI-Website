@@ -5,11 +5,12 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { readSite } from '../tools/lib/address.mjs';
+import { megabytes } from '../tools/lib/text.mjs';
 import { serve } from '../tools/preview.mjs';
 
 const playwright = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : new URL('tools/x.js', import.meta.url))('playwright');
 const site = readSite(), server = await serve(process.argv[2] ?? 'build/site'), origin = `http://127.0.0.1:${server.address().port}`, home = origin + site.base;
-const { tag, sha256 } = JSON.parse(readFileSync(new URL('../data/approved-releases.json', import.meta.url))).releases[0];
+const { tag, sha256, size } = JSON.parse(readFileSync(new URL('../data/approved-releases.json', import.meta.url))).releases[0];
 const file = new RegExp(`^https://github\\.com/OpenIteration/DENBOX-AI/releases/download/${tag.replaceAll('.', '\\.')}/[\\w.-]+\\.dmg$`);
 let passed = 0, failed = 0;
 const is = (ok, what, seen = '') => { if (ok) passed++; else { failed++; console.log(`  FAIL ${what}${seen ? `: ${seen}` : ''}`); } };
@@ -44,7 +45,7 @@ for (const engine of ['chromium', 'webkit']) {
     is(await verdict('Fits') && await at() === 'model', `${engine} keyboard: the suggestion fits, and the focus is on the changed field`, await at());
     await next('bits'); await next('context'); await next('Get DENBOX AI'); await enter('downloads/');
     await skip(); await next('Developer preview for Mac'); await page.keyboard.press('Enter'); await page.waitForURL(/#/);
-    is(await until('Download the preview for Mac (282 MB)', 3), `${engine} keyboard: Tab reaches the download`, await at());
+    is(await until(`Download the preview for Mac (${megabytes(size)})`, 3), `${engine} keyboard: Tab reaches the download`, await at());
     await download(page, 'keyboard'); is(!wrong.length, `${engine} keyboard: no error, nothing missing, no other website`, wrong.join(' | ').slice(0, 300)); await context.close();
   }
   { // Touch

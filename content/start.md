@@ -1,57 +1,76 @@
 ---
 title: Get started: from first start to first answer
-description: From the first start to the first answer: set up a recommended AI model or use a model folder you already have, and what to do if something stops.
-claims: requirements free-memory unsigned model-hub model-check no-model-code local-chat
+description: From the first start to the first answer: how the app gets an AI model with your first message, how to use a model you already have, and what to do if something stops.
+claims: requirements free-memory unsigned first-message model-hub model-check no-model-code local-chat
 toc: yes
 ---
 # Get started
 
-::lead DENBOX AI is open and asks for an AI model. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.16.4.
+::lead DENBOX AI is open. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.17.0.
 
-::actions [Set up a recommended model](#set-up-a-recommended-model) | [Use a model folder you have](#use-a-model-folder-you-already-have)
+::actions [Just write](#just-write) | [Use a model folder you have](#use-a-model-folder-you-already-have)
 
 ## Before you begin
 
 - You need a Mac with an Apple chip (M1 or later) and macOS 14 or later. [Check yours](page:compatibility#find-out-which-mac-you-have).
-- You need enough free memory for each answer, about 4 GB with the smallest recommended model and about 8 GB with the other two. With 8 GB in all, that may not be enough. [How much is enough](page:fit).
+- You need enough free memory for each answer, about 4 GB with the smallest recommended model and up to 8 GB with the others. With 8 GB in all, that may not be enough. [How much is enough](page:fit).
 - The app is a developer preview. It is not signed with an Apple Developer ID and not notarized by Apple. [Read what that means and how to open it](page:downloads#why-macos-stops-this-app).
-- You need free disk space: about 1.1 GB for the app, {models} for a model, depending on the model, and 2 GB that stay free.
-- You need the internet for the download. After that, chatting works without it.
+- You need free disk space: about 1.1 GB for the app and {models} for a model, depending on the model. The app downloads a model by itself only if 6 GB stay free after it.
+- You need the internet to download the model. After that, chatting works without it.
 
-At the first start you see **Get started with DENBOX AI**. If you closed that window, open **Preferences**, then **Model**. Everything below is there too.
+## Just write
 
-## Set up a recommended model
+The app needs an AI model for its answers, and none is included. You don’t have to look for one.
 
-Choose this if you don’t have a model yet.
+1. Look at the line above the message box. It says which model a message would download, how large it is, and that it comes from Hugging Face. The app chose it by the memory, the graphics chip and the free storage of your Mac.
+2. Type a question, for example: “Explain in three sentences what a tide is.” Opening the app and typing download nothing.
+3. Press **Send**. Now the download starts by itself. Your question stands in the chat, and below it you see how far the download is.
+4. Wait. The app compares every file with its published checksum and asks the model for a test answer. Then it answers your question.
 
-1. Look at **Recommended local AI**. The list below it holds up to three models. The one marked “Suggested” is meant for the memory of your Mac.
-2. Read the line below: the size of the download and the memory the model needs while it answers. The memory is an estimate. [You can calculate it yourself](page:fit).
-3. Press **Download and set up**. The app opens the page **Model** and shows how far it is. With **Pause** and **Resume** you can stop and continue later.
-4. Wait for **Ready**. Before that the app compares every file with the checksum on Hugging Face, loads the model and asks it for a test answer.
-5. Press **Use this model**. The model then has the mark **In use**, and its name stands under **Answering now**.
+The model is free, and you need no account. Nothing of your question goes to Hugging Face.
 
-Do you want a different model? Press **Browse** on the first screen and search under **Browse Hugging Face**. [Ten models compared](page:models#compare-models)
+**Which model is it?** On a Mac with 8 GB of memory it is Qwen3 1.7B, a download of 1.0 GB. From 16 GB on it is usually Qwen3-VL 4B, 3.1 GB, which also reads pictures. If the Mac has fewer than 8 graphics cores or little free storage, the app takes the smaller one. This is a careful rule. We tried these models on one Mac only.
+
+### Stop it, or wait
+
+- **Pause** holds the download until you press **Go on**, also after a restart.
+- **Cancel** ends it. After that nothing is downloaded by itself anymore, not for this question, not for the next ones and not after a restart. Only the button starts a download again.
+
+### When it doesn’t start by itself
+
+The line above the message box then says why. This is so:
+
+- over a phone’s hotspot or another connection that macOS calls expensive, and in Low Data Mode
+- with too little free storage or memory
+- in a temporary chat
+- in safe mode
+- after you pressed **Cancel**, discarded the download or deleted your only model
+- if a model is already on your Mac and only has to be chosen, or the chosen one is out of reach
+
+### Decide first
+
+You can also start with the button above the message box. **Download and start chatting** names the size and gets the same model. **More choices** shows other models with their size, memory and license, and lets you use a model you already have. [Ten models compared](page:models#compare-models)
 
 ## Use a model folder you already have
 
-Choose this if a model in the MLX format is already on your Mac. The folder has to hold the file `config.json` and at least one file that ends in `.safetensors`.
+Choose this if a model is already on your Mac. A folder in the MLX format has to hold the file `config.json` and at least one file that ends in `.safetensors`. A model in the GGUF format is a single file that ends in `.gguf`, or several parts of one in the same folder.
 
-1. Press **Browse** on the first screen, or open **Preferences**, then **Model**.
-2. Press **Check a model folder…** and choose the folder. The app only reads the files. It runs nothing from the folder and sends nothing.
+1. Open **Preferences**, then **Models**.
+2. Press **Check a model folder…** and choose the folder, or the GGUF file. The app only reads it. It runs nothing from the folder and sends nothing.
 3. Read the report. At the top it says **Passed the file checks**, **Can be used, with warnings** or **Cannot be used yet**. Each problem comes with a line that begins with “What to do”.
-4. Press **Use a model folder already on this Mac** and choose the same folder. The app asks the model for a test answer.
+4. Press **Use a model folder already on this Mac** and choose the same again. The app asks the model for a test answer.
 5. When it says **Ready**, press **Use this model**.
 
-The app doesn’t copy the folder. Leave it where it is, or the app won’t find the model anymore. **Remove from list** makes the app forget the folder and deletes nothing in it.
+The app doesn’t copy the model. Leave it where it is, or the app won’t find it anymore. **Remove from list** makes the app forget it and deletes nothing.
 
-## Get your first answer
+Do you use Ollama or LM Studio? You can connect either of them on the same page, and one of its models answers. We have not tried this with the real programs yet.
 
-1. Close Preferences. The line with the name of the model should end with “On this Mac”.
-2. Click the field **Ask anything or describe what you want to make…** and type a question, for example: “Explain in three sentences what a tide is.”
-3. Press **Send**. The first answer takes longer, because the model has to be loaded into memory.
-4. To see that the answer comes from your Mac, turn off Wi-Fi and ask something else.
+## See that it runs on your Mac
 
-A small model makes more mistakes than a large one, and both sound sure of themselves. Check what matters.
+1. The line with the name of the model should end with “On this Mac”.
+2. Turn off Wi-Fi and ask something else. The answer comes all the same.
+
+The first answer takes longer, because the model has to be loaded into memory. A small model makes more mistakes than a large one, and both sound sure of themselves. Check what matters.
 
 [What to try next: an example with a document](page:tour)
 
@@ -59,16 +78,16 @@ A small model makes more mistakes than a large one, and both sound sure of thems
 
 | What you see | What to do |
 | --- | --- |
-| **No AI model chosen** | Open **Preferences**, then **Model**, and press **Use this model** next to a model that is **Ready**. |
-| “Could not check recommendations” | The app didn’t reach Hugging Face. Check your internet connection and press **Retry check**. A model folder on your Mac works without the internet. |
-| “A fresh download needs …” or “Not enough free disk space” | Free up the space it names, or choose a smaller model. |
-| **Paused** or “The connection kept dropping” | Press **Resume**. What was already downloaded is kept. |
-| A file “does not match the checksum” | The app has removed that file. Press **Resume**. If it happens again, choose another model. |
-| **Failed** after the download | Close other apps and press **Check again**. If it fails again, the model may need too much memory. Choose a smaller one. |
+| “No connection at the moment.” | Nothing. The download goes on by itself as soon as there is a connection. |
+| “The download is paused” | Press **Go on**. What was already downloaded is kept. |
+| A line about your phone or Low Data Mode | The app waits for another network and goes on there by itself. If you want it now, press **Go on anyway**. |
+| “there is not enough room to start it” | Close other apps. The app looks again every minute. You can also press **Try again** or take a smaller model. |
+| “This AI model did not pass its test on this Mac.” | Take the smaller model that the app offers, or close other apps and press **Try again**. |
+| A file “does not match the checksum” | The app has removed that file. Press **Go on**. If it happens again, choose another model. |
+| **No AI model chosen** | Open **Preferences**, then **Models**, and press **Use this model** next to a model that is **Ready**. |
 | A line about “GB of free memory” | Your model is all right, but too little memory is free right now. The line says how much is needed and how much there is. [What helps](page:help#it-says-that-a-model-needs-more-memory) |
-| **Cannot be used yet**, with a format such as GGUF | The app can’t run this format. Look for an MLX version of the same model. |
 | **Cannot be used yet**, with missing or damaged files | Download these files again from the page of the model and put them into the same folder. |
 
 Something else? [Help](page:help) has more answers.
 
-::claims model-hub model-check no-model-code
+::claims first-message model-hub model-check no-model-code

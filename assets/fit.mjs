@@ -3,10 +3,15 @@
 // 1 GB is 1,073,741,824 bytes here, as in the app and in "a Mac with 16 GB".
 export const GB = 2 ** 30;
 
-/** The rule of the released app, version 0.16.3: estimate(), conversation() and compatibility() in its models.py. picture and unknown are in GB. */
-export const APP = Object.freeze({ version: '0.16.3', context: 8192, weights: 1.08, work: 1.75, picture: 1.3, unknown: 25, share: 0.8, bytesPerNumber: 2 });
-/** Working space at least, in GB: the least that the whole process used beyond weights and conversation in all measured cases. */
-export const LEAST_WORK = 0.6;
+/**
+ * The rule of the version that this website describes (data/claims.json names it): fit(), estimate() and bare() in its models.py. All in GB, except work for a GGUF file: that and
+ * ggufWeights belong to the engine llama.cpp. ggufContext: what the app reserves at once for a GGUF model if nobody chose less.
+ */
+export const APP = Object.freeze({ context: 8192, weights: 1.08, work: 1.75, leastWork: 0.2, ggufWeights: 1.15, ggufWork: 1.5, ggufContext: 32768, unknown: 25, share: 0.8 });
+/** The app makes a picture at most this many points wide and high before a model looks at it. */
+const PICTURE = 1024;
+/** Kinds of text models for which the engine really keeps only a window of the conversation (WINDOWED in models.py). */
+const WINDOWED = ['cohere2', 'exaone4', 'gemma3_text', 'gemma3n_text', 'gemma4_text', 'gpt_oss', 'llama', 'ministral3', 'olmo3'];
 /** What should stay for macOS and other apps beside a model, in GB: as much as the smallest Mac has altogether. Our choice, nobody measured it. */
 export const LEAST_REST = 8;
 
@@ -22,45 +27,57 @@ export function oneDecimal(x) {
   return Number.isInteger(x * 4) && !Number.isInteger(x * 2) ? (n % 2 ? n + 1 : n) / 10 : Number(x.toFixed(1));
 }
 
-/** Bytes for one number of the conversation, as the app counts: 2 if the publisher says that the model uses 16 bits, else 4. */
-const wide = (a) => ['bfloat16', 'float16'].includes(a.numbers) ? APP.bytesPerNumber : 2 * APP.bytesPerNumber;
-/** Space for one token of the conversation in one layer, in bytes, or null. A key and a value for every head. */
-function perToken(a, bytes = wide(a)) {
-  const head = known(a.headSize) ? a.headSize : known(a.hiddenSize) && known(a.heads) ? Math.floor(a.hiddenSize / a.heads) : 0;
-  return head && known(a.kvHeads) ? 2 * a.kvHeads * head * bytes : null;
-}
-
+const headSize = (a) => known(a.headSize) ? a.headSize : known(a.hiddenSize) && known(a.heads) ? Math.floor(a.hiddenSize / a.heads) : 0;
 /** Whether the app adds the space for a picture. */
 const sees = (model) => ['tested', 'declared'].includes(model.capabilities?.pictures);
 
-/** Exactly the figure the app shows as "Memory while answering". If it cannot work out the size or the conversation, it plans with 25 GB or more. */
-export function appNeed(model, context = APP.context) {
-  const a = model.architecture ?? {}, each = perToken(a);
-  const weights = size(model.downloadBytes) ? model.downloadBytes / GB : 0;
-  const talk = each && known(a.layers) && a.layers <= 1000 && !a.compressedCache ? each * a.layers * context / GB : 0, need = weights * APP.weights + talk + APP.work + (sees(model) ? APP.picture : 0);
-  return oneDecimal(weights && talk ? need : Math.max(APP.unknown, need));
-}
-
-/** Whether the app lets you download the model on a Mac with this much memory, as far as memory is concerned. */
-export const appAllows = (model, memory) => !(appNeed(model) > memory * APP.share);
-
-const headKnown = (a) => known(a.headSize) || (known(a.hiddenSize) && known(a.heads));
-
 /** What an entry does not say and the estimate would need. */
 function gaps(model, a) {
-  return [!size(model.weightBytes) || !size(model.downloadBytes) ? 'weights' : '', !known(a.layers) ? 'layers' : '', !known(a.kvHeads) ? 'kvHeads' : '', !headKnown(a) ? 'headSize' : '', a.compressedCache ? 'compressedCache' : ''].filter(Boolean);
+  return [!size(model.downloadBytes) ? 'weights' : '', !known(a.layers) ? 'layers' : '', !known(a.kvHeads) ? 'kvHeads' : '', !headSize(a) ? 'headSize' : '', a.compressedCache ? 'compressedCache' : ''].filter(Boolean);
 }
 
-function conversation(a, context) {
-  // Key-value heads not stated: anything from one shared by all heads up to one for each head.
-  if (!known(a.kvHeads) && known(a.heads)) return { low: conversation({ ...a, kvHeads: 1 }, context).low, high: conversation({ ...a, kvHeads: a.heads }, context).high };
-  const each = perToken(a);
-  if (!each || !known(a.layers) || a.compressedCache) return { low: 0, high: null };
-  // Layers with a window keep only the last part of the conversation, if the engine makes use of it. The app counts them in full.
-  const spared = known(a.window) && known(a.windowLayers) ? Math.min(a.windowLayers, a.layers) * Math.max(0, context - a.window) : 0;
-  // Where the publisher does not say how large a number is, the app counts double. Most models need only half of that.
-  return { low: perToken(a, APP.bytesPerNumber) * (a.layers * context - spared) / GB, high: each * a.layers * context / GB };
+/**
+ * Space for a conversation of this many tokens: a key and a value for every layer, head and token. What the publisher leaves open makes the
+ * range wider: from one shared key-value head to one for each head, from 2 to 4 bytes for a number, and layers with a window that keep less.
+ */
+function conversation(model, tokens) {
+  const a = model.architecture ?? {}, gguf = model.format === 'GGUF', head = headSize(a), many = known(a.kvHeads) ? a.kvHeads : known(a.heads) ? a.heads : 0;
+  if (!known(a.layers) || a.layers > 1000 || !head || !many || a.compressedCache || (gguf && !known(a.kvHeads))) return { low: 0, high: null };
+  const [small, large] = gguf || ['bfloat16', 'float16'].includes(a.numbers) ? [2, 2] : a.numbers === 'float32' ? [4, 4] : [2, 4], all = a.layers * tokens, short = known(a.window) ? Math.min(a.window, tokens) : tokens;
+  const counted = Number.isInteger(a.windowLayers) && a.windowLayers <= a.layers, least = gguf ? all : counted ? (a.layers - a.windowLayers) * tokens + a.windowLayers * short : a.layers * short;
+  return { low: 2 * (known(a.kvHeads) ? a.kvHeads : 1) * head * small * least / GB, high: 2 * many * head * large * (counted && WINDOWED.includes(a.type) ? least : all) / GB };
 }
+
+/** Space for looking at one picture, with the room it takes in the conversation. */
+function picture(model, tokens) {
+  if (!sees(model)) return { low: 0, high: 0 };
+  const v = model.architecture?.vision ?? {};
+  if (![v.patch, v.hiddenSize, v.heads, v.merge].every(known) || v.patch > PICTURE) return { low: 0, high: null };
+  const parts = Math.floor(PICTURE / v.patch) ** 2, talk = conversation(model, tokens).high, more = conversation(model, tokens + Math.floor(parts / v.merge ** 2)).high;
+  return { low: parts * v.hiddenSize * 2 / GB, high: (parts * v.hiddenSize * 16 + v.heads * parts * parts * 4) / GB + (talk === null ? 0 : more - talk) };
+}
+
+const longest = (model, context) => known(model.architecture?.contextLimit) ? Math.min(context, model.architecture.contextLimit) : context;
+/** The parts of the estimate, each as a range in GB. high is null if nobody can say. */
+function split(model, context) {
+  const tokens = longest(model, context), files = size(model.downloadBytes) ? model.downloadBytes / GB : null, gguf = model.format === 'GGUF', eye = picture(model, tokens);
+  return [
+    { id: 'weights', low: files ?? 0, high: files && files * (gguf ? APP.ggufWeights : APP.weights) },
+    { id: 'conversation', ...conversation(model, tokens) },
+    { id: 'work', low: APP.leastWork + eye.low, high: eye.high === null ? null : space(model) + eye.high },
+  ];
+}
+const total = (parts) => parts.reduce((n, p) => n + (p.high ?? 0), 0);
+const space = (model) => model.format === 'GGUF' ? APP.ggufWork : APP.work;
+
+/** Exactly the figure the app plans with. If it cannot work out a part, it plans with 25 GB, or with more if the known parts alone are more. */
+export function appNeed(model, context = APP.context) {
+  const parts = split(model, context), need = total(parts) + (parts[2].high === null ? space(model) : 0);   // only the picture is not known then
+  return oneDecimal(parts.every((p) => p.high !== null) ? need : Math.max(APP.unknown, need));
+}
+
+/** Whether the app lets you download the model on a Mac with this much memory, as far as memory is concerned. For a GGUF file it leaves the conversation out. */
+export const appAllows = (model, memory) => !((model.format === 'GGUF' ? oneDecimal(split(model, 0).filter((p) => p.id !== 'conversation').reduce((n, p) => n + p.high, 0)) : appNeed(model)) > memory * APP.share);
 
 /**
  * Reads what a person typed. An empty field is unknown, "0" is the number zero, anything unclear is invalid. The three never become each other.
@@ -98,20 +115,15 @@ export function capacity(memory, ceiling) {
  * ceiling: a limit for GPU memory in GB that a person typed. Without it or without the memory: null, not 0.
  * rest: what stays for macOS and other apps, in GB, or null. crowded: it is less than LEAST_REST. The app offers such a model, but an answer needs that much free memory.
  * Returns every part as a range in GB. high is null if nobody can say. missing names what the publisher did not state.
- * app: whether the released app offers the model. It knows nothing of the ceiling. null: the app cannot say either. verdict:
+ * app: whether the released app offers the model. Without PerfLimiter it knows nothing of the ceiling. null: the app cannot say either. verdict:
  *   fits: even the careful upper end, which is the app's own figure, stays within the limit, and enough stays for everything else
  *   tight: only the lower end does, or little stays for everything else
  *   over: not even the lower end does
  *   unknown: the upper end or the limit is not known
  */
 export function estimate({ model, memory, ceiling, context = APP.context }) {
-  const a = model.architecture ?? {}, tokens = known(a.contextLimit) ? Math.min(context, a.contextLimit) : context;
-  const parts = [
-    { id: 'weights', low: size(model.weightBytes) ? model.weightBytes / GB : 0, high: size(model.downloadBytes) ? model.downloadBytes * APP.weights / GB : null },
-    { id: 'conversation', ...conversation(a, tokens) },
-    { id: 'work', low: LEAST_WORK, high: APP.work + (sees(model) ? APP.picture : 0) },
-  ];
-  const low = parts.reduce((n, p) => n + p.low, 0), high = parts.some((p) => p.high === null) ? null : oneDecimal(parts.reduce((n, p) => n + p.high, 0));
+  const a = model.architecture ?? {}, tokens = longest(model, context), parts = split(model, context);
+  const low = parts.reduce((n, p) => n + p.low, 0), high = parts.some((p) => p.high === null) ? null : oneDecimal(total(parts));
   const room = capacity(memory, ceiling), { limit } = room, rest = high === null || room.headroom === null ? null : memory - high, crowded = rest !== null && rest < LEAST_REST;
   const verdict = limit === null ? 'unknown' : low > limit ? 'over' : high === null || !room.sure ? 'unknown' : high > limit || crowded ? 'tight' : 'fits';
   return {
@@ -147,14 +159,14 @@ export function ownModel(typed) {
   const number = (v) => known(v) ? v : 'unknown';
   return {
     name: 'Your model', format, weightBytes: bytes, downloadBytes: bytes, quantization: { label: size(files) ? 'unknown' : `${bits}-bit`, bits: size(files) ? 'unknown' : bits, mixed: size(files) ? 'unknown' : false },
-    architecture: { layers: number(layers), kvHeads: number(kvHeads), headSize: number(headSize) }, capabilities: { pictures: 'unknown' }, denbox: { state: format === 'MLX' ? 'unknown' : 'not-supported' }, own: true, with: (b) => ownModel({ ...typed, bits: b }),
+    architecture: { layers: number(layers), kvHeads: number(kvHeads), headSize: number(headSize) }, capabilities: { pictures: 'unknown' }, denbox: { state: 'unknown' }, own: true, with: (b) => ownModel({ ...typed, bits: b }),
   };
 }
 
 /**
  * One change that makes a model fit which does not, or null. Only what the released app offers then too, so the conversation is never
  * shortened below the length the app plans with: that would change our number, but not its decision.
- *   context: a shorter conversation    bits: a stronger compression    model: a smaller model from others, one the app suggests itself
+ *   context: a shorter conversation    bits: a stronger compression    model: a smaller model from others, one the app suggests itself (all of them are MLX)
  */
 export function change({ model, memory, context = APP.context, others = [] }) {
   const works = (m, tokens) => { const e = estimate({ model: m, memory, context: tokens }); return e.verdict === 'fits' && e.app === true; };
@@ -163,6 +175,6 @@ export function change({ model, memory, context = APP.context, others = [] }) {
   if (shorter) return { kind: 'context', context: shorter };
   const bits = Object.keys(BITS).map(Number).sort((a, b) => b - a).find((b) => b < model.quantization.bits && works(model.own ? model.with(b) : compressed(model, b), context));
   if (bits) return { kind: 'bits', bits };
-  const smaller = others.filter((m) => ['tested', 'recommended'].includes(m.denbox.state) && works(m, context)).sort((a, b) => b.downloadBytes - a.downloadBytes)[0];
+  const smaller = others.filter((m) => m.format === 'MLX' && ['tested', 'recommended'].includes(m.denbox.state) && works(m, context)).sort((a, b) => b.downloadBytes - a.downloadBytes)[0];
   return smaller ? { kind: 'model', model: smaller } : null;
 }

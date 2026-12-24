@@ -1,7 +1,7 @@
 ---
 title: DENBOX AI: private AI on your Mac
 description: DENBOX AI is an app for Macs with Apple silicon. The AI model runs on your Mac, so your chats and documents stay there.
-claims: local-chat requirements unsigned open-source
+claims: local-chat first-message requirements unsigned open-source
 ---
 :::scene awake
 # Private AI that runs on your Mac
@@ -12,7 +12,7 @@ claims: local-chat requirements unsigned open-source
 
 ::ready
 
-?mascot ::fine This is {name}, the DENBOX robot. You won’t find him in the app yet.
+?mascot ::fine This is {name}, the DENBOX robot. You can [chat with him in the app](page:tour#chat-with-a-companion) too.
 :::
 
 :::glance
@@ -20,7 +20,7 @@ Runs on: Macs with Apple silicon, macOS 14 or later
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
 State: Developer preview
-Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/LICENSE)
+Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/LICENSE)
 Windows: There is no version to download
 :::
 
@@ -29,7 +29,7 @@ Windows: There is no version to download
 :::tasks
 ### Choose a model that fits
 state: model-hub
-Every AI model needs memory. The app looks at your Mac, suggests models and shows the size and the estimated memory before you download anything.
+Every AI model needs memory. The app looks at your Mac and picks one that fits. You see its size before anything is downloaded, and you can choose another one.
 
 [How to choose a model](page:models)
 
@@ -51,9 +51,9 @@ The app can press buttons in other apps for you. It asks before it presses or ty
 :::scene folded
 ## What stays private
 
-Your messages are answered by a model on your Mac. Nobody else receives them. The app goes online only for things you ask for, such as downloading a model or searching the web.
+Your messages are answered by a model on your Mac. Nobody else receives them, unless you choose a cloud model or connect another AI program. The app goes online only for things you ask for, such as searching the web. If you send a message before there is a model, the app downloads one. It says so above the message box before you send.
 
-Cloud models exist as an option. They are off until you turn them on, and then your messages do leave your Mac.
+Cloud models exist as an option. They are off until you turn them on. Then the app shows you before each answer what would leave your Mac, and you decide.
 
 [Read what goes online, and when](page:privacy)
 :::
@@ -64,11 +64,11 @@ DENBOX AI is a developer preview. The features above and below are in the versio
 
 ::states
 
-::claims attachments coding-agent backup plan-signed plan-gguf
+::claims attachments coding-agent backup gguf plan-signed
 
 ## Before you download
 
 - You need a Mac with Apple silicon and macOS 14 or later. [Check yours](page:compatibility#find-out-which-mac-you-have).
 - Each answer needs free memory, about 4 GB with the smallest recommended model. With 8 GB in all, that may not be enough. [How much your Mac needs](page:fit).
 - The current file is not signed or notarized by Apple. [Read what that means](page:downloads#why-macos-stops-this-app).
-- No AI model is included. [How to set one up](page:start), and [which ones fit your memory](page:fit).
+- No AI model is included. The app downloads one with your first message, or you choose one yourself. [How that works](page:start), and [which ones fit your memory](page:fit).

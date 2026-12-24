@@ -15,7 +15,7 @@ test('every model has a card with its state, its page and a guide', () => {
   assert.equal(cards.length, models.length);
   models.forEach((m, i) => {
     assert.ok(cards[i].includes(`>${STATES[m.denbox.state]}</span>`), m.id); assert.ok(cards[i].includes(`href="${m.source.url}"`), m.id);
-    assert.match(cards[i], m.denbox.state === 'not-supported' ? /help\/#the-model-is-not-offered-or-says-it-cant-be-used/ : /start\/#set-up-a-recommended-model/);
+    assert.match(cards[i], m.denbox.state === 'not-supported' ? /help\/#the-model-is-not-offered-or-says-it-cant-be-used/ : /start\/#just-write/);
   });
 });
 test('“tested” stands only where the data says so', () => {
@@ -25,11 +25,11 @@ test('“tested” stands only where the data says so', () => {
   });
 });
 test('what is unknown is shown as not known', () => {
-  assert.ok(cards.every((c) => c.includes('Tools: not known')));
+  models.forEach((m, i) => assert.ok(cards[i].includes(`Tools: ${['qwen3-vl-4b-4bit', 'qwen3-0.6b-gguf-q8'].includes(m.id) ? 'tested' : 'not known'}`), m.id));
   assert.match(memory(model('gemma-3-4b-it-4bit')), /^Not known, because the publisher leaves out details\. The app then plans with about 25 GB/);
-  assert.match(memory(model('qwen3-8b-gguf-q4')), /^Not known/); assert.match(memory({ ...model('qwen3-8b-4bit'), downloadBytes: 'unknown' }), /^Not known/);
+  assert.match(memory(model('qwen3-8b-gguf-q4')), /^About 8 GB in the app’s estimate\. That needs a Mac with 16 GB or more/); assert.match(memory(model('deepseek-v2-lite-4bit')), /^Not known/); assert.match(memory({ ...model('qwen3-8b-4bit'), downloadBytes: 'unknown' }), /^Not known/);
   const blank = { ...model('gpt-oss-20b-mxfp4'), license: 'unknown', downloadBytes: 'unknown', weightBytes: 'unknown', quantization: { label: 'unknown', bits: 'unknown', mixed: 'unknown' } };
-  const one = modelCards({ ...given.models, models: [blank] }, (t) => t);
+  const one = modelCards({ ...given.models, models: [blank] }, (t) => t, 'v7.8.9');
   assert.match(one, /<dt>License<\/dt><dd>Not known/); assert.match(one, /<dt>Download<\/dt><dd>Not known/); assert.match(one, /data-size="unknown"/); assert.match(one, /<option value="unknown">Not known/);
   assert.doesNotMatch(one, /NaN|undefined|null|0\.0 GB/);
 });
@@ -39,11 +39,11 @@ test('memory and size', () => {
   assert.deepEqual(['qwen3-1.7b-4bit', 'qwen3-8b-4bit', 'llama-3.3-70b-4bit'].map((id) => sizeOf(model(id))), ['small', 'medium', 'large']);
 });
 test('hostile text in the catalog stays text', () => {
-  const bad = '"><script>alert(1)</script>', one = modelCards({ ...given.models, models: [{ ...model('qwen3-8b-4bit'), name: bad, license: bad, publisher: bad, original: `${bad}/x`, denbox: { ...model('qwen3-8b-4bit').denbox, text: bad } }] }, (t) => t);
+  const bad = '"><script>alert(1)</script>', one = modelCards({ ...given.models, models: [{ ...model('qwen3-8b-4bit'), name: bad, license: bad, publisher: bad, original: `${bad}/x`, denbox: { ...model('qwen3-8b-4bit').denbox, text: bad } }] }, (t) => t, 'v7.8.9');
   assert.doesNotMatch(one, /<script|data-words="[^"]*"[^>]*alert/);
 });
 test('scripts only where they are named, and only what they need', () => {
-  const his = given.site.mascot.shown ? { 'index.html': ['loop.mjs', 'unfold.mjs'], 'tour/index.html': ['figure.mjs'] } : {}, own = { ...his, 'models/index.html': ['models.js'], 'fit/index.html': ['calculator.mjs'], 'help/index.html': ['help.mjs'] };
+  const his = given.site.mascot.shown ? { 'index.html': [...given.media.alive ? ['alive.mjs'] : [], 'unfold.mjs'], 'tour/index.html': ['figure.mjs'] } : {}, own = { ...his, 'models/index.html': ['models.js'], 'fit/index.html': ['calculator.mjs'], 'help/index.html': ['help.mjs'] };
   for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { assert.deepEqual([...text.matchAll(/<script(?:[^>]*src="[^"]*\/([^"]+)")?/g)].map((m) => m[1]).sort(), own[name] ?? [], name); assert.equal(text.includes("script-src 'self'"), name in own, name); }
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
   assert.equal(judge(files), '');

@@ -18,18 +18,19 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | `data/claims.json` | Every statement about the app, with its state and its evidence |
 | `data/experiments.json` | The experiments on the Notebook page: date, version, method, public record |
 | `data/development.json` | Changes that are in no download, for the Versions page only |
-| `data/media.json` | Film, loop, sound, 3D figure and screenshots. Today the loop and the 3D figure are there. An empty place leaves nothing on a page |
+| `data/media.json` | Film, living mascot, sound, 3D figure and screenshots. Today the living mascot and the 3D figure are there. An empty place leaves nothing on a page |
 | `data/project.json` | What the public repositories offer: license, issues, private reporting, guide files |
 | `data/sources.json` | Sentences that rest on other public pages, with the quotation |
 | `data/models.json` | Catalog of models: publisher, license, format, sizes, numbers for the memory estimate, what DENBOX AI did with them. What nobody verified says `unknown` |
 | `data/approved-releases.json` | Releases that were checked one by one for the website |
+| `data/rewrite.json` | Sentences about an older version that have to be written anew. `tools/check.mjs` refuses to pass while one of them is there |
 | `data/releases.json` | Saved copy of the public release data, with the date of the last check |
 | `design/` | Drawings of the mascot that the style page is made from, and `ARTWORK-LICENSE.md`, the notice for his artwork |
-| `assets/` | Styles, icon and pictures. All colors and sizes are in `tokens.css`. A page loads only the scripts it needs: `models.js` filters the list of models, `calculator.mjs` is the calculator, `help.mjs` searches the Help page (`search.mjs` does the comparing), `unfold.mjs` plays the mascot's unfolding on the home page after a click. `motion.mjs` pauses everything that moves or sounds together and knows the simple view. `film.mjs` belongs to the film, `loop.mjs` to the loop in the first picture, `figure.mjs` and `glb.mjs` to the 3D figure. They are published only when `data/media.json` fills their place. `fit.mjs` is the memory estimate, for the calculator and for the build |
+| `assets/` | Styles, icon and pictures. All colors and sizes are in `tokens.css`. A page loads only the scripts it needs: `models.js` filters the list of models, `calculator.mjs` is the calculator, `help.mjs` searches the Help page (`search.mjs` does the comparing), `unfold.mjs` plays the mascot's unfolding on the home page after a click. `motion.mjs` pauses everything that moves or sounds together and knows the simple view. `film.mjs` belongs to the film, `alive.mjs` to the living mascot at the top of the home page (it loads `living.mjs`, his module and his model when he may start, and `sounds.mjs` after a press), `figure.mjs` and `glb.mjs` to the 3D figure. They are published only when `data/media.json` fills their place. `fit.mjs` is the memory estimate, for the calculator and for the build |
 | `tools/`, `test/` | Build, checks and tests. Never published |
 | `test/tools/` | The one outside tool of the tests on GitHub: Playwright 1.66.1, Apache License 2.0, two packages, about 20 MB. It fetches its browsers itself. Not needed to build the website and never published |
 | `docs/FIT.md` | Where every number of the memory estimate comes from |
-| `docs/MEDIA.md` | Places for film, loop, sound, the 3D figure and screenshots: which files they need, and what happens without them |
+| `docs/MEDIA.md` | Places for film, living mascot, sound, the 3D figure and screenshots: which files they need, and what happens without them |
 | `docs/PLAN.md` | Routes, what each page answers, and the rules for the content |
 | `docs/QUALITY.md` | Five quality targets with their checks, and the mascot at thumbnail size |
 
@@ -47,7 +48,7 @@ node tools/development.mjs ../DENBOX-AI            # the changes in data/develop
 node tools/privacy.mjs ../DENBOX-AI                # every server named in the app's code is on its privacy page
 node test/places.mjs                                # film, sound, 3D and pictures with made-up files. Needs WEB_TOOLS as below
 node test/figure.mjs                                # the real 3D figure on the tour: loading, slider, keyboard, everything that can go wrong. Needs WEB_TOOLS as below
-node test/loop.mjs                                  # the loop in the first picture: only by its button, Pause, out of sight, color of its ground. --media test/media takes the made-up files. Needs WEB_TOOLS as below
+node test/alive.mjs                                 # the living mascot at the top: when he starts, Pause, Stop talking, his words cover nothing, when he doesn't come. --media test/media takes a stand-in. Needs WEB_TOOLS as below
 node test/intrusion.mjs                            # hostile text and real intrusions in Chrome and WebKit. Needs WEB_TOOLS as below
 node test/journey.mjs                              # from the home page to the download, by keyboard and by touch. Needs WEB_TOOLS
 node test/audit.mjs                                # every page: Tab key, focus ring, 200% and 400% zoom, large letters, announcements. Needs WEB_TOOLS
@@ -73,9 +74,9 @@ There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use th
 
 1. `node tools/releases.mjs` shows what GitHub offers and what differs from the saved copy.
 2. Read the release and its `BUILD_VERIFICATION.md`. Put the tag, commit, size, checksum and signature first in `data/approved-releases.json`, then run `node tools/enter.mjs`: it writes the commit to `data/claims.json`, `data/models.json` and the workflow of the checks. The pages can be prepared before the image is built. Until every number is there, `tools/check.mjs` names what is missing and fails.
-3. `node tools/releases.mjs --write` saves the new copy. Write down in `data/notices.json` what the version brought, if its release notes have no part “What is new”. Does it replace a version that nobody should use any more? Take that one off the list of approved releases and name it there under `replaced`, with the public notices. It is then never offered again, and the pages tell people who still have it.
+3. `node tools/releases.mjs --write` saves the new copy. Write down in `data/notices.json` what the version brought, if its release notes have no part “What is new”. Does it replace a version that nobody should use any more? Take that one off the list of approved releases and name it there under `replaced`, with the public notices, its day in `published` and an entry in `news`: the Versions page then no longer needs its release page, which may be gone. It is then never offered again, and the pages tell people who still have it.
 4. Go through `data/claims.json` and `data/models.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches.
-5. Run the checks and commit.
+5. Run the checks and commit. `tools/check.mjs` refuses pages that describe a version which `data/releases.json` does not have, so they can't go online before the release.
 
 The website is only built again when somebody publishes it. If that happens after a new preview came out and before these steps are done, there is no download button at all, also none for the release before.
 
@@ -88,7 +89,7 @@ MASCOT=off node tools/stage.mjs                              # builds the versio
 MASCOT=off node tools/check.mjs                              # every check and suite takes it too
 ```
 
-His artwork is `assets/icon.svg`, `assets/mascot-*.webp`, `assets/media/mascot*` and `design/mascot-*`. The version without him needs none of these files, and all its checks pass when they are deleted. His artwork is not under the MIT License: `design/ARTWORK-LICENSE.md` lists every file of it. `test/artwork.test.mjs` fails when a new picture is neither in that list nor known as one without him.
+His artwork is `assets/icon.svg`, `assets/mascot-*.webp`, `assets/mascot-icon-*.png`, `assets/media/mascot*` and `design/mascot-*`. The version without him needs none of these files, and all its checks pass when they are deleted. His artwork is not under the MIT License: `design/ARTWORK-LICENSE.md` lists every file of it. `test/artwork.test.mjs` fails when a new picture is neither in that list nor known as one without him.
 
 ## Publishing
 

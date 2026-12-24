@@ -6,7 +6,7 @@ toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for version 0.16.4, the developer preview.
+::lead Find your question below. All answers are for version 0.17.0, the developer preview.
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -41,7 +41,7 @@ No. You need a Hugging Face account only for cloud models, and for models whose 
 
 ::also choose missing none answer nothing first
 
-The app can’t answer without an AI model, and none is included. Open **Preferences**, then **Model**. Download the recommended one, or choose a folder with a model you already have. [Step by step](page:start).
+The app can’t answer without an AI model, and none is included. Write a message and press **Send**. The line above the message box says which model this downloads and how large it is. When the model is ready, your message is answered. You can also choose a model yourself in **Preferences**, then **Models**. [Step by step](page:start).
 
 ## Downloading a model
 
@@ -51,33 +51,45 @@ The app can’t answer without an AI model, and none is included. Open **Prefere
 
 Here is the short version. [The guide](page:start) has every step, also for a model folder you already have.
 
-1. Open **Preferences**, then **Model**.
-2. Press **Download and set up** next to a recommended model. For another one, type its name into the search field under **Browse Hugging Face** and open it.
+1. Write a message and press **Send**. The app downloads a model that fits your Mac and then answers. It says so before you send.
+2. Do you want another model? Open **Preferences**, then **Models**, press **Open the catalogue** and type its name into the search field.
 3. Look at the download size, the memory and the license. Then press **Download**.
 4. The app checks every file and asks the model a test question. When it says **Ready**, press **Use this model**.
+
+### Why does the app download something by itself?
+
+::also automatic automatically auto download cancel stop data mobile hotspot metered expensive without asking
+
+You sent a message, and there was no model that could answer it. The app says before you send that this starts a download, how large it is and that it comes from Hugging Face. It does this once, and nothing of your message is sent.
+
+Press **Cancel** if you don’t want it. After that nothing is downloaded by itself anymore, also not after a restart. **Pause** holds the download until you press **Go on**.
+
+It never starts by itself over a phone’s hotspot or in Low Data Mode, with too little free storage or memory, or in a temporary chat. [All cases](page:start#when-it-doesnt-start-by-itself)
 
 ### The download stopped
 
 ::also failed fails interrupted stuck resume pause slow internet connection space disk full continue error
 
-Open **Preferences**, then **Model**, and press **Resume**. The app continues where it stopped. Check your internet connection and the free space on your disk. The app wants 2 GB to stay free on top of the model. What has arrived is kept, so you don’t start from zero.
+If the connection was lost, there is nothing to do. The download goes on by itself, also after a restart. If you paused it, press **Go on** above the message box, or **Resume** in **Preferences**, then **Models**.
+
+Otherwise look at the line above the message box. It names the reason, for example too little free space on your disk. What has arrived is kept, so you don’t start from zero.
 
 ### It says a file is wrong
 
 ::also checksum match damaged corrupt failed download verify error
 
-The app compares every file with the checksum on Hugging Face. If they differ, it deletes the file and doesn’t use it. Start the download again. If it happens again, choose another model.
+The app compares every file with its published checksum. If they differ, it deletes the file and doesn’t use it. Start the download again. If it happens again, choose another model.
 
 ### The model is not offered, or says it can’t be used
 
-::also janus deepseek sapiens d1 minicpm opencv gguf unsupported too large big refused missing format ollama approval gated
+::also kind type why is my model refused stopped working janus deepseek sapiens d1 minicpm opencv gguf unsupported too large big refused missing format ollama approval gated
 
 The app shows the reason next to the model. The usual ones are:
 
 - It needs more memory than your Mac can spare. Choose a smaller one.
-- It has a format the app can’t run, such as GGUF.
+- It has a format the app can’t run. It runs MLX and GGUF.
 - It needs its own program code. The app never runs that. Since version 0.16.1 it also refuses such a model if you added it earlier.
-- It needs parts that are not in the app. Since version 0.16.3 that goes for Janus, DeepSeek-VL and other models of the type `multi_modality`, for D1 models of Liquid AI and for Sapiens2.
+- It is of a kind that the app doesn’t run. In version 0.17.0 some kinds of picture models stopped working, because the program code for them comes with limits on its use or without a clear license: {gone}. The app says so and deletes nothing. Among the kinds that work are {works}.
 - Its publisher has to approve you first on Hugging Face.
 
 ## Using the app
@@ -98,13 +110,13 @@ The app shows the reason next to the model. The usual ones are:
 Before every answer the app works out how much memory the chosen model needs. The message says how much that is and how much is free now.
 
 1. Close apps and browser tabs you don’t need. Wait a minute and ask again.
-2. Begin a new chat. A long one needs more memory.
-3. If it keeps happening, choose a smaller model in **Preferences**, then **Model**.
+2. Begin a new chat, or press the button for the memory at the message box and choose a shorter conversation. A long one needs more memory.
+3. If it keeps happening, choose a smaller model in **Preferences**, then **Models**.
 4. Does it name the space on the disk? Then free up at least 5 GB there.
 
 Does it say that the model needs more than your Mac can give? Then closing apps doesn’t help, only a smaller model does. With 8 GB of memory even the smallest recommended one may not find enough. [What fits your Mac](page:fit)
 
-Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, and about 11 GB with Qwen3-VL 4B or Qwen3 8B. That is the memory only. It doesn’t mean that these models can do tasks in Mac apps. If the app can’t work out what a model needs, it asks for 25 GB.
+Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, 9 GB with Qwen3-VL 4B and 11 GB with Qwen3 8B. That is the memory only. It doesn’t mean that these models can do tasks in Mac apps. If the app can’t work out what a model needs, it asks for 25 GB.
 
 ### An answer never finishes
 
@@ -137,7 +149,7 @@ This download has no engine for them, and the app tells you so. Voice chat and m
 
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
 
-Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, for example common password managers and browsers.
+Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. After the update to 0.17.0 macOS asks for both once more. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, among them the common password apps, terminals and browsers.
 
 It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:tour#choose-a-model)
 
@@ -173,7 +185,7 @@ Open it again. Your chats are saved, but the last half second of typing can be l
 
 1. Look at the filter above the list of chats. It may show only some of them. Choose **All chats**.
 2. Open **Archived** and **Trash** in the sidebar. You can restore a chat from both.
-3. Did the app say that your history file was damaged? Then it started with an empty list and kept the old file. It can’t repair that file. If you have a backup, [restore it](#how-do-i-restore-it).
+3. Did the app say that a part of your chats was damaged? It puts what it can read into a new file, marks what is missing, and keeps the damaged file. A text can stand in the wrong message after that. Connections, skills, scheduled tasks and some other things are off until you switch them on again. If nothing could be read, the list is empty. If you have a backup, [restore it](#how-do-i-restore-it).
 
 A temporary chat is different. It is removed when you leave it or quit, and nothing brings it back.
 
@@ -201,23 +213,25 @@ The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer
 
 ::also legal case declaration draft date dates citation citations court decision law wrong invented made up checked verified sources lawyer attorney memorandum chronology contradiction
 
-**No. In 0.16.4 and earlier versions, don’t hand in or sign anything from a legal case before you have compared every date, name, quote and court decision with your own documents.** The AI model can add a detail that stands in none of them, and the app can still show “details checked” or a page number beside it.
+**No. Don’t hand in or sign anything from a legal case before you have compared every date, name, quote and court decision with your own documents.** The app compares dates, numbers, names, quotations and laws in the sentences of the model with the passages they cite, and marks what it doesn’t find there. It doesn’t check whether a sentence means the same as its passage.
 
-- A date can be mixed up from two dates in your papers, or made up.
-- Laws and court decisions can be invented. Look each one up in an official source. This is also true for text under “Retrieved into this case from official sources”.
-- “0 potential discrepancies found” doesn’t mean that there are none. In larger cases the app doesn’t compare every document with every other.
+- The model can overlook something. “0 potential discrepancies found” doesn’t mean that your documents agree. If the app couldn’t compare all of them, the report says which ones.
+- Text from scanned pages can contain wrong letters and digits without a warning.
+- Look up each law and each court decision in an official source. The app can fetch the text of a US regulation, but it can’t look up court decisions.
 
-Did you already hand in or sign something that was made with it? Please check it again, and speak with your lawyer or adviser if something is wrong. The app is not legal advice.
+**Did you make reports or drafts with a version before 0.17.0?** There a date could be mixed up from two dates in your papers, or made up. Laws and court decisions could be invented, also where the text said that details were checked. If you handed in or signed something like that, please check it again. Speak with your lawyer or adviser if something is wrong. The app is not legal advice.
 
 ### I still have an older version
 
-::also 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
-
-**There is no update right now.** [The Mac downloads are paused](page:downloads#the-mac-downloads-are-paused). What is said here about updating is for the time when there is a new version.
+::also 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.16.3 or 0.16.2?** 0.16.4 fixes three security problems: with backups, with pull and push, and with Browse tasks. Please [update](#how-do-i-update-the-app). The questions below are not for you. Like the two versions before it, 0.16.2 also contains parts made by others whose licenses our notes named wrongly or not at all. Did you pass on a copy? Then please pass on 0.16.4 instead. [What was wrong](page:versions#published-versions)
+**You have 0.16.4, 0.16.3 or 0.16.2?** 0.17.0 fixes security problems of all versions before it. Please [update](#how-do-i-update-the-app). The questions below are not for you.
+
+**Did you pass on a copy of an older version?** Then please pass on the newest version instead. All of them contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
+
+The older versions can’t be downloaded any more.
 
 **You have 0.16.0 or 0.16.1?** Make a backup, then [update the app](#how-do-i-update-the-app). Your chats, files, models and settings stay. After that, go through these questions:
 
@@ -245,7 +259,9 @@ Open **Preferences**, then **General**, and choose **Back up chats, files and ca
 
 ::also restore backup recover recovery bring back import
 
-In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups.
+In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups. Connections, plugins, scheduled tasks, cloud answers and some other things are off afterwards, until you switch them on again.
+
+Restore only backups that you made yourself. A backup from someone else also brings their notes and the instructions of their chats, and from then on these work like your own.
 
 ### How do I remove everything?
 

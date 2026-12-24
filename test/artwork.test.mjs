@@ -16,14 +16,6 @@ const WITHOUT_HIM = {
   'assets/share.png': '4018f0717ea3448225efb9501e213bad0b882e55622b700b1c5176d575f44919',
   'design/share.svg': '2fdab9fad7af4d00dade161111bfccd8e1eea3e22b8b7ec865b9d568f74b716c',
   'test/media/film.mp4': 'd2876717bb726610467934e54d80e8b6143f0226cb0aa8a9989f21d5f4f12fc7',
-  'test/media/loop-dark-large.mp4': '797d9f737ec44ce3a35839c934d20dc82f4629a385cf56b657e47df7c2c2ce10',
-  'test/media/loop-dark-large.webm': 'fad28bd7ffc8a57dd1cfe5dd56f75af835b056157a5494a53e688653d8c0e024',
-  'test/media/loop-dark-small.mp4': '537c39d26068d06c2bacd5e49176640544ff64c28ae16d4e886a43c4759fc856',
-  'test/media/loop-dark-small.webm': '6aabb48c15010265aee1924037ad282fb36889f092c6aa780287a3dd6d71eaa1',
-  'test/media/loop-light-large.mp4': '4390ca49b99f71ae0f300d71bbf2c8719655a2fb48893f5e430dc23d92534326',
-  'test/media/loop-light-large.webm': 'c8b08bdd70fc8a97fd5435de4a7d3178095d6f053947125fb2805e3d73bd9fb3',
-  'test/media/loop-light-small.mp4': '0fd574477f43fd73ca7399510fb3efb6cd70ce04d2b2dc8285c462d0002abb33',
-  'test/media/loop-light-small.webm': '4abf423ea314be8709992d336d738d05645a039f2790c51e8607105672eb47be',
   'test/media/poster.webp': 'cb44373ca467cffcc10a7c893503d11115137af7a042bb176f85f8814d460108',
   'test/media/shot-dark.webp': '3ec139238b44fc41ef7518c0aee41f9239f7d6a641d56d50cf32a1fe2d168b20',
   'test/media/shot-light.webp': 'ae02458b18838d5bb825163948686430891c6a5f63467a62099bca01d5108b28',
@@ -44,7 +36,8 @@ function judge(files) {
     if (covered.includes(f)) continue;
     const media = b.includes(0) || /\.(?:svg|png|webp|jpe?g|gif|avif|ico|icns|pdf|mp4|webm|mov|m4a|mp3|wav|glb|gltf|obj|stl|usdz|blend|riv|lottie)$/i.test(f), text = b.includes(0) ? '' : flat(b);
     if (media && WITHOUT_HIM[f] !== hash(b)) bad.push(`${f}: a picture, film, sound or model that nobody has sorted`);
-    if (/mascot|denbo(?!x)/i.test(f) && !/\.test\.mjs$/.test(f)) bad.push(`${f}: has his name and is not listed`);
+    // His module is code. What it draws comes from his model, and that is listed.
+    if (!['assets/denbo.mjs', 'test/media/denbo.mjs'].includes(f) && /mascot|denbo(?!x)/i.test(f) && !/\.test\.mjs$/.test(f)) bad.push(`${f}: has his name and is not listed`);
     if ([...lines].some((l) => text.includes(l))) bad.push(`${f}: has his drawing inside`);
     if (/data:(?:image|model|video)\/[\w.+-]+;base64,[A-Za-z0-9+/]{200}/.test(text)) bad.push(`${f}: has a picture inside`);
   }

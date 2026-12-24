@@ -28,6 +28,6 @@ test('little room beside a model that the app offers is tight, and a suggestion 
   assert.equal(change({ model: model('llama-3.3-70b-4bit'), memory: 36, others: models }).model.id, 'qwen3-8b-4bit');
 });
 test('table and cards name only Macs with room', () => {
-  const t = usualCases(given.models); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(t, /Mac with 16.GB or more/); assert.match(t, /Mac with 64.GB or more/);
+  const t = usualCases(given.models, 'v7.8.9'); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(t, /Mac with 16.GB or more/); assert.match(t, /Mac with 64.GB or more/);
   assert.match(memory(model('gpt-oss-20b-mxfp4')), /That needs a Mac with 24 GB or more/);
 });

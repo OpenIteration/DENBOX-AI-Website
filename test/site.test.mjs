@@ -115,7 +115,7 @@ test('the inspection finds what must not be published', async () => {
   broken(edit('help/index.html', end, '<h1>Two</h1></main>'), /2 <h1>/);
   broken(edit('help/index.html', end, '<p>Run xattr -d first</p></main>'), /switching off protection/);
   broken(edit('help/index.html', end, '<p>10,000 downloads</p></main>'), /count/);
-  broken(edit('index.html', given.claims.claims['plan-gguf'].text, `</p></li></ul><p>${given.claims.claims['plan-gguf'].text}`), /not labelled/);
+  broken(edit('index.html', given.claims.claims['plan-signed'].text, `</p></li></ul><p>${given.claims.claims['plan-signed'].text}`), /not labelled/);
   broken(edit('downloads/index.html', `/releases/download/${given.approved[0].tag}/`, '/releases/download/v0.15.0/'), /not reviewed/);
   broken((f) => { f['downloads/index.html'] = f['downloads/index.html'].replaceAll('not notarized by Apple', 'fine'); }, /no warning/);
   broken((f) => { f['help/index.html'] = f['privacy/index.html']; }, /title also used/);
@@ -127,10 +127,12 @@ test('content mistakes stop the build', async () => {
   await assert.rejects(page('::strange'), /unknown block/); await assert.rejects(page(':::note\nx'), /never closed/); await assert.rejects(page('x', 'title: T'), /description/);
 });
 test('statements need evidence that says so', () => {
-  const one = (c) => judgeClaims({ source: { tag: 'v1' }, states: { available: '', preview: '', planned: '' }, claims: { x: c } }, (f) => (f === 'a.md' ? 'It  runs\non a Mac' : null));
+  const one = (c) => judgeClaims({ source: { tag: 'v1' }, states: { available: '', preview: '', planned: '' }, claims: { x: c } }, (f) => (f === 'a.md' ? 'It  runs\non a Mac' : null), undefined, (word) => (word === 'mac' ? ['b.js'] : []));
   assert.deepEqual(one({ state: 'available', text: 't', evidence: [{ file: 'a.md', says: 'runs on a Mac' }] }), []);
   assert.match(one({ state: 'available', text: 't', evidence: [{ file: 'a.md', says: 'runs on Windows' }] })[0], /does not say/);
-  assert.match(one({ state: 'planned', text: 't', evidence: [{ file: 'a.md', lacks: 'mac' }] })[0], /look again/);
+  assert.match(one({ state: 'planned', text: 't', evidence: [{ lacks: 'mac' }] })[0], /b\.js mentions "mac", look again/);
+  assert.match(one({ state: 'planned', text: 't', evidence: [{ file: 'a.md', lacks: 'linux' }] })[0], /names no file/);
+  assert.deepEqual(one({ state: 'planned', text: 't', evidence: [{ lacks: 'linux' }] }), []);
   assert.match(one({ state: 'available', text: 't', evidence: [{ file: 'b.md' }] })[0], /is not in/);
   assert.match(one({ state: 'done', text: 't', evidence: [] }).join(), /unknown state.*no evidence/);
   assert.match(one({ state: 'preview', text: 't', evidence: [{ file: 'a.md' }] })[0], /name its limit/);
@@ -142,7 +144,8 @@ test('staging writes the site, and refuses to empty a foreign folder', async () 
     const { folder } = await stage({ out, log: () => {} });
     writeFileSync(path.join(folder, 'old.html'), 'x');
     await stage({ out, log: () => {} });
-    assert.deepEqual(judge(readFolder(folder)), []);
+    // What is staged comes from the files of the project.
+    const real = inputs(); assert.deepEqual(judgeSite({ files: readFolder(folder), site: real.site, claims: real.claims, approved: real.approved, media: real.media }), []);
     mkdirSync(path.join(out, 'mine')); writeFileSync(path.join(out, 'mine/keep.txt'), 'x');
     await assert.rejects(stage({ out, base: '/mine/', log: () => {} }), /other files/);
     const server = await serve(out), at = `http://127.0.0.1:${server.address().port}`;

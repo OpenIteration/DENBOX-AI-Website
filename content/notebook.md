@@ -7,7 +7,7 @@ toc: yes
 
 ::lead What we tried, how, and what came out. Every number here is in the public source of the app. All of them come from one Mac, so yours will give others.
 
-None of this was measured again for version 0.16.4. Only how Stop ends a moving slider was measured once more, for 0.16.2. Each experiment names the version it was made with.
+Most of this was not measured again for version 0.17.0. How Stop ends a moving slider was measured once more for 0.16.2. Each experiment names the version it was made with.
 
 ## How fast do two small models answer?
 
@@ -44,4 +44,4 @@ These are ideas, not results. That is why there are no numbers here, and we donâ
 
 ## Where the records are
 
-The [benchmarks](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/docs/BENCHMARKS.md), the [test list](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/docs/TEST_MATRIX.md) and the [known issues](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/docs/KNOWN_ISSUES.md) are kept with the source of the app. They are written for developers.
+The [benchmarks](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/docs/BENCHMARKS.md), the [test list](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/docs/TEST_MATRIX.md) and the [known issues](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/docs/KNOWN_ISSUES.md) are kept with the source of the app. They are written for developers.
