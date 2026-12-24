@@ -137,7 +137,7 @@ This download has no engine for them, and the app tells you so. Voice chat and m
 
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
 
-Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, for example password managers and browsers.
+Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, for example common password managers and browsers.
 
 It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:tour#choose-a-model)
 

@@ -34,7 +34,9 @@ If a message in the name of DENBOX AI asks for one of these, say no and [tell us
 Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:tour#choose-a-model)
 
 - You approve each app before it is read or used.
-- Password managers, terminals, browsers, finance apps and System Settings are off limits.
+- Common password managers, terminals, browsers and finance apps and System Settings are off limits. The app knows them by name, and it doesn’t know every one. If it asks to use such an app, say no.
+- Don’t let it write into a long note or a text with pictures. In 0.16.4 it can lose the part it didn’t read. Undo in that app (⌘Z) can bring it back.
+- Switch both permissions off in System Settings while you don’t need computer use.
 - Things like sending, buying, deleting or signing in are asked about every single time, if the button is in English. In 0.16.4 the app knows the most common English words for this, such as Send, Buy and Delete, but not every wording, and no other language. So don’t allow ordinary buttons for the rest of a task on a page where something can be bought, sent or deleted.
 - For ordinary buttons you can choose to be asked only once per app and task.
 - You type passwords and codes yourself. The app doesn’t fill them in.
