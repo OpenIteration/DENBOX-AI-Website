@@ -101,7 +101,7 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 
 **How to end everything.** Press **Stop**, or Control-Option-Command-period from any app. The app begins no further step, but a click that has already begun can still go out. With **Pause** you can work in the app yourself and then press **Continue**.
 
-**Being asked less often.** For ordinary buttons you can allow the rest of a task at once. For buttons such as Send, Save or Delete the app always asks.
+**Being asked less often.** For ordinary buttons you can allow the rest of a task at once. For buttons named Send, Save or Delete the app always asks. In 0.16.4 it knows such words only in English. On pages in other languages, please don’t use this.
 
 :::note
 **This part is a preview.** It has been tried in a few apps only, and it needs a macOS permission. Leave it off if you don’t want to use it. Everything else keeps working. [Which permissions the app asks for](page:permissions)

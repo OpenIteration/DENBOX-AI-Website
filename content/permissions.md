@@ -35,7 +35,7 @@ Even with the permissions switched on, computer use starts only when you choose 
 
 - You approve each app before it is read or used.
 - Password managers, terminals, browsers, finance apps and System Settings are off limits.
-- Things like sending, buying, deleting or signing in are asked about every single time.
+- Things like sending, buying, deleting or signing in are asked about every single time, if the button is in English. In 0.16.4 the app knows the most common English words for this, such as Send, Buy and Delete, but not every wording, and no other language. So don’t allow ordinary buttons for the rest of a task on a page where something can be bought, sent or deleted.
 - For ordinary buttons you can choose to be asked only once per app and task.
 - You type passwords and codes yourself. The app doesn’t fill them in.
 
