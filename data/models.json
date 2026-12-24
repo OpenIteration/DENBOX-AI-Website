@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "5c8d5638ae576a46f5ae603e0ee8a96c3d148cad",
+  "app": "7a20601a1ee6f075e160e720db054d5fbbedc499",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "models": [
     {
@@ -342,7 +342,7 @@
       "source": { "repo": "Qwen/Qwen3-0.6B-GGUF", "commit": "23749fefcc72300e3a2ad315e1317431b06b590a", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a", "checked": "2026-12-23", "file": "Qwen3-0.6B-Q8_0.gguf" },
       "denbox": {
         "state": "not-supported",
-        "text": "Version 0.16.3 recognizes this format but cannot run it.",
+        "text": "Version 0.16.4 recognizes this format but cannot run it.",
         "evidence": [
           { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
         ]
@@ -379,7 +379,7 @@
       "source": { "repo": "Qwen/Qwen3-8B-GGUF", "commit": "7c41481f57cb95916b40956ab2f0b139b296d974", "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974", "checked": "2026-12-23", "file": "Qwen3-8B-Q4_K_M.gguf" },
       "denbox": {
         "state": "not-supported",
-        "text": "Version 0.16.3 recognizes this format but cannot run it.",
+        "text": "Version 0.16.4 recognizes this format but cannot run it.",
         "evidence": [
           { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
         ]

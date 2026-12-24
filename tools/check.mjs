@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { judgeMarkup } from './lib/markup.mjs';
 import { EMPTY, allScripts, mediaFiles, scriptFiles, policy as rules } from './lib/media.mjs';
 import { judgeModels } from './lib/models.mjs';
-import { RELEASES_PAGE, judgeApproved } from './lib/releases.mjs';
+import { RELEASES_PAGE, judgeApproved, judgeNumbers } from './lib/releases.mjs';
 import { scriptTag } from './lib/site.mjs';
 import { inputs } from './stage.mjs';
 
@@ -148,9 +148,9 @@ export function readFolder(folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), at = args.indexOf('--media'), from = at < 0 ? undefined : args.splice(at, 2)[1];
-  const { site, claims, approved, snapshot, models, media } = inputs({ media: from });
+  const { site, claims, approved, snapshot, models, media, notices } = inputs({ media: from });
   const folder = path.join(args[0] ?? 'build/site', site.base), files = readFolder(folder);
-  const bad = [...judgeSite({ files, site, claims, approved, media }), ...judgeModels(models, claims), ...judgeApproved(snapshot, approved)];
+  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeSite({ files, site, claims, approved, media }), ...judgeModels(models, claims), ...judgeApproved(snapshot, approved)];
   const size = Object.keys(files).reduce((n, f) => n + statSync(path.join(folder, f)).size, 0);
   console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address, release data and private data checked. ${models.models.length} models in the catalog.`);
   process.exitCode = bad.length ? 1 : 0;

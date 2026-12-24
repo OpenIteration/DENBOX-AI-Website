@@ -2,13 +2,13 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app.",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.16.3",
-    "commit": "5c8d5638ae576a46f5ae603e0ee8a96c3d148cad",
+    "tag": "v0.16.4",
+    "commit": "7a20601a1ee6f075e160e720db054d5fbbedc499",
     "checked": "2026-12-23"
   },
   "states": {
-    "available": "In the public download v0.16.3, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
-    "preview": "In the public download v0.16.3, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
+    "available": "In the public download v0.16.4, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
+    "preview": "In the public download v0.16.4, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
     "planned": "Not in any public release. There is no date."
   },
   "claims": {

@@ -116,10 +116,25 @@ export function offer(rel, approved) {
   else {
     if (review.sha256 !== sha256) reasons.push('the checksum differs from the reviewed one');
     if (review.size !== dmg.size) reasons.push('the size differs from the reviewed one');
+    if (review.commit !== rel.commit) reasons.push('the commit differs from the reviewed one');
     if (!rel.prerelease && !(review.signed === true && review.notarized === true)) reasons.push('a stable release must be signed and notarized');
   }
   if (reasons.length) return { ok: false, reasons };
   return { ok: true, reasons, file: { name: want, url: dmg.browser_download_url, size: dmg.size, sha256 }, review };
+}
+
+/** What is still empty or impossible in the list of reviewed releases. A new version is prepared before its image is built, and its numbers come last. */
+export const missingNumbers = (approved) => approved.flatMap((a) => [[HEX40.test(a.commit ?? '') && !/^0+$/.test(a.commit), 'commit'], [HEX64.test(a.sha256 ?? ''), 'sha256'], [Number.isSafeInteger(a.size) && a.size > 1e6, 'size'], [/^\d{4}-\d{2}-\d{2}$/.test(a.reviewed ?? ''), 'reviewed']]
+  .filter(([ok]) => !ok).map(([, k]) => `data/approved-releases.json: ${a.tag}: ${k} is empty or wrong`));
+/** The pages must describe the version they offer, and no sentence may stand without its source. */
+export function judgeNumbers({ approved, claims, notices }) {
+  const [newest] = approved, { tag, commit } = claims.source, bad = missingNumbers(approved);
+  if (!newest) return ['data/approved-releases.json: no release'];
+  if (newest.tag !== tag) bad.push(`data/claims.json: describes ${tag}, but ${newest.tag} is offered`);
+  if (!HEX40.test(commit) || /^0+$/.test(commit) || newest.commit !== commit) bad.push('data/claims.json: not the commit of the offered version, see tools/enter.mjs');
+  for (const p of notices.news[tag] ?? []) for (const c of p.changes) if (!c.evidence?.length || c.evidence.some((e) => !e.file || !e.says)) bad.push(`data/notices.json: no source yet for "${c.text}"`);
+  if (notices.fix && notices.fix.by !== tag) bad.push(`data/notices.json: "fix" belongs to ${notices.fix.by}`);
+  return bad;
 }
 
 /** Every reviewed release has to match the saved copy. Otherwise its button would vanish without a word. A release that nobody has reviewed yet is no problem here. */

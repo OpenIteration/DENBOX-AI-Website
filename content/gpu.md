@@ -39,7 +39,7 @@ PerfLimiter shows which AI apps were opened before the change. It doesn’t quit
 
 ## What is connected, and what is not
 
-**DENBOX AI 0.16.3 doesn’t know this limit.** For a download it plans with 80% of your Mac’s memory, and before an answer it looks at how much memory is free, not at your limit. In the example it offers the model in every case, also where it is tight. A higher limit doesn’t make it offer larger models either. You have to compare the numbers yourself.
+**DENBOX AI 0.16.4 doesn’t know this limit.** For a download it plans with 80% of your Mac’s memory, and before an answer it looks at how much memory is free, not at your limit. In the example it offers the model in every case, also where it is tight. A higher limit doesn’t make it offer larger models either. You have to compare the numbers yourself.
 
 ::claims plan-perflimiter
 
