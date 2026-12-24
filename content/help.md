@@ -197,6 +197,18 @@ Open **Preferences**, then **Diagnostics**, and run the check. You can save a re
 
 The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
 
+### Can I rely on reports and drafts from a legal case?
+
+::also legal case declaration draft date dates citation citations court decision law wrong invented made up checked verified sources lawyer attorney memorandum chronology contradiction
+
+**No. In 0.16.4 and earlier versions, don’t hand in or sign anything from a legal case before you have compared every date, name, quote and court decision with your own documents.** The AI model can add a detail that stands in none of them, and the app can still show “details checked” or a page number beside it.
+
+- A date can be mixed up from two dates in your papers, or made up.
+- Laws and court decisions can be invented. Look each one up in an official source. This is also true for text under “Retrieved into this case from official sources”.
+- “0 potential discrepancies found” doesn’t mean that there are none. In larger cases the app doesn’t compare every document with every other.
+
+Did you already hand in or sign something that was made with it? Please check it again, and speak with your lawyer or adviser if something is wrong. The app is not legal advice.
+
 ### I still have an older version
 
 ::also 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
