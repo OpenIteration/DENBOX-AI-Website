@@ -74,6 +74,7 @@ for (const [engine, type, launch] of engines) {
     for (const [name, url] of pages) {
       const { page: p, context: c } = await open({ viewport: { width: 320, height: 640 } }, url, name);
       is(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${engine}: ${name} fits 320 px (400% zoom)`);
+      const cut = await p.$$eval('main .table', (a) => a.filter((e) => e.checkVisibility() && e.scrollWidth > e.clientWidth).map((e) => `${e.getAttribute('aria-label')}: ${e.scrollWidth - e.clientWidth} px`)); is(!cut.length, `${engine}: ${name}: no table is cut off at 320 px`, cut.join());
       await c.close();
     }
   }
@@ -148,7 +149,7 @@ for (const [engine, type, launch] of engines) {
     const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', text = (s) => page.innerText(`#calculator ${s}`), press = async (...keys) => { for (const k of keys) await page.keyboard.press(k); };
     const at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim()), cell = (id) => text(`#part-${id} td`), asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => asked.push(r.url()));
     is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '2.0 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
-    await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer/.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
+    await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer the model on this Mac\. That doesn’t mean that you get answers: it gives none while less than about 3\.6 GB is free\. With 8 GB or less, don’t count on them\./.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
     await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 4; i++) { await press(tab); order.push(await at()); }
     is(order.join() === 'memory,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
     await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('48 GB'); is(await text('.verdict') === 'Fits' && /80% of 48 GB/.test(await cell('limit')), `${engine}: the unit may be typed too`, await text('.verdict')); await press('Meta+a'); await page.keyboard.type('48 cats'); is(await text('.verdict') === 'Not readable', `${engine}: but not something else`); await press('Meta+a'); await page.keyboard.type('36');

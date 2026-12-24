@@ -1,8 +1,86 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI",
-  "verifiedAt": "2026-12-24T13:26:35.940Z",
+  "verifiedAt": "2026-12-24T19:40:31.845Z",
   "releases": [
+    {
+      "tag_name": "v0.17.1",
+      "name": "DENBOX AI v0.17.1 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-24T19:37:23.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.17.1",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 4773,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/BUILD_VERIFICATION.md",
+          "digest": "sha256:e5fc3f647f1406f24df8bc45eac0edf0dcd1af92031547aba20d191defa1aa29"
+        },
+        {
+          "name": "DENBOX-AI-v0.17.1-macOS-arm64-Developer-Preview.dmg",
+          "size": 253244928,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/DENBOX-AI-v0.17.1-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:9c947a882cd0582346b28877fa56c3686fd61b9a6d466dcefccafaa61067a6c1"
+        },
+        {
+          "name": "DENBOX-AI-v0.17.1-SBOM.cdx.json",
+          "size": 370140,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/DENBOX-AI-v0.17.1-SBOM.cdx.json",
+          "digest": "sha256:fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535"
+        },
+        {
+          "name": "libiconv-1.18.tar.gz",
+          "size": 5822590,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/libiconv-1.18.tar.gz",
+          "digest": "sha256:3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+        },
+        {
+          "name": "lxml-6.2.1.tar.gz",
+          "size": 4483231,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/lxml-6.2.1.tar.gz",
+          "digest": "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 7278,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/RELEASE_NOTES.md",
+          "digest": "sha256:8c955ec68b4c2b7900c6aa454a9c26d1a246e7cda40509135fe397f09b01bda9"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/SHA256SUMS.txt",
+          "digest": "sha256:ccdd4108e9fbbec0187f656417f8164b976f132f81dd8c6fd7efc0dd4baa6141"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 8888,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.17.1/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:24664482c11cda9f15336c0de6f62ad33efed230aa4c08237b92ab4f439116c4"
+        }
+      ],
+      "notes": {
+        "changes": "",
+        "limits": "- Connect only programs you trust, and read a command before you allow it. Open only the folder you want to work on, not your whole home folder.\n- A server made of several files that lies in your home folder still cannot be connected. Servers started with npx or uvx and those that come as a plugin work.\n- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Tried on one Mac only (M4 Max, 48 GB, macOS 27), and without a real model on GitHub's Macs with macOS 15. Not tried on macOS 14.\n- The engine for GGUF models is new. Before a release it is asked a few easy questions with a small real model on GitHub's Mac, which may use only its processor. It has not been tried on the graphics chip of a person's Mac.\n- When memory is short, DENBOX also refuses answers of a cloud model or of another computer, although they need little here. Close other apps and try again.\n- Text read from scans can miss or confuse single letters and digits without a warning.\n- Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download. The app says so.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/docs/KNOWN_ISSUES.md"
+      },
+      "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
+      "checksums": {
+        "DENBOX-AI-v0.17.1-macOS-arm64-Developer-Preview.dmg": "9c947a882cd0582346b28877fa56c3686fd61b9a6d466dcefccafaa61067a6c1",
+        "DENBOX-AI-v0.17.1-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
+        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
+        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      },
+      "servedSize": 253244928
+    },
     {
       "tag_name": "v0.17.0",
       "name": "DENBOX AI v0.17.0 — Developer Preview (Unsigned / Not Notarized)",
@@ -71,15 +149,7 @@
       "notes": {
         "changes": "**The start**\n- Write your first message and send it. DENBOX picks a free AI model that suits your Mac, downloads it once from Hugging Face (about 1 to 3 GB), checks it,\n  and then answers. The line above the message box tells you before you send: which model, how large, from where.\n- Or press the one button, **Download and start chatting**. It does the same.\n- You see the progress and can press **Pause** or **Cancel** at any time. After Cancel, or when you discard the download or delete your only model, nothing starts by itself any more; the button stays.\n- It never starts by itself over a phone's hotspot, in Low Data Mode, or when your Mac has too little storage or memory. Then it tells you why.\n- Your question waits in the chat and is answered when the model is ready, also after a lost connection or a restart.\n- After that, chatting works without internet, and what you write is answered on your Mac.\n\n**Denbo**\n- A small yellow robot who lives on the start page. He unfolds from his cube, breathes, looks at the pointer, and answers a click, a stroke or the space bar.\n- Now and then he says something short. These are fixed sentences; no AI model writes them, and nothing about you is kept for them.\n- He learns only that a key was pressed, never which one, and how far your text goes, never what it says. He has no camera and no microphone.\n- Too much? Preferences → Characters: Calm or Still, no sentences, or hidden. His small sounds are off until you switch them on. With Reduce motion or Battery saver he stands still.\n- You can also chat with him and choose how he behaves and speaks.\n- He is the app's icon now, in the Dock and in Finder. It is the same DENBOX AI as before, with everything it could do; only the picture is new.\n- He changes the tone of the answers and nothing else. He is never used in legal cases.\n\n**More models**\n- DENBOX now also runs GGUF models, from the catalogue in the app or from a file you have. Ollama and LM Studio can be connected if you use them.\n- For each model you see whether it should fit your Mac and what it really passed in a test here.\n- DENBOX asks for the memory your model needs, and not for 25 GB before every answer.\n\n**More say for you**\n- Before anything goes to a cloud model, you see the exact text and decide, every time. Legal cases, Knowledge, agent reports and spoken words are never sent.\n- In a task in other apps, click or type there, and the agent pauses until you say go on.\n- Under a report of the agent stands what DENBOX itself recorded, because an AI model can claim things that did not happen.\n- Help works without a model and without internet (⌘?). There is a new look by day and by night, and everything can be made larger, up to 200%.",
         "limits": "- Connected programs run in a sandbox, but they can still see the start settings of other programs that run at the same moment, which may include a password you gave to another connection. Connect only programs you trust.\n- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Tried on one Mac only (M4 Max, 48 GB, macOS 27), and without a real model on GitHub's Macs with macOS 15. Not tried on macOS 14.\n- The engine for GGUF models is new. Before a release it is asked a few easy questions with a small real model on GitHub's Mac, which may use only its processor. It has not been tried on the graphics chip of a person's Mac.\n- When memory is short, DENBOX also refuses answers of a cloud model or of another computer, although they need little here. Close other apps and try again.\n- Text read from scans can miss or confuse single letters and digits without a warning.\n- Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download. The app says so.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/docs/KNOWN_ISSUES.md"
-      },
-      "commit": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
-      "checksums": {
-        "DENBOX-AI-v0.17.0-macOS-arm64-Developer-Preview.dmg": "f7d2afc0bef23ecab1a74730730cefe5221e2a65ce21a550a359eeb42f364907",
-        "DENBOX-AI-v0.17.0-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
-        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
-        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
-      },
-      "servedSize": 253249024
+      }
     }
   ]
 }

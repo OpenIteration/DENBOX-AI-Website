@@ -6,7 +6,7 @@ toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for version 0.17.0, the developer preview.
+::lead Find your question below. All answers are for version 0.17.1, the developer preview.
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -89,7 +89,7 @@ The app shows the reason next to the model. The usual ones are:
 - It needs more memory than your Mac can spare. Choose a smaller one.
 - It has a format the app can’t run. It runs MLX and GGUF.
 - It needs its own program code. The app never runs that. Since version 0.16.1 it also refuses such a model if you added it earlier.
-- It is of a kind that the app doesn’t run. In version 0.17.0 some kinds of picture models stopped working, because the program code for them comes with limits on its use or without a clear license: {gone}. The app says so and deletes nothing. Among the kinds that work are {works}.
+- It is of a kind that the app doesn’t run. Since version 0.17 some kinds of picture models no longer work, because the program code for them comes with limits on its use or without a clear license: {gone}. The app says so and deletes nothing. Among the kinds that work are {works}.
 - Its publisher has to approve you first on Hugging Face.
 
 ## Using the app
@@ -149,7 +149,7 @@ This download has no engine for them, and the app tells you so. Voice chat and m
 
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
 
-Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. After the update to 0.17.0 macOS asks for both once more. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, among them the common password apps, terminals and browsers.
+Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. After an update from 0.16 macOS asks for both once more. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, among them the common password apps, terminals and browsers.
 
 It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:tour#choose-a-model)
 
@@ -169,6 +169,8 @@ You don’t need any of them for chatting or for documents. [What each permissio
 
 Press **Stop** in the chat, or Control-Option-Command-period from any app. The app begins no further step.
 
+**The shortcut depends on your keyboard.** It works where an English or German keyboard has the period. On French, Belgian, Turkish Q and Dvorak keyboards that key has another sign. Use the **Stop** button there. You find it in the chat and in the blue bar.
+
 What has already begun is different. A click that is under way can still go out, and a step on a web page can still finish. If a slider is moving in another app, Stop cuts the movement off.
 
 ## When something breaks
@@ -187,7 +189,7 @@ Open it again. Your chats are saved, but the last half second of typing can be l
 2. Open **Archived** and **Trash** in the sidebar. You can restore a chat from both.
 3. Did the app say that a part of your chats was damaged? It puts what it can read into a new file, marks what is missing, and keeps the damaged file. A text can stand in the wrong message after that. Connections, skills, scheduled tasks and some other things are off until you switch them on again. If nothing could be read, the list is empty. If you have a backup, [restore it](#how-do-i-restore-it).
 
-A temporary chat is different. It is removed when you leave it or quit, and nothing brings it back.
+A temporary chat is different. It is removed when you leave it or quit, and the app can’t bring it back. But while it is open, it is stored on this Mac. A Time Machine backup made in that time can keep it.
 
 ### What is the safe mode?
 
@@ -209,6 +211,8 @@ Open **Preferences**, then **Diagnostics**, and run the check. You can save a re
 
 The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
 
+macOS will probably block the new copy again, because Apple has not checked it either. Press **Open Anyway** as you did the first time. [All steps](page:downloads#install-the-preview)
+
 ### Can I rely on reports and drafts from a legal case?
 
 ::also legal case declaration draft date dates citation citations court decision law wrong invented made up checked verified sources lawyer attorney memorandum chronology contradiction
@@ -219,21 +223,38 @@ The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer
 - Text from scanned pages can contain wrong letters and digits without a warning.
 - Look up each law and each court decision in an official source. The app can fetch the text of a US regulation, but it can’t look up court decisions.
 
-**Did you make reports or drafts with a version before 0.17.0?** There a date could be mixed up from two dates in your papers, or made up. Laws and court decisions could be invented, also where the text said that details were checked. If you handed in or signed something like that, please check it again. Speak with your lawyer or adviser if something is wrong. The app is not legal advice.
+**Did you make reports or drafts with version 0.16 or older?** There a date could be mixed up from two dates in your papers, or made up. Laws and court decisions could be invented, also where the text said that details were checked. If you handed in or signed something like that, please check it again. Speak with your lawyer or adviser if something is wrong. The app is not legal advice.
 
 ### I still have an older version
 
-::also 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+::also 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.16.4, 0.16.3 or 0.16.2?** 0.17.0 fixes security problems of all versions before it. Please [update](#how-do-i-update-the-app). The questions below are not for you.
+**You have 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.17.1 fixes security problems of all versions before it. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
-**Did you pass on a copy of an older version?** Then please pass on the newest version instead. All of them contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
+**Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 
-The older versions can’t be downloaded any more.
+0.16.0 to 0.16.4 can’t be downloaded any more.
 
-**You have 0.16.0 or 0.16.1?** Make a backup, then [update the app](#how-do-i-update-the-app). Your chats, files, models and settings stay. After that, go through these questions:
+**You have any version before 0.17.1?**
+
+1. Did you connect a program that you don’t fully trust, or allow the agent a command that you don’t fully trust? It could learn more about other programs on this Mac than it should, or get past other limits set for it. In some projects it could reach the data of DENBOX AI, with your chats. If another connection had a password at that time, please change that password.
+
+**You have 0.16.0 to 0.16.4?**
+
+1. Did you connect such a program or allow such a command? It could also change settings of other apps. Remove connections you don’t know. If an app behaves differently than before, look through its settings.
+2. Did you agree to a long command, a tool call or a change of a file? The question could leave out a part without saying so. If the project, page or tool came from someone you don’t fully trust, look through what was changed there.
+3. Did you allow the agent all ordinary buttons for the rest of a task? It could press some that do more than show something, without asking. If you were signed in there, look through what was sent, ordered, changed or deleted.
+4. Did you delete a chat, a document or a legal case? The next new one could get what belonged to it, and an assistant could answer from a document that you never gave it. Keep that in mind when you read such answers.
+
+**You have 0.16.0 to 0.16.3?**
+
+1. Did you restore a backup that you did not make yourself? It could change more than your chats, and even run a program. If you don’t fully trust the person it came from, look through your connections, plugins, scheduled tasks and the folders on the **Code** page. Treat this Mac as possibly changed by a stranger’s program.
+2. Did you pull or push on the **Code** page, in a project from someone you don’t fully trust? It could run a program or pass on your sign-in for the Git server. Make a new token or password at your Git server. Treat this Mac as possibly changed by a stranger’s program.
+3. Did you allow a website in a Browse task? The task could open links and send some forms there without asking you. If you were signed in there, look through what was ordered, confirmed or changed.
+
+**You have 0.16.0 or 0.16.1?** Make a backup, then [update the app](#how-do-i-update-the-app). Your chats, files, models and settings stay. After that, go through the questions above and these too:
 
 1. Did you approve commands of the coding agent in a project, or let a connected tool change one? The update doesn’t clean a project that was changed before. If you don’t fully trust where the project, a document or the tool came from, don’t go on in that folder. Get a fresh copy from its source and take over only your own files. Change passwords and keys that were in it. If you saw something you can’t explain, check this Mac too. More is in [the notice about commands](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr).
 2. Did you drop a web page file (`.html`) from someone else on the preview beside a chat, and did the window then show a strange page or stay empty? If you don’t trust the file, check this Mac and change important passwords. More is in [the notice about dropped files](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf).
@@ -245,7 +266,7 @@ These are only for people who had version 0.16.0:
 2. Did you use a cloud model in a chat that had a legal case, Knowledge, files, spoken words or a report of the agent in it? Then read [the notice about cloud models](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-m265-3jxg-w9wc). What was sent can’t be called back.
 3. Did you use **Remove data from this Mac…**? Some things stayed behind. Do it once more in the new version.
 
-**You can’t update yet?** Until then, approve no commands in projects from others. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
+**You can’t update yet?** Until then, approve no commands in projects from others, and don’t pull or push there. Connect no program that you don’t fully trust. Restore only backups that you made yourself. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
 
 If you know someone else with 0.16.0 or 0.16.1, please tell them.
 

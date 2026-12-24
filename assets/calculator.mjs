@@ -43,7 +43,7 @@ function notes({ mine, model, memory }, e) {
   if (model.denbox.state === 'not-supported') return ['The numbers below only say how much memory such a model takes elsewhere, roughly.'];
   // What the person has not typed is not missing in the app, which reads the files of the model.
   const guess = e.high === null && !mine; if (guess) list.push(`When details are missing, the app plans with at least ${APP.unknown} GB.`);
-  if (memory !== null && e.app !== null && e.verdict !== 'fits' && !(mine && e.high === null)) list.push(!e.app ? 'The app doesn’t offer the model for download on this Mac.' : e.high === null || e.high <= e.limit ? 'The app does offer the model on this Mac.' : 'The app may still offer the model, because it plans with a shorter conversation.');
+  if (memory !== null && e.app !== null && e.verdict !== 'fits' && !(mine && e.high === null)) list.push(!e.app ? 'The app doesn’t offer the model for download on this Mac.' : e.high === null || e.high <= e.limit ? `The app does offer the model on this Mac. That doesn’t mean that you get answers${e.high === null ? '.' : `: it gives none while less than about ${e.high.toFixed(1)} GB is free.`}${memory <= 8 ? ' With 8 GB or less, don’t count on them.' : ''}` : 'The app may still offer the model, because it plans with a shorter conversation.');
   if (model.calculated && e.high !== null) list.push('The size with this compression is calculated. We don’t know whether somebody published such a version.');
   if (mine) list.push('Whether the app can run this kind of model is not known here. The app checks that before it downloads anything.');
   if (e.shortened) list.push(`This model can’t look back further than ${grouped(e.context)} tokens, so we count only those.`);

@@ -54,6 +54,6 @@ In the app, **Preferences**, then **Setup** shows what is switched on right now.
 
 ## A switch is on, but nothing happens
 
-After some updates macOS treats the helper as a new program. The update to 0.17.0 is one of them: macOS asks for both permissions once more when you next use a task in Mac apps. Chats and documents need neither of them.
+After some updates macOS treats the helper as a new program. An update from 0.16 is one of them: macOS asks for both permissions once more when you next use a task in Mac apps. Chats and documents need neither of them.
 
 If a switch is already on but does nothing, select the old **DENBOX Control** entry, remove it with the minus button, and allow it again when the app asks.
