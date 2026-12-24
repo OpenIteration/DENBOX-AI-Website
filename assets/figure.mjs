@@ -122,8 +122,8 @@ for (const s of slots) {
   button.addEventListener('click', () => show(s)); resized.observe(look);
   folds.addEventListener('input', () => { if (shown === s) { run++; moving = waiting = false; fold = folds.value / 100; draw(); } });
   turns.addEventListener('input', () => { if (shown === s) { setAngle(Number(turns.value)); draw(); } });
-  // One finger or the mouse turns him from side to side. Up and down stays with the page: the style sheet leaves it to the browser, which then ends the drag here.
-  look.addEventListener('pointerdown', (e) => { if (shown === s && e.isPrimary && e.button === 0) { hold = { x: e.clientX, from: angle }; look.setPointerCapture(e.pointerId); look.classList.add('held'); } });
+  // One finger or the mouse turns him from side to side. Up and down and two fingers stay with the page: the style sheet leaves them to the browser, which then ends the drag here. A second finger ends it at once.
+  look.addEventListener('pointerdown', (e) => { if (!e.isPrimary) { hold = null; look.classList.remove('held'); } else if (shown === s && e.button === 0) { hold = { x: e.clientX, from: angle }; look.setPointerCapture(e.pointerId); look.classList.add('held'); } });
   look.addEventListener('pointermove', (e) => { if (hold && e.isPrimary && shown === s) { setAngle(hold.from + (e.clientX - hold.x) * 0.6); draw(); } });
   for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) look.addEventListener(end, () => { hold = null; look.classList.remove('held'); });
   // Out of sight he is simply unfolded.

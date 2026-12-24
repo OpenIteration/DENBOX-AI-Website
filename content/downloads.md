@@ -6,7 +6,7 @@ toc: yes
 ---
 # Downloads
 
-::lead DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download.
+::lead DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download, and it doesn’t run on iPhone, iPad or Android.
 
 ::outdated
 
@@ -51,7 +51,7 @@ The app is open? Then [set up a model and get your first answer](page:start).
 ## What you get
 
 - The app takes about 1.1 GB of disk space.
-- No AI model is included. The app downloads one that fits your Mac [with your first message](page:start), or you [choose one yourself](page:models). It takes {models} more, depending on the model.
+- No AI model is included. The app downloads one that fits your Mac [with your first message](page:start), or you [choose one yourself](page:models). It takes {models} more, depending on the model, and every model download has to leave 6 GB free after it.
 - There is no engine for voice, recordings, video or making pictures in this file, and no decoder for sound and video.
 - DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
 - The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/THIRD_PARTY_NOTICES.md) names them.

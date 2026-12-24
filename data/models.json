@@ -74,6 +74,7 @@
       "capabilities": { "text": "tested", "pictures": "no", "tools": "unknown" },
       "source": { "repo": "mlx-community/Qwen3-1.7B-4bit", "commit": "3b1b1768f8f8cf8351c712464f906e86c2b8269e", "url": "https://huggingface.co/mlx-community/Qwen3-1.7B-4bit/tree/3b1b1768f8f8cf8351c712464f906e86c2b8269e", "checked": "2026-12-23" },
       "denbox": {
+        "first": true,
         "state": "tested",
         "text": "Downloaded in the app and used for answers with app version 0.10.0. The app suggests it for Macs with 8 GB, but there it may not find enough free memory for an answer.",
         "test": {
@@ -121,6 +122,7 @@
       "capabilities": { "text": "tested", "pictures": "tested", "tools": "tested" },
       "source": { "repo": "mlx-community/Qwen3-VL-4B-Instruct-4bit", "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "url": "https://huggingface.co/mlx-community/Qwen3-VL-4B-Instruct-4bit/tree/2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "checked": "2026-12-23" },
       "denbox": {
+        "first": true,
         "state": "tested",
         "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. The app suggests it for Macs with 16 GB or more.",
         "test": {

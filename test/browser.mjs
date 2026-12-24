@@ -140,7 +140,7 @@ for (const [engine, type, launch] of engines) {
     is((await names()).length === total && !(await page.isVisible('#no-model')) && await at() === 'search', `${engine}: reset shows all and the focus is in the search field`, await at());
     await page.keyboard.type('OPENAI apache'); is((await names()).join() === 'gpt-oss 20B MLX, 4-bit', `${engine}: several words, any case`, (await names()).join());
     is(requests === 0 && !errors.length, `${engine}: filtering asks no server`, `${requests} ${errors.join()}`);
-    await page.click('.model:not([hidden]) a >> nth=0'); is(page.url() === base + 'start/#just-write', `${engine}: the card leads to the setup guide`, page.url());
+    await page.click('.model:not([hidden]) a >> nth=0'); is(page.url() === base + 'help/#set-up-a-model', `${engine}: the card of a model that is chosen by name leads to the steps for that`, page.url());
     await page.goBack(); const back = await names(), typed = await page.inputValue('#model-filter input'); is(typed ? back.length === 1 : back.length === total, `${engine}: after going back the list matches the field`, `${typed} ${back.length}`);
     await context.close();
   }

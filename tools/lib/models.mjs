@@ -115,6 +115,8 @@ export function judgeModels(catalog, claims) {
     need(['tested', 'recommended', 'not-supported', UNKNOWN].includes(d.state), `state ${d.state}`); need(d.text, 'no sentence about DENBOX AI');
     if (d.state !== UNKNOWN) need(proof.length, `"${d.state}" without a sentence from the app's files`);
     need((d.state === 'tested') === Boolean(d.test), 'a test record belongs to "tested" and to nothing else');
+    // "first": the app may download this model by itself, so its card may lead to the steps that begin with a message.
+    need(d.first === undefined || (d.first === true && d.state === 'tested' && m.format === 'MLX'), 'first is true, for a tested MLX model, or left out');
     if (d.test) {
       for (const k of ['app', 'mac', 'day', 'commit']) need(d.test[k], `test without ${k}`);
       need(d.test.commit === UNKNOWN || d.test.commit === s.commit, 'tested with other files than the ones listed');

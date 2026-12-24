@@ -23,6 +23,13 @@ test('every pair of colours is readable, light and dark', () => {
 test('colours stand in one place only', () => {
   assert.doesNotMatch(given.assets['site.css'].replace(/(?:mask|background)-image:[^;]*;/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
 });
+test('every slider has our own handle and track: those of the browser are too pale on the light page', () => {
+  const styles = files['assets/site.css'], sliders = Object.values(files).filter((f) => typeof f === 'string').flatMap((f) => [...f.matchAll(/<input[^>]*type="range"/g)]);
+  assert.ok(sliders.length, 'the calculator has a slider');
+  assert.match(files['fit/index.html'], /class="fields"[^]*?type="range"/);
+  for (const part of ['', '::-webkit-slider-runnable-track', '::-webkit-slider-thumb', '::-moz-range-track', '::-moz-range-thumb']) assert.ok(styles.includes(`:is(.knobs input, .fields [type="range"])${part} {`), part || 'the slider');
+  assert.doesNotMatch(styles, /\[type="range"\][^{]*\{[^}]*accent-color/);
+});
 test('at most one yellow action on a page', async () => {
   for (const [name, html] of Object.entries(files).filter(([n]) => n.endsWith('.html') && n !== 'style/index.html')) assert.ok((html.match(/class="button"/g) ?? []).length <= 1, name);
 });

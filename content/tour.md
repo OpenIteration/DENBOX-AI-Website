@@ -99,7 +99,7 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 
 **What a no does in the app.** The step isn’t done, and the app doesn’t ask for it again in this task. If you write under **What should change? (optional)** what you want instead, it can come back with a different proposal. The task itself may go on with other steps, and the app asks before them too.
 
-**How to end everything.** Press **Stop**, or Control-Option-Command-period from any app. The app begins no further step, but a click that has already begun can still go out. On French, Belgian, Turkish Q and Dvorak keyboards the shortcut doesn’t work this way, so use the button there. With **Pause** you can work in the app yourself and then press **Continue**.
+**How to end everything.** Press **Stop**. While such a task runs, Control-Option-Command-period also works from any app. The app begins no further step, but a click that has already begun can still go out. On French, Belgian, Turkish Q and Dvorak keyboards the shortcut doesn’t work this way, so use the button there. With **Pause** you can work in the app yourself and then press **Continue**.
 
 **Being asked less often.** You can allow showing, hiding, sorting and selecting for the rest of a task at once. For sending, buying, deleting and the like the app always asks, and also for a button whose name it doesn’t understand. It goes by the names of the buttons and doesn’t notice a false one. So allow only websites and apps you trust. The common password apps, terminals and browsers are off limits.
 

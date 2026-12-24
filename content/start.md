@@ -15,7 +15,7 @@ toc: yes
 - You need a Mac with an Apple chip (M1 or later) and macOS 14 or later. [Check yours](page:compatibility#find-out-which-mac-you-have).
 - You need enough free memory for each answer, about 4 GB with the smallest recommended model and up to 8 GB with the others. With 8 GB in all, that may not be enough. [How much is enough](page:fit).
 - The app is a developer preview. It is not signed with an Apple Developer ID and not notarized by Apple. [Read what that means and how to open it](page:downloads#why-macos-stops-this-app).
-- You need free disk space: about 1.1 GB for the app and {models} for a model, depending on the model. The app downloads a model by itself only if 6 GB stay free after it.
+- You need free disk space: about 1.1 GB for the app and {models} for a model, depending on the model. Every model download, by itself or by a button, has to leave 6 GB free. For Qwen3 1.7B that is about 7 GB of free space, for Qwen3-VL 4B about 9 GB.
 - You need the internet to download the model. After that, chatting works without it.
 
 ## Just write
@@ -29,7 +29,7 @@ The app needs an AI model for its answers, and none is included. You don’t hav
 
 The model is free, and you need no account. Nothing of your question goes to Hugging Face.
 
-**Which model is it?** On a Mac with 8 GB of memory it is Qwen3 1.7B, a download of 1.0 GB. From 16 GB on it is usually Qwen3-VL 4B, 3.1 GB, which also reads pictures. If the Mac has fewer than 8 graphics cores or little free storage, the app takes the smaller one. This is a careful rule. We tried these models on one Mac only.
+**Which model is it?** On a Mac with 8 GB of memory it is Qwen3 1.7B, a download of 1.0 GB. From 16 GB on it is usually Qwen3-VL 4B, 3.1 GB, which also reads pictures. If the Mac has fewer than 8 graphics cores or little free storage, the app takes the smaller one. This is a careful rule. We tried these models on one Mac only. Do you want the other one? [Get it from the catalogue by its name](page:help#set-up-a-model).
 
 ### Stop it, or wait
 

@@ -16,7 +16,7 @@ claims: local-chat first-message requirements unsigned open-source
 :::
 
 :::glance
-Runs on: Macs with Apple silicon, macOS 14 or later
+Runs on: Macs with Apple silicon, macOS 14 or later. Not on iPhone, iPad or Android
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
 State: Developer preview
