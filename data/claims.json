@@ -382,7 +382,7 @@
     "speed-models": {
       "state": "available",
       "label": "Measured",
-      "text": "On one Mac (M4 Max, 48 GB), Qwen3-VL-4B wrote 162 tokens a second and used 3.3 GB of memory at most. Qwen3-1.7B wrote 326 tokens a second and used 1.2 GB.",
+      "text": "On one Mac (M4 Max, 48 GB), Qwen3-VL-4B wrote 162 tokens a second. Qwen3-1.7B wrote 326 tokens a second.",
       "limit": "One Mac, two small models, answers of at least 218 tokens. Other Macs will be slower.",
       "evidence": [
         { "file": "docs/BENCHMARKS.md", "says": "162 tokens/s | 3.3 GB | 5.3 GB (conservative)" },
