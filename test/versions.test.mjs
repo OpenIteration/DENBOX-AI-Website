@@ -73,7 +73,7 @@ const LINE = '0.16.4 fixes a security problem when restoring backups. Please upd
 test('one line, without details, tells everybody with an older version to update', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3>${v}<`)), two = entry('0.16.2'), three = entry('0.16.3');
   assert.equal(given.notices.fix.text, LINE);
-  for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong> <a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
+  for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
   for (const e of [two, three]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(entry('0.16.4').includes(`<li>${LINE}</li>`)); assert.ok(files['help/index.html'].includes('0.16.4 fixes a security problem when restoring backups. Please <a'));
   // No other word about it, and nobody is told any more that an older version is safe.
   for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/restoring backups/g)) assert.match(html.slice(m.index - 60, m.index + 40), /0\.16\.4 fixes a security problem when restoring backups\. Please /, f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }

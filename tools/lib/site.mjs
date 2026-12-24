@@ -193,7 +193,7 @@ ${checked()}</section>`;
   const outdated = (kind) => [...new Set(Object.values(notices.replaced).map((o) => o.by))].map((by) => {
     const all = Object.entries(notices.replaced).filter(([, o]) => o.by === by).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })), number = (tag) => escapeHtml(tag.slice(1));
     const olds = all.filter(([, o]) => !o.contains && o.why.length), more = all.filter(([, o]) => o.contains), lines = [];
-    if (fix(by)) lines.push(`<strong>${fix(by).trim()}</strong> <a href="${address('page:help#how-do-i-update-the-app', 'notices')}">How to update</a>`);
+    if (fix(by)) lines.push(`<strong>${fix(by).trim()}</strong>`, `<a href="${address('page:help#how-do-i-update-the-app', 'notices')}">How to update</a>`);
     if (olds.length) {
       const ask = `<strong>Do you still have version ${olds.map(([tag]) => number(tag)).join(' or ')}?</strong> Please replace it with ${number(by)}.`;
       const shared = olds[0][1].why.filter((w) => olds.every(([, o]) => o.why.some((x) => x.url === w.url)));
