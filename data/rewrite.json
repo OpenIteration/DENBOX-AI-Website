@@ -1,0 +1,4 @@
+{
+  "about": "Sentences that describe an older version and have to be written anew for the version in data/claims.json. tools/check.mjs refuses to pass while one of them is still in its file. It also refuses, without this list, every other mention of the version before in the texts, except where people with an older version are told what to do. An entry whose sentence is gone does no harm and can be deleted.",
+  "sentences": []
+}

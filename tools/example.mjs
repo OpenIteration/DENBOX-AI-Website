@@ -10,10 +10,11 @@ const folder = process.argv[2];
 if (!folder) { console.error('Usage: node tools/example.mjs <clone of OpenIteration/DENBOX-AI>'); process.exit(2); }
 const read = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
 const { source } = read('claims'), e = read('example');
-// The check and the file it reads at its start, both from the released commit, in a folder of their own
+// The check and the program files beside it, some of which it reads at its start, all from the released commit, in a folder of their own
 const own = mkdtempSync(path.join(tmpdir(), 'example-'));
 process.on('exit', () => rmSync(own, { recursive: true, force: true }));
-for (const name of ['knowledge.py', 'own.py']) writeFileSync(path.join(own, name), execFileSync('git', ['-C', folder, 'show', `${source.commit}:${name}`]));
+const git = (...args) => execFileSync('git', ['-C', folder, ...args], { maxBuffer: 1e8 });
+for (const name of git('ls-tree', '--name-only', source.commit).toString().split('\n').filter((n) => /^\w+\.py$/.test(n))) writeFileSync(path.join(own, name), git('show', `${source.commit}:${name}`));
 const page = { name: e.file, ext: '.pdf', page: e.passage.page, text: [e.passage.title, ...e.passage.sentences].join('\n') };
 const run = (answer) => execFileSync('python3', ['-I', '-c', 'import json,runpy,sys\nv=json.load(sys.stdin);print(runpy.run_path(sys.argv[1],run_name="knowledge")["finished"](v["answer"],v["found"]))', path.join(own, 'knowledge.py')],
   { encoding: 'utf8', input: JSON.stringify({ answer, found: [page] }) }).trim();

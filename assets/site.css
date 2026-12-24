@@ -123,6 +123,11 @@ main > .box + .box { margin-top: var(--s4); }
 .box h2 { font-size: var(--size-h3); }
 .box-main { border-color: var(--muted); padding: clamp(1.25rem, 3vw, 2rem); }
 .box-main h2 { font-size: var(--size-h2); }
+/* The icon of the app stands in the corner of its download, beside the heading. */
+.box-main:has(.app-icon) { position: relative; }
+.box-main:has(.app-icon) h2 { padding-right: calc(72px + var(--s4)); min-height: 72px; align-content: center; }
+.app-icon { position: absolute; top: clamp(1.25rem, 3vw, 2rem); right: clamp(1.25rem, 3vw, 2rem); width: 72px; height: 72px; }
+.box > .app-icon { margin: 0; }
 .warning { padding: var(--s4) var(--s5); background: var(--wait-bg); border: 1px solid var(--wait); border-radius: var(--radius-control); }
 .warning p + p { margin-top: var(--s3); }
 .facts { display: grid; gap: var(--s3); }
@@ -165,37 +170,59 @@ main > * + .scene { margin-top: var(--s9); }
 .scene-text > .actions { margin-top: var(--s6); }
 /* only with the mascot */
 .scene picture { position: relative; display: block; }
-.scene :is(img, canvas, video) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; mask-image: linear-gradient(#0000, #000 4% 96%, #0000); }
-.scene :is(canvas, video) { position: absolute; inset: 0; }
+.scene :is(img, canvas) { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 48% 50%; mask-image: linear-gradient(#0000, #000 4% 96%, #0000); }
+.scene canvas { position: absolute; inset: 0; }
+/* The living mascot lies over the still picture, on the same ground, and appears softly. FADE in alive.mjs is the same time. */
+.scene .alive { background: var(--stage); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .scene .alive { transition: opacity .4s; } }
+.scene .alive.here { opacity: 1; }
+/* His words have a place of their own, two lines high: below the picture, above the buttons. On wide pages it is the free floor below him. */
+.says { position: absolute; z-index: 1; top: 100%; left: 50%; translate: -50%; width: max-content; max-width: min(19rem, 100vw - 2 * var(--gap)); padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: var(--size-small); line-height: 1.4; text-align: center; text-wrap: balance; pointer-events: none; }
+.says::before { content: ""; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; translate: -50%; rotate: 45deg; border: solid var(--line); border-width: 1px 0 0 1px; background: inherit; }
 /* The buttons have a strip of their own below the picture. It is there from the start, so nothing moves when the script shows them, and they never cover the mascot. */
 .scene:has(#unfold) { padding-bottom: calc(44px + 2 * var(--s4)); }
 :is(.scene > #unfold:not([hidden]), .play) { position: absolute; z-index: 1; inset-inline: var(--gap); bottom: var(--s4); width: fit-content; margin-inline: auto; min-height: 44px; font-size: var(--size-small); }
 .scene > #unfold { background: var(--stage); }
 .scene > .play { display: flex; flex-wrap: wrap; gap: var(--s3); padding: 0; }
 .play .button { min-height: 44px; font-size: var(--size-small); background: var(--stage); }
-@media (max-width: 39.99rem) { .play .button { padding-inline: var(--s3); } }
-/* Where the buttons need a second row, the strip has room for it. */
-@media (max-width: 23.4rem) { .scene:has(#hover) { padding-bottom: calc(88px + var(--s3) + 2 * var(--s4)); } }
-@media (max-width: 31.99rem) { .scene:has(#hover):has(#unfold-sound) { padding-bottom: calc(88px + var(--s3) + 2 * var(--s4)); } .play:has(#hover) { justify-content: center; } }
-@media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } }
+@media (max-width: 47.99rem) { .play .button { padding-inline: var(--s3); } }
+/* With the living mascot there are more buttons, and room for his words above them. Two rows of buttons, three for five of them on a phone, one where they fit. */
+.scene:has(#alive) { --words: 4.25rem; --strip: calc(var(--words) + 88px + var(--s3) + 2 * var(--s4)); padding-bottom: var(--strip); }
+#alive { min-width: 7.25rem; }
+#talk { min-width: 8.75rem; }
+#sounds { min-width: 7.75rem; }
+@media (max-width: 39.99rem) { .play:has(#alive) { justify-content: center; } }
+@media (max-width: 31.99rem) { .scene:has(#sounds):has(#unfold-sound) { --strip: calc(var(--words) + 132px + 2 * var(--s3) + 2 * var(--s4)); } }
+@media (min-width: 32rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound, #sounds)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound):has(#sounds)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
+@media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } #sounds { min-width: 6rem; } }
 /* until here */
 .page-home h1 { font-size: var(--size-hero); line-height: 1; }
 /* only with the mascot */
-@media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas, video) { aspect-ratio: 4 / 3; } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas) { aspect-ratio: 4 / 3; } }
 /* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together. */
 @media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 45rem) {
   .scene picture { width: min(100%, (100vh - 5.5rem) * 4 / 3); margin-inline: auto; }
-  .scene :is(img, canvas, video) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene:has(#alive) picture { width: min(100%, (100vh - var(--strip)) * 4 / 3); }
+}
+/* The same in a narrow and low window, where the picture is square. */
+@media (min-width: 28rem) and (max-width: 39.99rem) and (max-height: 45rem) {
+  .scene:has(#alive) picture { width: min(100%, 100vh - var(--strip)); margin-inline: auto; }
+  .scene:has(#alive) :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
 }
 @media (min-width: 64rem) {
   .scene { display: grid; align-items: center; min-height: clamp(34rem, 44vw, 47rem); padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
   .scene-text { max-width: 35rem; padding: var(--s7) 0 var(--s8); }
   /* The ground of the picture already has the color of the scene. The narrow mask only hides the rounding of the file format at its edge. */
   .scene picture { position: absolute; inset-block: 0; right: max(-9rem, (100% - 92rem) / 2); aspect-ratio: 4 / 3; }
-  .scene :is(img, canvas, video) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
+  .scene :is(img, canvas) { height: 100%; aspect-ratio: auto; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
   /* Beside the text there is no room below the picture. So the strip is below the text. */
-  .scene:has(#unfold) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
+  .scene:is(:has(#unfold), :has(#alive)) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
   :is(.scene > #unfold:not([hidden]), .play) { inset-inline: max(var(--gap), (100% - var(--page-width)) / 2) auto; bottom: var(--s6); }
+  .play:has(#alive) { max-width: 35rem; } .scene:has(#alive):has(#unfold-sound, #sounds) .scene-text { padding-bottom: calc(88px + var(--s3) + 2 * var(--s6)); }
+  .says { top: auto; bottom: var(--s3); left: 48%; max-width: 21rem; }
   .scene-folded { min-height: 32rem; }
 }
 /* until here */
@@ -224,7 +251,7 @@ main > * + .scene { margin-top: var(--s9); }
 }
 /* only with the mascot */
 /* Without the button there is no strip. */
-@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:has(#unfold), .scene:has(#hover):has(#unfold) { padding-bottom: 0; } }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:is(:has(#unfold), :has(#alive)):has(#unfold) { padding-bottom: 0; } }
 /* until here */
 
 /* Places for a film and for pictures of the app. Empty places leave nothing on the page. */

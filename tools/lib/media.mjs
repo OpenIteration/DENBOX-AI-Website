@@ -4,26 +4,27 @@ import { finOf, read } from '../../assets/glb.mjs';
 import { escapeHtml } from './text.mjs';
 
 /** Which page a place is on. */
-export const PLACES = { film: 'home', loop: 'home', sound: 'home', figure: 'tour', screenshots: { models: 'models', answer: 'tour', approval: 'tour' } };
-export const EMPTY = { film: null, loop: null, sound: null, figure: null, screenshots: {} };
+export const PLACES = { film: 'home', alive: 'home', sound: 'home', figure: 'tour', screenshots: { models: 'models', answer: 'tour', approval: 'tour' } };
+export const EMPTY = { film: null, alive: null, sound: null, figure: null, screenshots: {} };
 
+/** Bytes. The sounds of the living mascot are one file with all of them, and it is loaded only after a press. */
+const HIS_SOUNDS = 125_000;
 const LIMITS = { mp4: 15_000_000, webm: 15_000_000, m4a: 120_000, glb: 1_500_000, webp: 300_000, vtt: 40_000, md: 40_000 };
-const LOOP = 3_000_000, SIZES = ['large', 'small'], LOOKS = ['light', 'dark'], loopFiles = (media) => SIZES.flatMap((s) => LOOKS.flatMap((k) => (Array.isArray(media.loop?.[s]?.[k]) ? media.loop[s][k] : [])));
 const HEAD = { mp4: (b) => b.toString('latin1', 4, 8) === 'ftyp', m4a: (b) => b.toString('latin1', 4, 8) === 'ftyp', webm: (b) => b.readUInt32BE(0) === 0x1a45dfa3, webp: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP', vtt: (b) => /^WEBVTT\r?\n/.test(b.toString('latin1', 0, 9)), md: () => true, glb: (b) => b.toString('latin1', 0, 4) === 'glTF' };
 const kind = (name) => /\.([a-z0-9]+)$/.exec(name)?.[1];
 
 const shots = (media) => Object.values(media.screenshots ?? {});
 /** Files that are read. The transcript becomes part of the page and is not published as a file. */
-export const readList = (media) => [...media.film ? [...media.film.video ?? [], media.film.poster, media.film.captions, media.film.transcript] : [], ...loopFiles(media), media.sound?.file, media.figure?.file, ...shots(media).flatMap((s) => [s.light, s.dark])].filter(Boolean);
+export const readList = (media) => [...media.film ? [...media.film.video ?? [], media.film.poster, media.film.captions, media.film.transcript] : [], media.alive?.file, media.alive?.sounds, media.sound?.file, media.figure?.file, ...shots(media).flatMap((s) => [s.light, s.dark])].filter(Boolean);
 export const mediaFiles = (media) => [...new Set(readList(media).filter((n) => !n.endsWith('.md')))].map((n) => `media/${n}`);
 /** Scripts that a page needs because one of its places is filled. */
-export const extraScripts = (media, id) => [media.loop && PLACES.loop === id && 'loop.mjs', media.film && PLACES.film === id && 'film.mjs', media.figure && PLACES.figure === id && 'figure.mjs'].filter(Boolean);
-/** Their files, with the arithmetic that figure.mjs takes from glb.mjs. */
-export const scriptFiles = (media) => [...media.film || media.loop || media.figure ? ['motion.mjs'] : [], ...media.loop ? ['loop.mjs'] : [], ...media.film ? ['film.mjs'] : [], ...media.figure ? ['figure.mjs', 'glb.mjs'] : []];
+export const extraScripts = (media, id) => [media.alive && PLACES.alive === id && 'alive.mjs', media.film && PLACES.film === id && 'film.mjs', media.figure && PLACES.figure === id && 'figure.mjs'].filter(Boolean);
+/** Their files, with the arithmetic that figure.mjs takes from glb.mjs, and with what alive.mjs loads later. */
+export const scriptFiles = (media) => [...media.film || media.alive || media.figure ? ['motion.mjs'] : [], ...media.alive ? ['alive.mjs', 'living.mjs', ...media.alive.scripts ?? [], ...media.alive.sounds ? ['sounds.mjs'] : []] : [], ...media.film ? ['film.mjs'] : [], ...media.figure ? ['figure.mjs', 'glb.mjs'] : []];
 export const allScripts = (site, media, page) => [page?.script, ...extraScripts(media, page?.id)].filter(Boolean);
-const plays = (media, id) => (media.film && PLACES.film === id) || (media.loop && PLACES.loop === id) || (media.sound && PLACES.sound === id);
+const plays = (media, id) => (media.film && PLACES.film === id) || (media.sound && PLACES.sound === id);
 /** The page's own rules: what it may load. Every permission is there only if this page needs it. */
-export const policy = (site, media, page) => `default-src 'none'; ${allScripts(site, media, page).length ? "script-src 'self'; " : ''}style-src 'self'; img-src 'self'; ${plays(media, page?.id) ? "media-src 'self'; " : ''}${media.figure && PLACES.figure === page?.id ? "connect-src 'self'; " : ''}base-uri 'none'; form-action 'none'`;
+export const policy = (site, media, page) => `default-src 'none'; ${allScripts(site, media, page).length ? "script-src 'self'; " : ''}style-src 'self'; img-src 'self'; ${plays(media, page?.id) ? "media-src 'self'; " : ''}${['figure', 'alive'].some((k) => media[k] && PLACES[k] === page?.id) ? "connect-src 'self'; " : ''}base-uri 'none'; form-action 'none'`;
 
 /** files: { name: Buffer }. An entry is complete or it is refused. */
 export function judgeMedia(media, files, tag) {
@@ -35,20 +36,9 @@ export function judgeMedia(media, files, tag) {
     need(/\.vtt$/.test(f.captions ?? ''), 'film: captions must be a .vtt file'); need(/\.md$/.test(f.transcript ?? ''), 'film: the transcript must be a .md file'); need(f.seconds > 0, 'film: its length is missing'); need(typeof f.tone === 'boolean', 'film: say whether it has sound (tone)');
     need(f.version === tag, `film: shows ${f.version}, the website describes ${tag}`);
   }
-  if (media.loop) {
-    need(media.loop.seconds > 0, 'loop: its length is missing');
-    for (const s of SIZES) {
-      const l = media.loop[s] ?? {}; size(l, `loop: ${s}`); need(l.width * 3 === l.height * 4, `loop: ${s} needs the shape of the still picture, 4 to 3`);
-      for (const k of LOOKS) {
-        const names = Array.isArray(l[k]) ? l[k] : []; need(names.every((n) => /\.(?:mp4|webm)$/.test(n)) && names.some((n) => n.endsWith('.mp4')), `loop: ${s} ${k} needs an MP4 file, WebM can come with it`);
-        for (const n of names) {
-          const b = files[n], raw = b?.toString('latin1') ?? '', at = raw.indexOf('avc1', raw.indexOf('stsd'));
-          if (!b) continue;
-          need(b.length <= LOOP, `${n}: ${Math.round(b.length / 1000)} kB, at most ${LOOP / 1000} for the loop`); need(!/hdlr[^]{8}soun|A_(?:OPUS|VORBIS)/.test(raw), `${n}: has a sound track`);
-          if (n.endsWith('.mp4')) { need(at > 0, `${n}: is not H.264`); if (at > 0 && at + 32 <= b.length) need(b.readUInt16BE(at + 28) === l.width && b.readUInt16BE(at + 30) === l.height, `${n}: is ${b.readUInt16BE(at + 28)} by ${b.readUInt16BE(at + 30)}, the entry says ${l.width} by ${l.height}`); }
-        }
-      }
-    }
+  if (media.alive) {
+    const a = media.alive, scripts = Array.isArray(a.scripts) ? a.scripts : []; text(a, 'alive', ['file']); need(/\.glb$/.test(a.file ?? ''), 'alive: must be a .glb file');
+    need(scripts.includes('lines.mjs') && scripts.every((n) => /^[a-z]+\.mjs$/.test(n)), 'alive: its scripts are missing, or have a name of another kind'); need(a.sounds === undefined || /\.m4a$/.test(a.sounds), 'alive: its sounds must be an .m4a file');
   }
   if (media.sound) { text(media.sound, 'sound', ['file', 'describes']); need(/\.m4a$/.test(media.sound.file ?? ''), 'sound: must be an .m4a file'); }
   if (media.figure) {
@@ -65,7 +55,7 @@ export function judgeMedia(media, files, tag) {
     const b = files[n], k = kind(n);
     if (!/^[a-z0-9-]+\.[a-z0-9]+$/.test(n) || !LIMITS[k]) { bad.push(`${n}: name or kind of file`); continue; }
     if (!b) { bad.push(`${n}: the file is missing`); continue; }
-    need(b.length > 12 && HEAD[k](b), `${n}: is not a .${k} file`); need(b.length <= LIMITS[k], `${n}: ${Math.round(b.length / 1000)} kB, at most ${LIMITS[k] / 1000}`);
+    need(b.length > 12 && HEAD[k](b), `${n}: is not a .${k} file`); const most = n === media.alive?.sounds && n !== media.sound?.file ? HIS_SOUNDS : LIMITS[k]; need(b.length <= most, `${n}: ${Math.round(b.length / 1000)} kB, at most ${most / 1000}`);
     need(!/\/Users\/[A-Za-z]|\/home\/[a-z]|\/private\/(?:tmp|var)\/|<x:xmpmeta|Exif\0\0/.test(b.toString('latin1')), `${n}: carries notes about its origin`);
   }
   return bad;
@@ -83,12 +73,9 @@ export function filmBlock({ media, base, files, render, words }) {
 <p class="film-lost" role="status"></p>
 <details><summary>Read what happens in the film</summary><div>${words(files[f.transcript].toString('utf8'))}</div></details></section>`;
 }
-/** The mascot hovers in the first picture. A button starts it. The player waits behind it, without a file loaded and not seen. */
-export function hoverParts({ media, base }, name) {
-  const l = media.loop; if (!l) return { button: '', player: '' };
-  return { button: `<button type="button" class="button button-quiet" id="hover" hidden>Watch ${escapeHtml(name)} hover</button>`,
-    player: `<video class="loop" width="${l.large.width}" height="${l.large.height}" muted playsinline preload="none" aria-hidden="true" hidden>${SIZES.flatMap((s) => LOOKS.flatMap((k) => l[s][k].map((n) => `<source src="${base}assets/media/${n}" type="video/${kind(n)}" data-look="${s} ${k}">`))).join('')}</video>` };
-}
+/** The mascot comes to life in the first picture. His drawing and his words wait behind it, unseen and empty. Both are only for the eye: the picture has its description. */
+export const aliveParts = ({ media, base }) => (media.alive ? { buttons: '<button type="button" class="button button-quiet" id="alive" hidden>Pause</button><button type="button" class="button button-quiet" id="talk" hidden>Stop talking</button>' + (media.alive.sounds ? '<button type="button" class="button button-quiet" id="sounds" hidden>Sounds on</button>' : ''),
+  drawing: `<canvas class="alive" width="800" height="600" data-model="${base}assets/media/${media.alive.file}"${media.alive.sounds ? ` data-sounds="${base}assets/media/${media.alive.sounds}"` : ''} aria-hidden="true" hidden></canvas><p class="says" aria-hidden="true" hidden></p>` } : { buttons: '', drawing: '' });
 /** Off until somebody turns it on. Belongs to the button that lets the mascot unfold. */
 export const soundCue = ({ media, base }) => (media.sound ? `<button type="button" class="button button-quiet" id="unfold-sound" hidden>Turn sound on</button><audio preload="none" src="${base}assets/media/${media.sound.file}"></audio>` : '');
 export function screenshot(id, { media, base, page }) {
@@ -102,6 +89,6 @@ export const figureParts = ({ media, base }, n) => (media.figure ? { slot: ` dat
   view: '<div class="view" hidden><div><div class="look"></div><div class="knobs"><label>Fold and unfold <input type="range" min="0" max="100" value="100"></label><label>Turn <input type="range" min="-180" max="180" step="5" value="0"></label></div></div></div>' } : { slot: '', controls: '', view: '' });
 /** One sentence for the page about the privacy of this website. */
 export function loads(media, name) {
-  const what = [media.film && 'a film', media.loop && `a moving picture of ${escapeHtml(name)}`, media.sound && 'a sound'].filter(Boolean);
-  return `${media.figure ? `<p>The tour can show ${escapeHtml(name)} in 3D. The model for it comes from this website too, and only when you press the button for it.</p>` : ''}${what.length ? `<p>The home page also has ${new Intl.ListFormat('en').format(what)}. ${what.length > 1 ? 'They come' : 'It comes'} from this website too, and only when you press the button for it.</p>` : ''}`;
+  const what = [media.film && 'a film', media.sound && 'a sound'].filter(Boolean);
+  return `${media.alive ? `<p>On the home page ${escapeHtml(name)} moves and says short sentences. His 3D model and the scripts for it come from this website too, after the page has loaded and when at least half of his picture is in view. They are not loaded if your device asks for less motion or your browser asks for less data. He looks where your pointer is and notices clicks and key presses. He can tell the space bar, Return and Delete from other keys, but not which letter or digit it was. Nothing about that leaves your browser. ${media.alive.sounds ? 'His sounds are off, and they are loaded only when you turn them on. ' : ''}If you pause him, stop his talking or turn on his sounds, that lasts until you leave the page, because we store nothing.</p>` : ''}${media.figure ? `<p>The tour can show ${escapeHtml(name)} in 3D. The model for it comes from this website too, and only when you press the button for it.</p>` : ''}${what.length ? `<p>The home page also has ${new Intl.ListFormat('en').format(what)}. ${what.length > 1 ? 'They come' : 'It comes'} from this website too, and only when you press the button for it.</p>` : ''}`;
 }

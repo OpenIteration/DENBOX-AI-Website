@@ -35,3 +35,6 @@ export const SPLIT = () => {
     for (const m of t.data.matchAll(/[A-Za-z’]{4,16}/g)) { g.setStart(t, m.index); g.setEnd(t, m.index + m[0].length); if (new Set([...g.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top))).size > 1) bad.add(m[0]); } }
   return [...bad].slice(0, 6);
 };
+
+/** Runs before the page: a weak device. There the living mascot stays away and none of his files is loaded, so the still picture and its rendered unfolding can be tried. test/alive.mjs tries the living one. */
+export const WEAK = () => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { configurable: true, get: () => 2 });

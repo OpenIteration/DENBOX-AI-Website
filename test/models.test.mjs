@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { architecture, facts, judgeModels } from '../tools/lib/models.mjs';
+import { architecture, facts, judgeKinds, judgeModels, kindNames } from '../tools/lib/models.mjs';
 import { differences, look } from '../tools/models.mjs';
 import { inputs } from '../tools/stage.mjs';
 
@@ -11,7 +11,7 @@ test('the real catalog is sound and holds what the pages need', () => {
   assert.deepEqual(judgeModels(catalog, claims), []);
   assert.deepEqual(new Set(catalog.models.map((m) => m.format)), new Set(['MLX', 'GGUF']));
   assert.ok(catalog.models.some((m) => m.architecture.experts > 0));
-  assert.deepEqual(catalog.models.filter((m) => m.denbox.state === 'tested').map((m) => m.id), ['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit']);
+  assert.deepEqual(catalog.models.filter((m) => m.denbox.state === 'tested').map((m) => m.id), ['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit', 'qwen3-0.6b-gguf-q8']);
 });
 test('a gap must be called unknown', () => {
   for (const gap of [null, undefined, '', 0, -1, 1.5, '36', NaN]) assert.match(changed('qwen3-8b-4bit', (m) => { m.architecture.layers = gap; }), /layers must be a number above 0 or "unknown"/, String(gap));
@@ -25,7 +25,8 @@ test('nothing counts as tested without a record', () => {
   assert.match(changed('qwen3-8b-4bit', (m) => { m.capabilities.text = 'tested'; }), /text is called tested, the model is not/);
   assert.match(changed('qwen3-8b-4bit', (m) => { m.denbox.evidence = [{ file: 'models.py' }]; }), /without a sentence/);
   assert.match(changed('qwen3-1.7b-4bit', (m) => { m.denbox.test.commit = 'a'.repeat(40); }), /tested with other files/);
-  assert.match(changed('qwen3-8b-gguf-q4', (m) => { m.denbox.state = 'recommended'; }), /cannot run it/);
+  assert.match(changed('qwen3-8b-gguf-q4', (m) => { m.denbox.state = 'recommended'; }), /without a sentence from the app's files/);
+  assert.match(changed('qwen3-vl-4b-4bit', (m) => { m.architecture.vision = 0; }), /vision and pictures do not agree/); assert.match(changed('qwen3-vl-4b-4bit', (m) => { m.architecture.vision.merge = 0; }), /vision, merge must be a number/);
   assert.match(changed('deepseek-v2-lite-4bit', (m) => { m.denbox.state = 'unknown'; }), /cannot run it/);
 });
 test('every entry leads to an exact public page', () => {
@@ -56,4 +57,17 @@ test('the comparison with the public page names what changed and asks for no wei
   const fetch = async (url) => { asked.push(url); return new Response(url.includes('/api/') ? JSON.stringify(page) : url.endsWith('config.json') ? JSON.stringify(config) : `made from ${m.original}`); };
   assert.deepEqual(differences(m, await look(m, { fetch })), ['qwen3-1.7b-4bit: license is "apache-2.0", the page says "mit"']);
   assert.ok(asked.every((u) => u.startsWith('https://huggingface.co/') && u.includes(m.source.commit) && !/safetensors|gguf/.test(u)));
+});
+test('the lists of kinds have to be filled, and each model has to fit them', () => {
+  const evidence = [{ file: 'docs/CHANGELOG.md', says: 'x' }], full = { works: [{ name: 'Qwen 3', types: ['qwen3'] }], gone: [{ name: 'Janus', types: ['multi_modality'] }], evidence };
+  const model = (type, state) => ({ id: 'm', format: 'MLX', ownCode: false, architecture: { type }, denbox: { state } });
+  const judge = (kinds, ...models) => judgeKinds({ kinds, models }).join('\n');
+  assert.equal(judge(full, model('qwen3', 'tested'), model('qwen3_text', 'tested'), model('llama', 'not-supported')), '');
+  assert.match(judge({ works: [], gone: [], evidence: [{ file: 'a', says: '' }] }), /"works" is empty[^]*"gone" is empty[^]*no source yet/);
+  assert.match(judge(undefined), /"works" is empty/);
+  assert.match(judge(full, model('llama', 'unknown')), /llama.*does not fit/);
+  assert.match(judge(full, model('qwen3', 'not-supported')), /qwen3.*does not fit/);
+  assert.match(judge({ ...full, gone: [{ name: 'Q', types: ['qwen3'] }] }), /both lists/);
+  assert.match(judge({ ...full, works: [{ name: 'Q', types: [] }] }), /needs a name and its types/);
+  assert.equal(kindNames([{ name: 'A' }, { name: 'B' }, { name: 'C' }]), 'A, B and C'); assert.equal(kindNames([{ name: 'A' }]), 'A');
 });

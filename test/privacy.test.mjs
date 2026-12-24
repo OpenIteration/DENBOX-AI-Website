@@ -6,7 +6,7 @@ import { buildSite } from '../tools/lib/site.mjs';
 import { gaps, SERVERS } from '../tools/privacy.mjs';
 import { inputs } from '../tools/stage.mjs';
 
-const given = inputs(), files = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) });
+const given = inputs(), releases = await collect({ snapshot: given.snapshot, approved: given.approved }), files = buildSite({ ...given, releases });
 const text = (n) => readFileSync(new URL(`../content/${n}.md`, import.meta.url), 'utf8'), app = text('privacy'), web = text('web');
 
 test('a server that is new in the app or missing on the page is noticed', () => {
@@ -16,18 +16,21 @@ test('a server that is new in the app or missing on the page is noticed', () => 
   assert.deepEqual(gaps(code, app.replaceAll('eCFR', '')), ['the page does not say "eCFR" (www.ecfr.gov)']);
 });
 test('the website lists exactly the websites its links lead to, and loads nothing from them', () => {
-  const pages = Object.entries(files).filter(([n]) => n.endsWith('.html')), hosts = new Set();
-  for (const [name, html] of pages) {
-    for (const [, h] of html.matchAll(/<a [^>]*href="https?:\/\/([^/"]+)/g)) hosts.add(h);
-    assert.doesNotMatch(html, /<(script|img|source|iframe|video|audio)[^>]*(src|srcset)="(https?:)?\/\//, name);
-    assert.ok(html.includes('<meta name="referrer" content="no-referrer">'), name);
+  const always = [...web.matchAll(/^\| ([a-z.]+\.[a-z]+) \|/gm)].map((m) => m[1]);
+  for (const [made, said] of [[files, always]]) {
+    const pages = Object.entries(made).filter(([n]) => n.endsWith('.html')), hosts = new Set();
+    for (const [name, html] of pages) {
+      for (const [, h] of html.matchAll(/<a [^>]*href="https?:\/\/([^/"]+)/g)) hosts.add(h);
+      assert.doesNotMatch(html, /<(script|img|source|iframe|video|audio)[^>]*(src|srcset)="(https?:)?\/\//, name);
+      assert.ok(html.includes('<meta name="referrer" content="no-referrer">'), name);
+    }
+    assert.deepEqual([...said].sort(), [...hosts].sort());
   }
-  assert.deepEqual([...web.matchAll(/^\| ([a-z.]+\.[a-z]+) \|/gm)].map((m) => m[1]).sort(), [...hosts].sort());
 });
 test('what a cloud model gets stands on the page, what it does not get too, and older versions are named', () => {
-  for (const s of ['that you asked a cloud model, with its answers', 'The rest stays on your Mac', 'files and pictures', 'legal cases', 'answers from Knowledge', 'reports of the agent', 'use a new chat for a cloud model', 'Did you use a cloud model with version 0.16.0?']) assert.ok(app.includes(s), s);
-  for (const s of ['Notes you saved are sent too', '**Memory**', 'a temporary chat uses no notes', 'A new chat starts without any']) assert.ok(app.includes(s), s);
+  for (const s of ['The app asks before each answer', 'Nothing is sent before you press **Send to the cloud**', 'up to eight earlier messages of the same chat, with the text of their files and their answers, also those of the model on your Mac', 'those of the app itself', 'the text of files you attached', 'Read the text before you agree', 'The rest stays on your Mac', 'pictures, sound and video', 'legal cases', 'answers from Knowledge', 'reports of the agent', 'use a new chat for a cloud model', 'Did you use a cloud model with version 0.16.0?']) assert.ok(app.includes(s), s);
+  for (const s of ['Notes you saved are part of it', '**Memory**', 'a temporary chat uses no notes', 'A new chat starts without any']) assert.ok(app.includes(s), s);
   const { cloud, legal, knowledge } = given.claims.claims;
-  assert.match(cloud.limit, /the notes you saved go along/); assert.match(cloud.limit, /Files are not sent/); assert.match(legal.limit, /doesn’t get the earlier text/); assert.match(knowledge.limit, /don’t get its answers later/);
+  assert.match(cloud.limit, /earlier messages of the chat, notes you saved and the text of files you attach/); assert.match(cloud.limit, /Pictures, sound and video are not sent/); assert.match(cloud.text, /shows you the exact text it would send, and you decide/); assert.match(legal.limit, /a chat that you move out of its case too/); assert.match(knowledge.limit, /don’t get its answers later/);
   for (const c of [cloud, legal, knowledge]) assert.doesNotMatch(c.limit, /0\.16\.0/);
 });

@@ -1,7 +1,7 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: local-chat network cloud not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: local-chat network first-message cloud not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
@@ -20,18 +20,21 @@ Other people who can use your user account on this Mac can also read the folder.
 
 | You do this | Who is contacted | What is sent |
 | --- | --- | --- |
-| Open the Model page in Preferences, or the first start screen | Hugging Face | A request for model information. No chats or files |
-| Search for or download a model | Hugging Face | Your search words, or a request for the model’s files |
+| Send a message while the app has no model | Hugging Face | A request for the files of one model. The line above the message box names it before you send. Nothing of your message goes there |
+| Open the list of models, search it, or download a model | Hugging Face | Your search words, or a request for the model’s files |
 | Ask for a web search | Wikipedia and Crossref | The words you search for |
 | Approve a web page | That website | The address of the page |
 | Schedule a web search | Wikipedia and Crossref | The words, each time it runs |
 | Let the app work on a website | That website, and whatever its pages load | What you approve there. The window opens without your sign-ins |
-| Look up a US regulation in a legal case | eCFR and the Federal Register | The number of the regulation, or your search words. This is off until you switch it on for the case. The app stops a search with names or places it knows from your documents, but not every one. Never type names, birth dates, file numbers or phone numbers into such a search |
-| Let the coding agent use a tool you connected | The service you chose | What the agent sends. You see it before each call |
+| Look up a US regulation in a legal case | eCFR and the Federal Register | The number of the regulation, or your search words. This is off until you switch it on for the case. The app stops a search with names or places that it found in the documents of the case. It can miss some, so don’t type names, birth dates, file numbers or phone numbers into such a search |
+| Let the coding agent use a tool you connected | The service you chose | What the agent sends. You see it before each call, unless you allowed that tool for the rest of the task |
 | Use Pull or Push in a code project | The server of that project | Your code changes |
-| Choose a cloud model | Hugging Face and the provider you picked | See below |
+| Agree to send a message to a cloud model | Hugging Face and the provider you picked | What the app shows you before, see below |
+| Connect Ollama or LM Studio, and let one of its models answer | That program, at the address you entered | The same text as for a cloud model. The settings of that program decide what it keeps or passes on, also when it runs on this Mac. If the address is not on this Mac, the app shows you the text each time and asks |
 
-Each of these services sees your internet address, as every website does. If you saved a Hugging Face access token, it goes along when you search for or download a model. Commands you type in the app’s terminal can contact anything you tell them to.
+Opening the app and typing contact nobody. If you cancel the download of the first model, the app doesn’t start one by itself again. A download that has begun goes on after a lost connection or a restart, until you pause or cancel it.
+
+Each of these services sees your internet address, as every website does. If you saved a Hugging Face access token, it goes along when you download a model or open the list of cloud models. Commands you type in the app’s terminal can contact anything you tell them to.
 
 **Did a model make a page for you in a chat, with version 0.16.0 or 0.16.1?** Such a page could send out what was written in it or typed into it. [What to do](page:help#i-still-have-an-older-version)
 
@@ -39,24 +42,27 @@ Each of these services sees your internet address, as every website does. If you
 
 Cloud models are off at first. To use one, you have to tick a consent box, add your own Hugging Face access token and pick a model.
 
-From then on, this goes to that provider with every message:
+**The app asks before each answer.** It shows you the exact text, the model and the provider. Nothing is sent before you press **Send to the cloud**. The text can hold:
 
 - your message
-- up to eight earlier messages of the same chat that you asked a cloud model, with its answers
-- the instructions for the chat, the assistant or the skill
+- up to eight earlier messages of the same chat, with the text of their files and their answers, also those of the model on your Mac
+- the instructions for the chat, the assistant or the skill, and those of the app itself
 - the notes you saved for the app to remember
+- the text of files you attached
+
+If something in it looks like a password or a key, the app names it, and you have to tick it separately.
 
 The provider’s own privacy rules apply, and it may charge you.
 
-**The rest stays on your Mac.** That is files and pictures, answers of models on your Mac, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. The app refuses to send a message with a file, and says why. If it leaves out earlier messages, the answer says how many.
+**The rest stays on your Mac.** That is pictures, sound and video, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. If a chat holds one of the last four, the app doesn’t use a cloud model in it at all. If a version before 0.17.0 wrote in the chat, it leaves out what you didn’t ask a cloud model at the time, and says how many messages that is.
 
-**The app can’t recognize everything.** Private text that you type or paste yourself is sent. So is a note you saved from a private answer. If you want to be sure, use a new chat for a cloud model.
+**The app can’t recognize everything.** Read the text before you agree, also the parts that are folded. Private text that you typed or pasted yourself is in it, and so is a note you saved from a private answer. If you want to be sure, use a new chat for a cloud model.
 
 **Did you use a cloud model with version 0.16.0?** That version could send more, also from legal cases and from your documents. [What to do](page:help#i-still-have-an-older-version)
 
-**Notes you saved are sent too.** Open **Preferences**, then **Memory**. Clear the box next to a note with private content, or delete the note, before you use a cloud model. A note that belongs to one project is used only in the chats of that project, and a temporary chat uses no notes at all.
+**Notes you saved are part of it.** Open **Preferences**, then **Memory**. Clear the box next to a note with private content, or delete the note, before you use a cloud model. A note that belongs to one project is used only in the chats of that project, and a temporary chat uses no notes at all.
 
-The instructions of a chat stay with that chat. A new chat starts without any, except when you start it with an assistant. Then the instructions of the assistant are sent.
+The instructions of a chat stay with that chat. A new chat starts without any, except when you start it with an assistant. Then the instructions of the assistant are part of the text.
 
 The app never switches to the cloud by itself.
 

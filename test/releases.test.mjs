@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved, judgeNumbers, missingNumbers } from '../tools/lib/releases.mjs';
+import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved, judgeNumbers, judgeWording, missingNumbers } from '../tools/lib/releases.mjs';
 import { enter } from '../tools/enter.mjs';
 import { answer, github, release, review, COMMIT, HASH, NOW, OTHER, SIZE } from './github.mjs';
 
@@ -156,6 +156,7 @@ test('checksum files', () => {
 test('only two parts of the notes are used, and foreign links become words', () => {
   const n = readNotes('Intro <script>\r\n\r\n## What is new in 9\r\n- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\r\n- Two [bad](https://example.org/x)\r\n\r\n## Other\r\nno\r\n\r\n## Known limitations\r\n- Three\u202e\u200b');
   assert.deepEqual(n, { changes: '- One [log](https://github.com/OpenIteration/DENBOX-AI/blob/main/a.md)\n- Two bad', limits: '- Three' });
+  assert.equal(readNotes('## Known faults\n- Four\n\nAbout DENBOX AI: https://github.com/OpenIteration/DENBOX-AI\nLicence: the code is under the MIT License.\n').limits, '- Four');
   assert.ok(readNotes('## What is new\n' + 'x'.repeat(1e6)).changes.length <= 4000);
 });
 test('the copy in Git offers the reviewed version, exactly as reviewed', () => {
@@ -177,9 +178,18 @@ test('a reviewed release that no longer matches the saved copy stops the build, 
   wrong((c) => { delete c.releases[0].commit; }, about('.*no known commit'));
   wrong((c) => { c.releases = c.releases.filter((r) => r.tag_name !== tag); }, about(' is reviewed but not in the saved copy'));
   wrong((c) => { c.repository = 'somebody/else'; }, /cannot be used/);
-  const older = copy(); older.releases.unshift(structuredClone({ ...older.releases[0], tag_name: 'v0.17.0', html_url: older.releases[0].html_url.replace(tag, 'v0.17.0'), assets: [] }));
+  const older = copy(); older.releases.unshift(structuredClone({ ...older.releases[0], tag_name: 'v0.99.0', html_url: older.releases[0].html_url.replace(tag, 'v0.99.0'), assets: [] }));
   assert.deepEqual(judgeApproved(older, list), [], 'a new release that nobody has reviewed yet has no button, and that is right');
   dmg({ releases: [older.releases[1]] }).digest = `sha256:${'0'.repeat(64)}`; assert.match(judgeApproved(older, list).join(), about('.*checksum differs'), 'also if it is not the newest any more');
+});
+test('texts about the version before are never published with a newer one', () => {
+  const claims = { source: { tag: 'v0.17.0' } }, notices = { replaced: { 'v0.16.10': {}, 'v0.16.9': {} } }, rewrite = { sentences: [{ file: 'content/tour.md', says: 'an old habit' }] };
+  const bad = (files) => judgeWording({ files: { 'content/tour.md': 'New.', ...files }, rewrite, claims, notices }); assert.deepEqual(bad({}), []);
+  assert.match(bad({ 'content/tour.md': 'It has an old habit.' }).join(), /still describes an older version than v0\.17\.0: "an old habit"/); assert.match(judgeWording({ files: {}, rewrite, claims, notices }).join(), /there is no content\/tour\.md/);
+  for (const s of ['In 0.16.10 it knows only English.', 'Since version 0.16.10.', '(0.16.10)']) assert.match(bad({ 'content/home.md': `Fine.\n${s}` }).join(), /still speaks of 0\.16\.10/, s);
+  for (const s of ['In 0.16.9 this was corrected.', 'In 0.16.101 it is.', 'In 0.17.0 it is.', '10.16.10.2']) assert.deepEqual(bad({ 'content/home.md': s }), [], s);
+  // Only the part of the Help page for people with an older version may name it.
+  assert.deepEqual(bad({ 'content/help.md': '### I still have an older version\n\nYou have 0.16.10? Update.\n\n### How do I make a backup?\n\nx' }), []); assert.equal(bad({ 'content/help.md': '### I still have an older version\n\nx\n\n### Other\n\nIn 0.16.10 it is.' }).length, 1);
 });
 test('a version whose numbers are still missing is never published', () => {
   const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url))), full = { ...review('v0.16.4'), reviewed: '2027-01-11' }, claims = { source: { tag: 'v0.16.4', commit: COMMIT } }, notices = { news: { 'v0.16.4': [{ changes: [{ text: 'x', evidence: [{ file: 'a.md', says: 'x' }] }] }] }, fix: { by: 'v0.16.4' } };

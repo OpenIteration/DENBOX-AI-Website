@@ -1,17 +1,17 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.16.4 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.17.0 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it.",
   "releases": [
     {
-      "tag": "v0.16.4",
-      "commit": "7a20601a1ee6f075e160e720db054d5fbbedc499",
-      "sha256": "1008b1d09d26b9e510523ec560c56d096c02d71257f5b9c0f61c7c73e658c028",
-      "size": 281889792,
+      "tag": "v0.17.0",
+      "commit": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
+      "sha256": "f7d2afc0bef23ecab1a74730730cefe5221e2a65ce21a550a359eeb42f364907",
+      "size": 253249024,
       "signed": false,
       "notarized": false,
       "chip": "Apple silicon (M1 or later)",
       "minimumMacOS": "14",
       "testedOn": "M4 Max with 48 GB of memory, macOS 27",
-      "reviewed": "2026-12-23"
+      "reviewed": "2026-12-24"
     }
   ]
 }

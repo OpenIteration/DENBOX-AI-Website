@@ -9,7 +9,7 @@ toc: yes
 ::lead Three steps to begin with, then more examples. The people, projects and documents in them are made up. The words in bold are the ones you see in the app.
 
 :::guide
-[Choose a model](#choose-a-model) | The app looks at your Mac and suggests models that fit.
+[Choose a model](#choose-a-model) | The app looks at your Mac and picks a model that fits.
 [Find a passage in your documents](#find-a-passage-in-your-documents) | The answer names the file and the page, so you can check it yourself.
 [Approve an action on your Mac](#approve-an-action-on-your-mac) | The app asks before it presses or types. You can say no.
 :::
@@ -18,7 +18,7 @@ toc: yes
 
 ::pose 1
 
-The app can’t answer without a model, so this comes first. The app looks at your Mac and suggests some that fit. [How to set one up](page:start#set-up-a-recommended-model)
+The app can’t answer without a model, so this comes first. It looks at your Mac, picks one that fits, and downloads it with your first message. The line above the message box says so before you send. You can also choose another one. [How it works](page:start#just-write)
 
 Every answer also needs free memory: about 4 GB with the smallest recommended model, more with a larger one. [How much is enough](page:fit)
 
@@ -29,12 +29,12 @@ Most examples on this page work with any model on your Mac. Some need one that c
 | Chat, or ask about a text, PDF or Office file | Any model on your Mac |
 | Get answers from your documents, with the page | Any model on your Mac. The app refuses cloud models here |
 | Ask about a picture | A model on your Mac that reads text and pictures |
-| Let the app work in a project folder | A model on your Mac that reads text and pictures |
-| Let the app work in other Mac apps or on the web | The same, but so far we can’t recommend one, see below |
+| Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |
+| Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any, see below |
 
-Under **Preferences**, then **Model**, the app shows next to each model whether it reads “text” or “text and pictures”. A small model makes more mistakes than a large one.
+Under **Preferences**, then **Models**, the app shows next to each model what it passed in a test on your Mac: text, pictures, data and tools. A small model makes more mistakes than a large one.
 
-**Don’t expect tasks in other Mac apps or on the web from the recommended models.** Two of them read text only. The third one, Qwen3-VL 4B, failed our test for such tasks in all 25 rounds. The test uses made-up windows and web pages. Most of the time the model wrote about the step instead of doing it.
+**Don’t expect tasks in other Mac apps or on the web from the recommended models.** The app starts such a task only with a model that passed a test for them. Qwen3-VL 4B failed our test for such tasks in all 25 rounds, and the other two are not known to pass it. The test uses made-up windows and web pages. Most of the time the model wrote about the step instead of doing it.
 
 [Compare the models](page:models#compare-models)
 
@@ -88,7 +88,7 @@ The question says what a yes means: the app can then read everything in the wind
 
 ### Type into “Note” in Quay Planner?
 answer: approved
-Below the question she sees the exact text. She presses **Type it**. Then the app looks at the field again. The text is there, so the step is marked **Confirmed**.
+Below the question she sees the exact text. She presses **Type it**. Then the app looks at the field again. The text is there, so the step is marked **Done**.
 
 ### Press “Send to everyone” in Quay Planner?
 answer: declined
@@ -101,7 +101,7 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 
 **How to end everything.** Press **Stop**, or Control-Option-Command-period from any app. The app begins no further step, but a click that has already begun can still go out. With **Pause** you can work in the app yourself and then press **Continue**.
 
-**Being asked less often.** For ordinary buttons you can allow the rest of a task at once. For buttons named Send, Save or Delete the app always asks. In 0.16.4 it knows such words only in English. On pages in other languages, please don’t use this.
+**Being asked less often.** You can allow showing, hiding, sorting and selecting for the rest of a task at once. For sending, buying, deleting and the like the app always asks, and also for a button whose name it doesn’t understand. It goes by the names of the buttons and doesn’t notice a false one. So allow only websites and apps you trust. The common password apps, terminals and browsers are off limits.
 
 :::note
 **This part is a preview.** It has been tried in a few apps only, and it needs a macOS permission. Leave it off if you don’t want to use it. Everything else keeps working. [Which permissions the app asks for](page:permissions)
@@ -115,7 +115,7 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 
 Mirela has notes from a meeting, `meeting.txt`, and wants to know one thing.
 
-1. She presses **Attach** below the message box and chooses the file. The app reads it only when she sends the message.
+1. She presses **Attach** below the message box and chooses the file. When she sends the message, the app reads it.
 2. She types “When is the crane booked?” and presses **Send**.
 3. The model reads the text of the file together with her question. The notes say: “The crane is booked for 9 February at seven in the morning.” That is what the answer should say.
 
@@ -135,6 +135,12 @@ A project groups chats. Knowledge is separate from it: the documents there are f
 
 ::claims projects chats
 
+?mascot ## Chat with a companion
+?mascot
+?mascot This is {name}, the DENBOX robot. If you like, he answers in place of the usual assistant. Open **Preferences**, then **Characters**, to start a chat with him, or to choose how he talks and how he looks. He stays out of your chats until you choose him.
+?mascot
+?mascot ::claims companion
+?mascot
 ## Let it work on code
 
 The coding agent works in a project folder that you open under **Code**. You choose how much it may do:
@@ -143,9 +149,11 @@ The coding agent works in a project folder that you open under **Code**. You cho
 | --- | --- | --- |
 | **Ask** and **Plan** | Only reads | Not needed |
 | **Edit** | Shows each change first | Before each change |
-| **Agent** | Writes changes right away. **Undo these changes** brings the files back | Before each command and each call of a connected tool |
+| **Agent** | Writes changes right away. **Undo these changes** brings the files back | Before each command and each call of a connected tool, unless you allowed exactly this command or this tool for the rest of the task |
 
-Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network. It can’t read the rest of your home folder, but it can read files elsewhere, for example on another disk. In the project it can’t read `.env` and some other files for passwords and keys. It can read others, for example `credentials.json`. Undo doesn’t cover files that a command changed, so look at what it reads and changes before you say yes. You can also allow exactly this command for the rest of the task.
+Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network and can’t change files outside the project. It can’t read the rest of your home folder, except a few folders with programming tools. But it can read files elsewhere, for example on another disk. In the project it can’t read `.env` and some other files for passwords and keys. It can read others, for example `credentials.json` or `server.key`, and what it prints goes to the model.
+
+So look at what a command reads and changes before you say yes. Undo doesn’t cover files that a command changed. You can also allow exactly this command for the rest of the task.
 
 ::claims coding-agent
 
@@ -156,7 +164,7 @@ A plugin is a folder with instructions, ready-made prompts and connections to ot
 1. Open **Preferences**, then **Plugins**, and press **Add from a folder**. The app lists what is inside before it adds anything.
 2. Press **Add, switched off**. The plugin does nothing until you switch it on.
 3. Its connections are listed under **Tools**. Every tool in them starts off too. Switch on only what you need.
-4. When the coding agent wants to use a tool, you see everything it would send. You press **Use once** or **Decline**. After a no you aren’t asked again about the same content in this task.
+4. When the coding agent wants to use a tool, you see everything it would send. You press **Use once** or **Decline**, or allow this tool for the rest of the task. After a no you aren’t asked again about the same content in this task.
 
 If a tool changes after you allowed it, the app refuses it until you have looked at it again.
 

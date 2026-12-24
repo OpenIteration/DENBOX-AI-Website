@@ -11,6 +11,9 @@ const DENSE = ['qwen3', 'qwen3_vl_text', 'llama', 'gemma3_text'];
 
 const count = (v) => Number.isSafeInteger(v) && v > 0 ? v : UNKNOWN;
 
+/** The part that looks at pictures. 0: there is none. */
+const eye = (v) => v === undefined || v === null ? 0 : { patch: count(v.patch_size), hiddenSize: count(v.hidden_size), heads: count(v.num_heads ?? v.num_attention_heads), merge: count(v.spatial_merge_size) };
+
 /** The numbers of a config.json that decide how much memory a conversation needs. Nothing is guessed. */
 export function architecture(config) {
   const c = config.text_config ?? config, dense = DENSE.includes(c.model_type);
@@ -22,7 +25,7 @@ export function architecture(config) {
     layers: count(c.num_hidden_layers), heads: count(c.num_attention_heads), kvHeads: count(c.num_key_value_heads),
     headSize: count(c.head_dim), hiddenSize: count(c.hidden_size), contextLimit: count(c.max_position_embeddings),
     window, windowLayers: window === 0 ? 0 : kinds ? kinds.filter((k) => k === 'sliding_attention').length : UNKNOWN,
-    compressedCache: Boolean(c.kv_lora_rank),
+    compressedCache: Boolean(c.kv_lora_rank), vision: eye(config.vision_config),
     experts: experts === UNKNOWN && dense ? 0 : experts, expertsUsed: experts === UNKNOWN && dense ? 0 : count(c.num_experts_per_tok),
     numbers: c.dtype ?? c.torch_dtype ?? config.dtype ?? config.torch_dtype ?? UNKNOWN,
   };
@@ -46,13 +49,29 @@ export function facts(entry, page, config) {
 
 const KEYS = {
   entry: ['id', 'name', 'publisher', 'original', 'license', 'format', 'quantization', 'weightBytes', 'downloadBytes', 'architecture', 'ownCode', 'capabilities', 'source', 'denbox'],
-  architecture: ['source', 'type', 'layers', 'heads', 'kvHeads', 'headSize', 'hiddenSize', 'contextLimit', 'window', 'windowLayers', 'compressedCache', 'experts', 'expertsUsed', 'numbers'],
-  quantization: ['label', 'bits', 'mixed'], capabilities: ['text', 'pictures', 'tools'],
+  architecture: ['source', 'type', 'layers', 'heads', 'kvHeads', 'headSize', 'hiddenSize', 'contextLimit', 'window', 'windowLayers', 'compressedCache', 'vision', 'experts', 'expertsUsed', 'numbers'],
+  vision: ['patch', 'hiddenSize', 'heads', 'merge'], quantization: ['label', 'bits', 'mixed'], capabilities: ['text', 'pictures', 'tools'],
 };
 const MAY_BE_ZERO = ['window', 'windowLayers', 'experts', 'expertsUsed'];   // 0 means: it has none
 const REPO = /^[A-Za-z0-9][\w.-]*\/[A-Za-z0-9][\w.-]*$/, COMMIT = /^[0-9a-f]{40}$/, DAY = /^20\d\d-\d\d-\d\d$/;
 
 /** Returns every problem found in the catalog. */
+const kindOf = (type) => String(type).replace(/_text$/, '');
+/** The names of a list of kinds for a sentence: "A, B and C". An empty list is refused by judgeKinds. */
+export const kindNames = (list) => { const n = (list ?? []).map((k) => k.name); return !n.length ? '(no list yet)' : n.length < 2 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`; };
+/** The lists of kinds have to be there, and each model of the catalog has to fit them. */
+export function judgeKinds({ kinds, models }) {
+  const bad = [];
+  for (const k of ['works', 'gone']) {
+    if (!kinds?.[k]?.length) bad.push(`data/models.json: kinds: the list "${k}" is empty`);
+    for (const x of kinds?.[k] ?? []) if (!x.name || !x.types?.length || x.types.some((t) => t !== kindOf(t))) bad.push(`data/models.json: kinds: "${x.name}" needs a name and its types`);
+  }
+  if (!kinds?.evidence?.length || kinds.evidence.some((e) => !e.file || !e.says)) bad.push('data/models.json: kinds: no source yet');
+  const works = new Set((kinds?.works ?? []).flatMap((k) => k.types)), gone = new Set((kinds?.gone ?? []).flatMap((k) => k.types));
+  for (const t of works) if (gone.has(t)) bad.push(`data/models.json: kinds: ${t} stands in both lists`);
+  if (works.size) for (const m of models) if (m.format === 'MLX' && !m.ownCode && works.has(kindOf(m.architecture.type)) === (m.denbox.state === 'not-supported')) bad.push(`${m.id}: is of the kind ${kindOf(m.architecture.type)}, and its state "${m.denbox.state}" does not fit the list of kinds`);
+  return bad;
+}
 export function judgeModels(catalog, claims) {
   const bad = [], ids = new Set();
   const same = (o, keys, where) => {
@@ -83,7 +102,9 @@ export function judgeModels(catalog, claims) {
 
     for (const k of ['weightBytes', 'downloadBytes']) need(number(m[k]), `${k} must be a number above 0 or "unknown"`);
     if (typeof m.weightBytes === 'number' && typeof m.downloadBytes === 'number') need(m.downloadBytes >= m.weightBytes, 'the download is smaller than the weights');
-    for (const k of KEYS.architecture.filter((k) => !['source', 'type', 'compressedCache', 'numbers'].includes(k))) need(number(a[k], MAY_BE_ZERO.includes(k)), `${k} must be a number${MAY_BE_ZERO.includes(k) ? '' : ' above 0'} or "unknown"`);
+    for (const k of KEYS.architecture.filter((k) => !['source', 'type', 'compressedCache', 'vision', 'numbers'].includes(k))) need(number(a[k], MAY_BE_ZERO.includes(k)), `${k} must be a number${MAY_BE_ZERO.includes(k) ? '' : ' above 0'} or "unknown"`);
+    if (a.vision) { same(a.vision, KEYS.vision, `${at}, vision`); for (const [k, v] of Object.entries(a.vision)) need(number(v), `vision, ${k} must be a number above 0 or "unknown"`); }
+    need(Boolean(a.vision) === ['tested', 'declared'].includes(m.capabilities?.pictures) || m.format === 'GGUF', 'vision and pictures do not agree');
     need(typeof a.compressedCache === 'boolean', 'compressedCache'); need(typeof m.ownCode === 'boolean', 'ownCode');
     if (typeof a.windowLayers === 'number' && typeof a.layers === 'number') need(a.windowLayers <= a.layers, 'more windowed layers than layers');
     if (typeof a.expertsUsed === 'number' && typeof a.experts === 'number') need(a.expertsUsed <= a.experts, 'uses more experts than it has');
@@ -98,7 +119,7 @@ export function judgeModels(catalog, claims) {
       for (const k of ['app', 'mac', 'day', 'commit']) need(d.test[k], `test without ${k}`);
       need(d.test.commit === UNKNOWN || d.test.commit === s.commit, 'tested with other files than the ones listed');
     }
-    if (m.format === 'GGUF' || m.ownCode) need(d.state === 'not-supported', 'this version of the app cannot run it');
+    if (m.ownCode) need(d.state === 'not-supported', 'this version of the app cannot run it');
     for (const [k, v] of Object.entries(m.capabilities ?? {})) {
       need(['tested', 'declared', 'no', UNKNOWN].includes(v), `${k}: ${v}`);
       if (v === 'tested') need(d.state === 'tested', `${k} is called tested, the model is not`);

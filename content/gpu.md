@@ -1,7 +1,7 @@
 ---
 title: GPU memory and PerfLimiter
 description: What a limit for GPU memory changes for an AI model, with an example in sample numbers, and what PerfLimiter has to do with DENBOX AI.
-claims: memory-estimate free-memory plan-perflimiter
+claims: memory-estimate free-memory perflimiter
 ---
 # GPU memory and PerfLimiter
 
@@ -29,18 +29,18 @@ With 20 GB, the model fits only as long as the conversation stays short. You the
 
 ## After you change the limit
 
-A program learns the limit when it starts. A model that is already running keeps the old one.
-
-1. Change the limit in PerfLimiter.
-2. Quit DENBOX AI and open it again. Do the same with other AI apps that are open.
-3. Ask your question again.
+A program learns the limit when it starts. In DENBOX AI every answer starts one, so the next answer uses the new limit. Only the model for voice chat can stay loaded with the old one. The page **Performance** then says so and offers **Load it again**. Other AI apps may have to be quit and opened again.
 
 PerfLimiter shows which AI apps were opened before the change. It doesn’t quit them. To give the decision back to macOS, choose **Auto** there.
 
 ## What is connected, and what is not
 
-**DENBOX AI 0.16.4 doesn’t know this limit.** For a download it plans with 80% of your Mac’s memory, and before an answer it looks at how much memory is free, not at your limit. In the example it offers the model in every case, also where it is tight. A higher limit doesn’t make it offer larger models either. You have to compare the numbers yourself.
+**DENBOX AI can read this limit if you connect it.** Open **Preferences**, then **Performance**, and press **Connect PerfLimiter**. From then on the page **Models** says which models fit within your limit. At least 4 GB or 10% of the memory stays with macOS, even if your limit is higher.
 
-::claims plan-perflimiter
+**Without the connection it plans with 80% of your Mac’s memory.** Then you have to compare the numbers yourself.
 
-**This website doesn’t know it either.** No website can read or change the memory settings of your Mac. The numbers above are samples, and in the [calculator](page:fit) you type your own.
+**A low limit is not a ban.** The app still lets you download a model that doesn’t fit within it, because you can raise the limit again. Before an answer it looks at how much memory is free, not at your limit. In the example it offers the model, also where it is tight.
+
+::claims perflimiter
+
+**This website doesn’t know your limit.** No website can read or change the memory settings of your Mac. The numbers above are samples, and in the [calculator](page:fit) you type your own.

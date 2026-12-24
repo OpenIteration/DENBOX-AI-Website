@@ -26,7 +26,7 @@ const reads = (m) => ['text', 'pictures', 'tools'].map((k) => {
   return `${name}: ${v === 'no' ? 'no' : WAYS[v]}`;
 }).join('<br>');
 
-export function modelCards(catalog, link) {
+export function modelCards(catalog, link, tag) {
   const card = (m) => {
     const id = `model-${m.id.replace(/\./g, '-')}`, runs = m.denbox.state !== 'not-supported';
     const uses = ['text', 'pictures'].filter((k) => !['no', UNKNOWN].includes(m.capabilities[k]));
@@ -38,7 +38,7 @@ export function modelCards(catalog, link) {
 <span class="state state-model-${m.denbox.state}">${STATES[m.denbox.state]}</span>
 <p>${escapeHtml(m.denbox.text)}</p>
 <dl class="facts">${fact('Can use', reads(m))}${fact('Download', size)}${fact('Memory', memory(m))}${fact('License', escapeHtml(m.license === UNKNOWN ? 'Not known' : LICENSES[m.license] ?? m.license))}${fact('Published by', escapeHtml(m.publisher === m.original.split('/')[0] ? m.publisher : `${m.publisher}, from ${m.original}`))}</dl>
-<p class="links"><a href="${link(runs ? 'page:start#set-up-a-recommended-model' : 'page:help#the-model-is-not-offered-or-says-it-cant-be-used')}">${runs ? 'How to set it up' : 'Why it doesn’t run'}<span class="unseen">: ${escapeHtml(m.name)}, ${m.format}</span></a> <a href="${escapeHtml(link(m.source.url))}">Model page<span class="unseen"> of ${escapeHtml(m.name)}, ${m.format}, on Hugging Face</span></a></p>
+<p class="links"><a href="${link(runs ? 'page:start#just-write' : 'page:help#the-model-is-not-offered-or-says-it-cant-be-used')}">${runs ? 'How to set it up' : 'Why it doesn’t run'}<span class="unseen">: ${escapeHtml(m.name)}, ${m.format}</span></a> <a href="${escapeHtml(link(m.source.url))}">Model page<span class="unseen"> of ${escapeHtml(m.name)}, ${m.format}, on Hugging Face</span></a></p>
 </article>`;
   };
   const choice = (name, label, options) => `<label>${label}<select name="${name}"><option value="">Any</option>${Object.entries(options).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
@@ -49,5 +49,5 @@ ${choice('use', 'Use', { text: 'Text', pictures: 'Text and pictures' })}${choice
 <div class="result"><p class="count"></p><p class="unseen" role="status"></p><button type="button" class="button button-quiet" hidden>Reset</button></div></div>
 <div class="models">${catalog.models.map(card).join('\n')}</div>
 <div class="empty" id="no-model" hidden><p><strong>No model in this list matches.</strong> Take away a filter, or start again.</p><button type="button" class="button button-quiet">Show all ${catalog.models.length} models</button></div>
-<p class="fine">Read from the public model pages on ${day(catalog.version)}. The estimate is the one of app version ${APP.version}.</p>`;
+<p class="fine">Read from the public model pages on ${day(catalog.version)}. The estimate is the one of app version ${escapeHtml(tag.slice(1))}.</p>`;
 }

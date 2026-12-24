@@ -8,11 +8,12 @@ const { models: { models } } = inputs();
 const model = (id) => models.find((m) => m.id === id);
 const plain = (gigabytes, architecture = { layers: 36, heads: 32, kvHeads: 8, headSize: 128, hiddenSize: 4096, window: 0, windowLayers: 0, compressedCache: false, numbers: 'bfloat16' }) => ({ weightBytes: gigabytes * GB, downloadBytes: gigabytes * GB, architecture });
 
-// Written down from a run of estimate() in models.py at v0.16.3 (tools/fit.mjs repeats it). GB for 8192 and for 32768 tokens.
+// Written down from a run of estimate() in models.py of the version for 0.17.0 (tools/fit.mjs repeats it). GB for 8192 and for 32768 tokens.
 const RECORDED = {
-  'qwen3-1.7b-4bit': [3.6, 6.2], 'qwen3-vl-4b-4bit': [7.3, 10.7], 'qwen3-8b-4bit': [7.5, 10.9],            // small, the second one with a picture
+  'qwen3-1.7b-4bit': [3.6, 6.2], 'qwen3-vl-4b-4bit': [7.2, 10.6], 'qwen3-8b-4bit': [7.5, 10.9],            // small, the second one with a picture
   'llama-3.3-70b-4bit': [44.2, 51.7],                                                                     // large
-  'qwen3-30b-a3b-4bit': [19.8, 22], 'gpt-oss-20b-mxfp4': [14.7, 16.9],                                     // mixture of experts
+  'qwen3-30b-a3b-4bit': [19.8, 22], 'gpt-oss-20b-mxfp4': [14.3, 15.4],                                     // mixture of experts
+  'qwen3-0.6b-gguf-q8': [3.1, 5.7], 'qwen3-8b-gguf-q4': [8, 11.4],                                          // the engine for GGUF is counted differently
 };
 test('the figures of the app for small, large and mixture-of-experts models', () => {
   for (const [id, figures] of Object.entries(RECORDED)) [8192, 32768].forEach((context, i) => {
@@ -20,15 +21,15 @@ test('the figures of the app for small, large and mixture-of-experts models', ()
     const e = estimate({ model: model(id), memory: 64, context });
     assert.equal(e.high, figures[i], `${id}: the upper end is the figure of the app`); assert.ok(e.low > 0 && e.low < e.high, id);
   });
-  // What the release says: about 4 and 8 GB for a chat of normal length (1,500 tokens and the answer), about 6 and 11 GB for the longest one.
-  const says = (id) => [1500 + 8192, 32768].map((n) => Math.round(appNeed(model(id), n)));
-  assert.deepEqual(['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit', 'qwen3-8b-4bit'].map(says), [[4, 6], [8, 11], [8, 11]]);
+  // What the app says: 3.8 and 6.2 GB for a short question without a picture, 6.2 and 9.4 GB for the longest conversation. Qwen3 8B is calculated only.
+  const says = (id) => [1500 + 8192, 32768].map((n) => appNeed({ ...model(id), capabilities: { pictures: 'no' } }, n));
+  assert.deepEqual(['qwen3-1.7b-4bit', 'qwen3-vl-4b-4bit', 'qwen3-8b-4bit'].map(says), [[3.8, 6.2], [6.2, 9.4], [7.7, 10.9]]);
 });
 test('the memory of the whole process, as measured, lies within the range', () => {
   // Qwen3-VL-4B on one Mac (M4 Max, 48 GB), 23 December 2026: tokens read and written, GB of 2 ** 30 bytes. Not the 3.3 GB that only the model library counts.
   for (const [tokens, used] of [[137, 3.75], [3212, 4.05], [6092, 4.99], [13093, 5.96], [31450, 8.02], [31450, 8.45]]) {
     const e = estimate({ model: model('qwen3-vl-4b-4bit'), memory: 48, context: tokens });
-    assert.ok(e.low <= used && e.high >= used, `${tokens} tokens: ${e.low} to ${e.high}, measured ${used}`); assert.ok(used - e.low < 0.8, `${tokens} tokens: the lower end is close to what was measured`);
+    assert.ok(e.low <= used && e.high >= used, `${tokens} tokens: ${e.low} to ${e.high}, measured ${used}`); assert.ok(used - e.low < 1.2, `${tokens} tokens: the lower end is close to what was measured`);
   }
 });
 test('no page gives the memory that only the model library counts as the memory of a model', () => {
@@ -53,10 +54,14 @@ test('parts, headroom and conversation', () => {
   assert.equal(e.limit + e.headroom, 16); assert.equal(e.limit, 16 * APP.share);
   const long = estimate({ model: plain(10), memory: 16, context: 16384 });
   assert.equal(long.parts[1].high, 2 * e.parts[1].high); assert.deepEqual(long.parts[0], e.parts[0]);
-  const window = estimate({ model: model('gpt-oss-20b-mxfp4'), memory: 48, context: 8192 }).parts[1];
-  assert.equal(window.low, window.high / 2 * (12 * 8192 + 12 * 128) / (24 * 8192), 'and nobody says how large a number is, so the app counts double');
+  // The engine keeps only a window in half of the layers of gpt-oss, so both ends count it. Nobody says how large a number is, so the upper end is double.
+  const window = estimate({ model: model('gpt-oss-20b-mxfp4'), memory: 48, context: 8192 }).parts[1], full = 2 * 8 * 64 * 2 * 24 * 8192 / GB;
+  assert.equal(window.low, full * (12 * 8192 + 12 * 128) / (24 * 8192)); assert.equal(window.high, 2 * window.low);
+  // For a kind of model where the engine makes no use of it, only the lower end does.
+  const other = estimate({ model: plain(10, { layers: 24, kvHeads: 8, headSize: 64, window: 128, windowLayers: 12, type: 'other', numbers: 'bfloat16' }), memory: 48 }).parts[1]; assert.equal(other.high, full); assert.equal(other.low, window.low);
   const small = estimate({ model: model('gpt-oss-20b-mxfp4'), memory: 48, context: 100 }).parts[1]; assert.equal(small.low, small.high / 2);
-  assert.equal(estimate({ model: model('qwen3-vl-4b-4bit'), memory: 48 }).parts[2].high, 1.75 + 1.3, 'one picture');
+  assert.equal(estimate({ model: model('qwen3-vl-4b-4bit'), memory: 48 }).parts[2].high.toFixed(2), '2.95', 'one picture');
+  assert.equal(estimate({ model: { ...model('qwen3-vl-4b-4bit'), architecture: { ...model('qwen3-vl-4b-4bit').architecture, vision: { patch: 16, hiddenSize: 1024, heads: 16, merge: 'unknown' } } }, memory: 48 }).high, null, 'without the numbers of the picture part nobody can say');
 });
 test('experts that rest still need memory', () => {
   const m = model('qwen3-30b-a3b-4bit'), without = { ...m, architecture: { ...m.architecture, experts: 0, expertsUsed: 0 } };

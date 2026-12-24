@@ -6,7 +6,7 @@ toc: yes
 ---
 # Downloads
 
-::lead **The Mac downloads are paused at the moment.** The reason is below. DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download.
+::lead DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download.
 
 ::outdated
 
@@ -15,14 +15,6 @@ toc: yes
 ::download mac
 
 ::download windows
-
-## The Mac downloads are paused
-
-On December 23, 2026 we took all Mac versions offline, 0.16.0 to 0.16.4. A new version is being prepared. We don’t name a day before it is tested.
-
-**Why:** the app contained program code made by others whose licenses don’t fit the way we pass the app on. Two examples are code for finding things in pictures, based on YOLO11 by Ultralytics (license: AGPL-3.0), and code for making sound, based on HunyuanVideo-Foley by Tencent (a license that leaves out the European Union, the United Kingdom and South Korea). DENBOX AI doesn’t use this code. It came with larger packages. Our notes for 0.16.3 and 0.16.4 said that such parts were gone. That was not complete.
-
-**Do you have the app already?** This is not about your safety, and your chats and files stay as they are. Please don’t pass on copies. Do you have a version before 0.16.4? It also has security problems, and there is no update right now. Until there is one, restore only backups you made yourself, and don’t use the agent, Browse tasks or the Code page with anything from people you don’t fully trust. [What was wrong in which version](page:help#i-still-have-an-older-version)
 
 ## Check the file
 
@@ -43,25 +35,29 @@ If you’re not certain about the file, don’t open it. Waiting for a stable ve
 Do this only if you checked the file and trust where it comes from. Look at the memory of your Mac first. With 8 GB you may get no answer from a model. [How much is enough](page:fit)
 
 1. Open the downloaded file and drag DENBOX AI to **Applications**.
-2. Open DENBOX AI. macOS will probably say that it can’t check the app.
+2. Open DENBOX AI. macOS will probably not start it and show a message: Apple can’t check the app for malicious software. That is expected here, because Apple has not checked this app. Press **Done**, not **Move to Trash**.
 3. Open **System Settings**, choose **Privacy & Security** and scroll down.
-4. If macOS offers it there, press **Open Anyway** for DENBOX AI. macOS then asks you once more.
+4. Press **Open Anyway** for DENBOX AI. The button is there only after step 2, and for about an hour. If you don’t see it, open the app once more and come back.
+5. macOS warns you once more and asks for the password of your Mac. Go on if you are sure.
+
+From then on the app opens like any other. The words and buttons can differ a little between versions of macOS.
 
 These are the steps Apple describes in [Safely open apps on your Mac](https://support.apple.com/en-us/102445). They allow this one app and leave the protection on for everything else. On a Mac managed by a company or a school, the button may be missing. Ask the people who manage it.
 
 The app is open? Then [set up a model and get your first answer](page:start).
 
-If macOS says that the app contains malware or will damage your computer, don’t open it. Delete it and [tell us](page:help#report-a-problem).
+**When you should stop.** The message in step 2 says only that Apple could not check the app. It is something else if macOS says that the app **will damage your computer**, that it **contains malware**, or that it is **damaged**. Then don’t open it. Move it to the Trash and [tell us](page:help#report-a-problem). A file can also get damaged during the download. If you want to try again, download it anew from this page and compare the checksum first.
 
 ## What you get
 
 - The app takes about 1.1 GB of disk space.
-- No AI model is included. You [choose one in the app](page:models), and it takes {models} more, depending on the model.
+- No AI model is included. The app downloads one that fits your Mac [with your first message](page:start), or you [choose one yourself](page:models). It takes {models} more, depending on the model.
 - There is no engine for voice, recordings, video or making pictures in this file, and no decoder for sound and video.
-- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
-- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.16.4/THIRD_PARTY_NOTICES.md) names them.
+- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
+- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.0/THIRD_PARTY_NOTICES.md) names them.
 - The two files on the release page that end in `.tar.gz` are the source code of parts made by others. You don’t need them to use the app.
 - The app doesn’t update itself. [How to update](page:help#how-do-i-update-the-app).
+
 
 ## All versions
 

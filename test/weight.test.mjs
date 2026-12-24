@@ -1,6 +1,7 @@
 // What keeps the pages light and still. The figures themselves come from test/weight.mjs, in a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
 import { collect } from '../tools/lib/releases.mjs';
 import { buildSite, lean } from '../tools/lib/site.mjs';
 import { judgeSite } from '../tools/check.mjs';
@@ -16,6 +17,13 @@ test('a page whose script shows a part of it waits for that script, so that noth
   assert.match(of('fit'), /<link rel="modulepreload" href="[^"]*\/fit\.mjs">/); assert.match(of('help'), /<link rel="modulepreload" href="[^"]*\/search\.mjs">/);
   const moved = { ...files, 'fit/index.html': files['fit/index.html'].replace(' blocking="render"', '') };
   assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join(), /fit\/index\.html: its script is missing/);
+});
+test('the living mascot: at most 700 kB in all, and the page names none of it', { skip: !given.media.alive && 'he is not alive here' }, () => {
+  // The model counts as it is: the host may not compress it. Scripts travel compressed.
+  const scripts = ['alive.mjs', 'living.mjs', ...given.media.alive.scripts], sent = files[`assets/media/${given.media.alive.file}`].length + scripts.reduce((n, f) => n + gzipSync(files[`assets/${f}`]).length, 0), { sounds } = given.media.alive; assert.ok(sent <= 700_000, `${sent}`);
+  // Also with his sounds, which come only after a press.
+  if (sounds) assert.ok(sent + files[`assets/media/${sounds}`].length + gzipSync(files['assets/sounds.mjs']).length <= 700_000);
+  for (const f of [...scripts.slice(1), 'sounds.mjs']) assert.ok(!of('home').includes(f), f);
 });
 test('motion, figure and film wait until somebody asks for them', () => {
   for (const [f, html] of Object.entries(files)) if (f.endsWith('.html')) { const rest = html.replace(/<(video|audio)\b[^>]*preload="none"[^]*?<\/\1>/g, ''); assert.doesNotMatch(rest, /(?:src|href)="[^"]*(?:mascot-unfold|\.glb|\.mp4|\.webm|\.m4a)/, f); assert.doesNotMatch(html, /<(?:video|audio)[^>]*(?:autoplay|preload="(?!none))/, f); }

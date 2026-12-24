@@ -2,20 +2,20 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app.",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.16.4",
-    "commit": "7a20601a1ee6f075e160e720db054d5fbbedc499",
+    "tag": "v0.17.0",
+    "commit": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
     "checked": "2026-12-23"
   },
   "states": {
-    "available": "In the public download v0.16.4, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
-    "preview": "In the public download v0.16.4, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
+    "available": "In the public download v0.17.0, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
+    "preview": "In the public download v0.17.0, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
     "planned": "Not in any public release. There is no date."
   },
   "claims": {
     "local-chat": {
       "state": "available",
       "text": "The AI model answers on your Mac. After the model is downloaded, chatting works without the internet.",
-      "limit": "You choose and download a model first. None is included.",
+      "limit": "No model is included. The app downloads one with your first message, or you choose one yourself.",
       "evidence": [
         { "file": "docs/RELEASE-0.16.0.md", "says": "Chats, documents and files stay on your Mac, and the language model runs locally with MLX" },
         { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "Reopen with HTTPS blocked (proxy to a closed port) | PASS: chat and model choice kept" }
@@ -44,7 +44,7 @@
       "text": "Attach PDF, Word, Excel and PowerPoint files, text and pictures. They are read on your Mac.",
       "limit": "Up to 18,000 characters of each document reach the model. The app tells the model what was left out. Pictures need a model that can read pictures.",
       "evidence": [
-        { "file": "README.md", "says": "Attach files (PDF, Office, pictures, sound, video) that are read on your Mac" },
+        { "file": "README.md", "says": "Attach files (PDF, Office, pictures) that are read on your Mac" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "Limits that remain: 18,000 characters per document" },
         { "file": "tests/test_attachments.py" }
       ]
@@ -52,19 +52,21 @@
     "scanned-text": {
       "state": "preview",
       "text": "Text in scanned PDFs and pictures is recognized on your Mac.",
-      "limit": "In a chat, only the first 6 pages of a scanned PDF are read. In Knowledge and legal cases it is up to 60. How well it reads has not been measured.",
+      "limit": "In a chat, the app reads the first 40 pages of a PDF, and recognizes text on up to 20 scanned ones among them. In Knowledge and legal cases it is up to 60 scanned pages. How well it reads has not been measured.",
       "evidence": [
         { "file": "docs/KNOWN_ISSUES.md", "says": "Scanned PDFs are read by text recognition up to 60 pages" },
+        { "file": "attachments.py", "says": "SCANS = 20" },
+        { "file": "attachments.py", "says": "enumerate(book.pages[:40])" },
         { "file": "ocr.py" }
       ]
     },
     "knowledge": {
       "state": "available",
       "text": "Add your own documents to Knowledge and ask about them. Answers name the file and the page, and say so when your documents do not cover the question.",
-      "limit": "Search by meaning works for 20 languages written in the Latin alphabet. Other scripts are searched by words only. The check covers numbers, quotations and passage numbers, not whether a sentence means what its passage says. Cloud models are refused while Knowledge is on, and they don’t get its answers later either.",
+      "limit": "Search by meaning works for 20 languages written in the Latin alphabet. Other scripts are searched by words only. The check covers numbers, quotations and passage numbers, not whether a sentence means what its passage says. Cloud models, Ollama and LM Studio are refused while Knowledge is on, and they don’t get its answers later either.",
       "evidence": [
         { "file": "studio.py", "says": "if useknow and model['runtime']=='cloud':return retry(" },
-        { "file": "hub.js", "says": "Not sent: files, answers of models on this Mac, legal cases, Knowledge, agent reports and spoken words." },
+        { "file": "docs/CHANGELOG.md", "says": "a chat with a legal case, answers from Knowledge, an agent report or spoken words is never used with a cloud model, Ollama or LM Studio, also after it was copied, moved, branched or imported" },
         { "file": "docs/CHANGELOG.md", "says": "Every statement carries a number, and a Sources list under the answer names each file and page" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "meaning search uses Apple's built-in model for 20 languages written in the Latin alphabet" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "The check of an answer covers numbers, quotations and passage numbers, not whether a sentence means what its passage says" },
@@ -101,13 +103,14 @@
     },
     "legal": {
       "state": "available",
-      "text": "Keep the documents of a legal case together. Cloud models are refused there.",
-      "limit": "A cloud model doesn’t get the earlier text either if you move the chat out of its case. The app sorts and quotes documents. Its reports and drafts can contain wrong dates, invented details and invented court decisions, also where it says that details were checked. Compare everything with your documents. It is not legal advice.",
+      "text": "Keep the documents of a legal case together. Cloud models, Ollama and LM Studio are refused there.",
+      "limit": "They are refused for a chat that you move out of its case too. The app sorts and quotes documents. Its reports and drafts can contain wrong dates, invented details and invented court decisions. A report names what it did not compare. Compare everything with your documents. It is not legal advice.",
       "evidence": [
-        { "file": "studio.py", "says": "if model['runtime']=='cloud' and caseenv().get('HARBOR_CASE'):return retry(" },
-        { "file": "docs/THREAT_MODEL.md", "says": "elsewhere a cloud model gets only earlier messages a cloud model was asked itself" },
-        { "file": "tests/test_private.py" },
-        { "file": "docs/THREAT_MODEL.md", "says": "Cloud answers refused inside legal cases" },
+        { "file": "studio.py", "says": "if cloud and caseenv().get('HARBOR_CASE'):return retry(" },
+        { "file": "docs/CHANGELOG.md", "says": "a chat with a legal case, answers from Knowledge, an agent report or spoken words is never used with a cloud model, Ollama or LM Studio, also after it was copied, moved, branched or imported" },
+        { "file": "legalrender.py", "says": "Not compared, or not completely" },
+        { "file": "tests/test_cloud.py" },
+        { "file": "docs/THREAT_MODEL.md", "says": "Cloud answers, Ollama, LM Studio and web searches refused inside legal cases; the chat stays marked when it is copied, branched, moved, exported or imported" },
         { "file": "tests/test_cases.py" }
       ]
     },
@@ -122,47 +125,52 @@
     },
     "coding-agent": {
       "state": "preview",
-      "text": "A coding agent can work in a project folder. It asks before every command. You choose whether it also shows you each change first, or writes changes right away and can undo them.",
-      "limit": "It needs a model on your Mac that can read pictures. With a text-only or cloud model it explains this instead of starting. Its commands can’t make a new Git repository, change Git’s settings, or commit in a submodule or linked worktree.",
+      "text": "A coding agent can work in a project folder. It asks before every command, unless you allowed exactly that command for the rest of the task. You choose whether it also shows you each change first, or writes changes right away and can undo them.",
+      "limit": "It needs a model on your Mac that passed the app’s test for tools. That test is short: a very small model passed it and then did none of six small tasks. Its commands can’t make a new Git repository, change Git’s settings, or commit in a submodule or linked worktree.",
       "evidence": [
         { "file": "README.md", "says": "A code workspace with a terminal and an approval-gated coding agent" },
         { "file": "agent.js", "says": "Shows you every change before writing it." },
         { "file": "agent.js", "says": "Writes changes right away and can undo them. Asks before every command and connected tool." },
-        { "file": "docs/KNOWN_ISSUES.md", "says": "The coding agent needs a local model that reads pictures" },
+        { "file": "agent.js", "says": "Allow this exact command for the rest of this task" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "A coding task needs a model on this Mac that passed the tool test (Preferences, Models)" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Qwen3-0.6B (GGUF) passed the test and then did 0 of 6 small tasks" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A command of the agent cannot make a new Git repository, change Git's settings or, since 0.16.2, commit in a submodule or a linked worktree." },
         { "file": "tests/test_agent.py" }
       ]
     },
     "tools": {
       "state": "preview",
-      "text": "You can connect tools and add plugins from a folder on your Mac. They start switched off. The coding agent shows what it wants to send to a tool and asks before each call.",
+      "text": "You can connect tools and add plugins from a folder on your Mac. They start switched off. The coding agent shows what it wants to send to a tool and asks before each call, unless you allowed that tool for the rest of the task.",
       "limit": "Tried with made-up tools and one public service only. There is no catalog of plugins, and normal chats don’t use connected tools.",
       "evidence": [
         { "file": "DENBOX-FEATURES.md", "says": "new tools start off; a tool that changes after review is refused" },
         { "file": "DENBOX-FEATURES.md", "says": "every call is shown in full and approved; a refusal is final for that task" },
         { "file": "DENBOX-FEATURES.md", "says": "One public https server answered with its tool list. No other third-party server was tried" },
         { "file": "DENBOX-FEATURES.md", "says": "Connected tools in normal chats; signing in through a browser (OAuth); plugin hooks and agents; workflow templates; a plugin catalogue" },
-        { "file": "tools.js", "says": "it starts switched off. DENBOX does not download plugins" }
+        { "file": "agent.js", "says": "Allow this tool for the rest of this task, whatever it sends" },
+        { "file": "tools.js", "says": "it starts switched off." },
+        { "file": "tools.js", "says": "DENBOX does not download plugins." }
       ]
     },
     "computer-use": {
       "state": "preview",
-      "text": "For a task you choose, the app can use buttons and text fields in other Mac apps. It asks before it presses or types, and you can stop it at any time.",
-      "limit": "You can allow ordinary buttons in an app for the rest of a task. Tried on a made-up test app and a few Apple apps only. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only. Common password managers, terminals, browsers and finance apps and System Settings are blocked, by a list of names that is not complete. When you press Stop, a click that has already begun can still go out.",
+      "text": "For a task you choose, the app can use buttons and text fields in other Mac apps. It asks before it presses or types, and you can pause or stop it.",
+      "limit": "You can allow showing, hiding, sorting and selecting in an app for the rest of a task. Tried on a made-up test app and a few Apple apps only. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only. The common password apps, terminals, browsers and finance apps are blocked, and System Settings too, but the app does not know every such app. When you press Stop, a click that has already begun can still go out.",
       "evidence": [
         { "file": "README.md", "says": "optional computer use with explicit approval for each step" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A click in the picture of a window that has already begun when you press the Stop button can still go out." },
-        { "file": "control.py", "says": "Allow ordinary buttons and selections in this app for the rest of this task" },
+        { "file": "control.py", "says": "Allow showing, hiding, sorting and selecting in this app for the rest of this task" },
         { "file": "control.py", "says": "The owner approves each app before the agent reads or uses it" },
         { "file": "docs/COMPUTER_AGENT.md", "says": "On real sites and apps only a few safe paths were tried" },
-        { "file": "docs/INSTALL.md", "says": "Passwords, terminals, browsers and System Settings are blocked on purpose" },
+        { "file": "docs/INSTALL.md", "says": "The common password apps, terminals, browsers, finance apps and other AI apps, System Settings and DENBOX AI itself are blocked on purpose" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "DENBOX knows the common password apps, terminals, browsers, finance and AI apps, not every one." },
         { "file": "tests/test_gate.py" }
       ]
     },
     "browse": {
       "state": "preview",
       "text": "The app can look something up in its own browser window. You approve each website first. It also asks before it opens an address the agent put together itself, and before it types or presses a button.",
-      "limit": "The window does not have your sign-ins. Only a few real websites were tried. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only.",
+      "limit": "The window does not have your sign-ins. Some addresses do something as soon as they are opened. The app asks about those that look like it, but does not notice every one. Only a few real websites were tried. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only.",
       "evidence": [
         { "file": "browse.py", "says": "The owner approves each site before the agent opens or reads it" },
         { "file": "browse.py", "says": "The agent put this address together itself. The site can read everything in it." },
@@ -173,22 +181,47 @@
     },
     "model-hub": {
       "state": "preview",
-      "text": "The app suggests models for your Mac’s memory, shows the download size and the estimated memory first, and checks every downloaded file before it is used.",
-      "limit": "It uses models in the MLX format. Downloading a model inside the app has been tried on one Mac only.",
+      "text": "The app picks a model that fits your Mac, shows its size before a download, and checks every downloaded file before it is used. You can also choose another model.",
+      "limit": "It picks by a careful rule from what one Mac did. Downloading a model inside the app has been tried on that Mac only.",
       "evidence": [
-        { "file": "docs/ONBOARDING.md", "says": "one model chosen for this Mac's memory, with download size, estimated memory and licence" },
+        { "file": "docs/ONBOARDING.md", "says": "It returns the largest model that runs well, not the largest that fits" },
+        { "file": "docs/ONBOARDING.md", "says": "**This is a careful rule and not a measurement:** no other chip was tried." },
         { "file": "docs/DOWNLOAD_INTEGRITY.md", "says": "A mismatch deletes the file and fails the download" },
         { "file": "docs/RELEASE_BLOCKERS.md", "says": "Only one Mac (M4 Max, 48 GB, macOS 27) was available" },
         { "file": "tests/test_models.py" }
       ]
     },
+    "first-message": {
+      "state": "preview",
+      "text": "If you send a message while the app has no model, it downloads one that fits your Mac by itself and then answers. The line above the message box says so before you send, with the name of the model and its size. You can pause or cancel the download.",
+      "limit": "It doesn’t start by itself over a phone’s hotspot or in Low Data Mode, with too little free storage or memory, in a temporary chat, or after you pressed Cancel. The hotspot and Low Data Mode were tried with made-up answers of macOS, not with a real phone.",
+      "evidence": [
+        { "file": "docs/ONBOARDING.md", "says": "A message sent while no model can answer starts the same download by itself" },
+        { "file": "docs/ONBOARDING.md", "says": "The question stays, and nothing starts by itself any more, not for this question, the next ones, or after a restart" },
+        { "file": "docs/ONBOARDING.md", "says": "Expensive connection or Low Data Mode, also when it comes while huggingface.co is asked | The size, and one press." },
+        { "file": "docs/ONBOARDING.md", "says": "A temporary chat | Nothing of it is written down for the wait" },
+        { "file": "docs/DATA_PATHS.md", "says": "Nothing of the message is sent. Not after Cancel, over an expensive connection or in Low Data Mode, without room, in a temporary chat, in safe mode" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "this was tried with made-up answers of macOS, not with a real phone" },
+        { "file": "tests/test_firstrun.py" }
+      ]
+    },
+    "companion": {
+      "state": "preview",
+      "text": "The DENBOX robot can answer in a chat instead of the usual assistant. You choose how he talks and how he looks.",
+      "limit": "He changes the tone, never what the app may do. The usual assistant stays the default, and he is not used in legal cases. How well a model keeps to his character was not tested with a real one.",
+      "evidence": [
+        { "file": "docs/CHANGELOG.md", "says": "He changes the tone, never what the app may do. The usual assistant stays the default, and he is never used in legal cases." },
+        { "file": "docs/CHARACTERS.md", "says": "That depends on the model and was not tested with a real one here." },
+        { "file": "tests/test_characters.py" }
+      ]
+    },
     "model-check": {
       "state": "available",
       "text": "Already have a model folder? The app reads it without running anything from it and lists every problem, with what to do about each.",
-      "limit": "It recognizes GGUF files but cannot run them. Models of the type multi_modality (Janus, DeepSeek-VL), D1 models and Sapiens2 need parts that the app does not contain. It refuses them and says why.",
+      "limit": "A GGUF file is checked by its header. Whether everything the model needs is inside, only the test answer shows. Rarer kinds of models need parts that the app does not contain. It refuses them and says why.",
       "evidence": [
         { "file": "docs/RELEASE-0.16.0.md", "says": "reads any model folder without running anything and lists every problem, each with what to do" },
-        { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" },
+        { "file": "docs/CHANGELOG.md", "says": "\"Check a model folder…\" checks GGUF files from their header: cut-off downloads, missing or mixed-up parts, architecture, chat template. Whether everything the model needs is inside shows the test that follows." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "(Janus, DeepSeek-VL), D1 models, Sapiens2, and MiniCPM-OCR with settings that measure small writing are refused with the reason" },
         { "file": "tests/test_left_out.py" },
         { "file": "tests/test_doctor.py" }
@@ -207,11 +240,12 @@
     "free-memory": {
       "state": "available",
       "label": "Limit",
-      "text": "Before every answer the app asks for as much free memory as the chosen model needs. For a chat of normal length that is about 4 GB with Qwen3 1.7B, and about 8 GB with Qwen3-VL 4B or Qwen3 8B.",
+      "text": "Before every answer the app asks for as much free memory as the chosen model needs. For a chat of normal length that is about 4 GB with Qwen3 1.7B and about 6 GB with Qwen3-VL 4B. A picture, a long chat or a larger model needs more.",
       "limit": "Measured on one Mac with 48 GB only. No smaller Mac was tried. With 8 GB there may not be enough free memory even for the smallest model.",
-      "short": "Depends on the model. An answer needs about 4 GB of free memory with the smallest recommended model and about 8 GB with the other two. With 8 GB in all, that may not be enough. Tried only on a Mac with 48 GB",
+      "short": "Depends on the model. An answer needs about 4 GB of free memory with the smallest recommended model and up to 8 GB with the others. With 8 GB in all, that may not be enough. Tried only on a Mac with 48 GB",
       "evidence": [
-        { "file": "docs/RELEASE-0.16.1.md", "says": "about 4 GB of free memory with Qwen3-1.7B, and about 8 GB with Qwen3-VL-4B or Qwen3-8B" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "On a Mac with 8 GB the recommended Qwen3-1.7B-4bit wants about 3.8 GB free for a short question" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "With 16 GB, Qwen3-VL-4B wants about 6.2 GB for a short question" },
         { "file": "docs/RELEASE-0.16.1.md", "says": "No smaller Mac was tried, and with 8 GB there may not be enough free memory even for the smallest model" },
         { "file": "resources.py", "says": "r['free_inactive_bytes']<amount*G" },
         { "file": "tests/test_memory.py" }
@@ -219,24 +253,29 @@
     },
     "memory-estimate": {
       "state": "available",
-      "text": "Before a download the app estimates how much memory a model needs and compares it with your Mac.",
-      "limit": "It is an estimate from a formula. It was measured on one Mac with 48 GB only.",
+      "text": "The app shows how much memory a model needs, as a range for the length of conversation you choose, and whether that fits your Mac.",
+      "limit": "It is an estimate from a formula. Real memory was measured on one Mac with 48 GB only.",
       "evidence": [
+        { "file": "docs/CHANGELOG.md", "says": "Preferences → Models shows for every model how much memory it needs, as a range, for the length of conversation you choose, and whether that fits this Mac." },
+        { "file": "models.py", "says": "Whether a model fits, as a range with every part and where it comes from" },
         { "file": "docs/MODEL_COMPATIBILITY.md", "says": "Estimated memory > 80 % of installed memory" },
-        { "file": "docs/KNOWN_ISSUES.md", "says": "It was measured on one Mac (M4 Max, 48 GB) with made-up models in the shape of small real ones" }
+        { "file": "docs/KNOWN_ISSUES.md", "says": "real memory was measured only on an M4 Max with 48 GB" },
+        { "file": "tests/test_fit.py" }
       ]
     },
     "cloud": {
       "state": "preview",
-      "text": "You can choose a cloud model from Hugging Face instead. This is off until you turn it on, tick a consent box and add your own access token.",
-      "limit": "Never tried from start to finish against the real service. Your messages leave your Mac and may cost money. What you asked a cloud model earlier in the same chat and the notes you saved go along, so switch off or delete private notes first. Files are not sent.",
+      "text": "You can choose a cloud model from Hugging Face instead. This is off until you turn it on, tick a consent box and add your own access token. Before each answer the app shows you the exact text it would send, and you decide.",
+      "limit": "Never tried from start to finish against the real service. What you agree to leaves your Mac and may cost money. That can include earlier messages of the chat, notes you saved and the text of files you attach. Pictures, sound and video are not sent.",
       "evidence": [
         { "file": "store.py", "says": "Notes for the open chat: those for every chat, then those of its own project. A temporary chat uses none." },
         { "file": "store.py", "says": "select text from memory where active=1 and (project='' or project=?)" },
         { "file": "studio.html", "says": "c.setAttribute('aria-label','Use this note')" },
         { "file": "studio.html", "says": "()=>post('memoryDelete',{id}),'Delete note')" },
-        { "file": "hub.js", "says": "Sent to that provider: your message, what you asked a cloud model earlier in the same chat, your saved notes (Preferences, Memory), and your instructions for the chat, assistant or skill. Not sent: files, answers of models on this Mac, legal cases, Knowledge, agent reports and spoken words." },
-        { "file": "tests/test_private.py" },
+        { "file": "hub.js", "says": "Before each answer you see the exact text that would be sent (your message, the earlier messages of the chat, your instructions and notes, text read from your files) and decide." },
+        { "file": "outgoing.py", "says": "Pictures, sound and video themselves are not sent, only the text read from them on this Mac." },
+        { "file": "docs/THREAT_MODEL.md", "says": "Each answer shows the exact text, model and provider and needs a yes that counts once" },
+        { "file": "tests/test_cloud.py" },
         { "file": "docs/MODEL_HUB.md", "says": "There is never an automatic switch between local and cloud" },
         { "file": "docs/CHANGELOG.md", "says": "Knowledge is never used with a cloud model" },
         { "file": "docs/MODEL_HUB.md", "says": "Not verified end to end: no customer token was available" }
@@ -294,11 +333,13 @@
     "requirements": {
       "state": "available",
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
-      "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15, without a model.",
+      "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
         { "file": "docs/RELEASE-0.16.0.md", "says": "a Mac with Apple silicon (M1 or later) and macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
-        { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15.8.3, arm64" },
+        { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
+        { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
+        { "file": ".github/workflows/release.yml", "says": "The engine in the image answers with a real model" },
         { "asset": "BUILD_VERIFICATION.md", "says": "launch: starts from the copied app with an empty data folder and no network" }
       ]
     },
@@ -342,12 +383,14 @@
     },
     "network": {
       "state": "available",
-      "text": "The app goes online only for things you ask for: a web search, a page you approve, a model search or download, a connection you add, a scheduled search or a cloud model you chose.",
-      "limit": "Opening the Model page in Preferences or the first start screen asks huggingface.co for model information.",
+      "text": "The app goes online only for things you ask for: a web search, a page you approve, the list of models, a download, a connection you add, a scheduled search, a cloud model you chose, or another AI program you connected. A message sent while the app has no model also starts a download, and the app says so before you send it.",
+      "limit": "Opening the app and typing contact nobody. A download that has begun goes on by itself after a lost connection or a restart, until you press Pause or Cancel.",
       "evidence": [
-        { "file": "README.md", "says": "Nothing is sent anywhere unless you ask for it: a web search, a page you approve, a model download, or a cloud model you chose" },
-        { "file": "studio.html", "says": "Opening Models or the first-run screen asks huggingface.co for model information" },
-        { "file": "studio.html", "says": "A search sends only its words, and a page request sends only its address" },
+        { "file": "README.md", "says": "Nothing is sent anywhere unless you ask for it: a web search, a page you approve, a model download, a cloud model you chose, or another AI program you connected" },
+        { "file": "docs/DATA_PATHS.md", "says": "Also a message that is sent while no model can answer: the line above the message box says before that this starts the download, with model, size and place" },
+        { "file": "docs/DATA_PATHS.md", "says": "A download begun this way or on the first screen goes on by itself after a lost connection and after a restart, until Pause or Cancel" },
+        { "file": "docs/ONBOARDING.md", "says": "Opening the app and typing ask nobody and download nothing." },
+        { "file": "studio.html", "says": "A search sends only its words, to Wikipedia and Crossref, and a page request sends only its address" },
         { "file": "research.py", "says": "https://api.crossref.org/works" }
       ]
     },
@@ -393,7 +436,7 @@
       "state": "available",
       "label": "Measured",
       "text": "With 200 made-up chats and no model loaded, the window appeared after 0.61 seconds in the middle one of 20 starts. The very first start took 2.8 seconds.",
-      "limit": "Version 0.11.0 on the same Mac. Not measured again for 0.16.3, and not measured right after switching the Mac on.",
+      "limit": "Version 0.11.0 on the same Mac. Not measured again since then, and not measured right after switching the Mac on.",
       "evidence": [
         { "file": "docs/BENCHMARKS.md", "says": "window p50 0.61 s, p95 0.62 s (20 starts); first start 2.8 s" }
       ]
@@ -405,7 +448,7 @@
       "limit": "One test app on one Mac. A step that is already being carried out can still take effect. A slider could go on moving for about a second. That was corrected in 0.16.2, but a click that has already begun can still go out.",
       "evidence": [
         { "file": "docs/COMPUTER_AGENT.md", "says": "Stop to giving up the step under way, real helper, 30 trials | 97 ms | 182 ms | 209 ms" },
-        { "file": "docs/COMPUTER_AGENT.md", "says": "A step that is already being carried out when Stop comes can still take effect" },
+        { "file": "docs/CHANGELOG.md", "says": "A click or a key that has begun is finished." },
         { "file": "docs/CHANGELOG.md", "says": "in 30 stops now there was no new movement, only 2 that were already on their way. A click that has already begun can still go out." }
       ]
     },
@@ -437,31 +480,38 @@
         { "file": "docs/RELEASE-0.16.0.md", "says": "Signing needs an Apple Developer Program membership, which the project does not have yet" }
       ]
     },
-    "plan-gguf": {
-      "state": "planned",
-      "text": "Running models in the GGUF format.",
+    "gguf": {
+      "state": "preview",
+      "text": "The app also runs models in the GGUF format, from its catalog or from a file you already have.",
+      "limit": "On our own Mac tried with one very small model only, and only with the engine as its makers publish it. The app contains our own build of it. An automatic check asks that one a few easy questions, on a Mac of GitHub. The download was tested with a stand-in for Hugging Face, and no real GGUF model with pictures was ever tried.",
       "evidence": [
-        { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
+        { "file": "docs/CHANGELOG.md", "says": "Preferences → Models → \"Use a model folder already on this Mac\" also takes a GGUF file, or a folder with all parts of a split one. It runs with a packaged llama.cpp on the graphics chip, in a sandbox without internet access." },
+        { "file": "docs/CHANGELOG.md", "says": "**Download GGUF models in the app.** Each variant has its own button, with its licence above it." },
+        { "file": "docs/MODEL_COMPATIBILITY.md", "says": "| Qwen3-0.6B-Q8_0 (GGUF) |" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Downloading a GGUF variant was tested with a stand-in for Hugging Face only, never from the real site." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Pictures with GGUF models were never tried with a real picture model." },
+        { "file": "tests/test_gguf.py" }
       ]
     },
-    "plan-servers": {
-      "state": "planned",
-      "text": "Using models that already run in Ollama or LM Studio on the same Mac.",
+    "servers": {
+      "state": "preview",
+      "text": "Do you already use Ollama or LM Studio? Connect it, and one of its models can answer. This is off until you press Connect.",
+      "limit": "Never tried with the real programs. They are not used for legal cases, Knowledge, voice or coding tasks. If the program is not on this Mac, the app shows you the exact text before each answer.",
       "evidence": [
-        { "file": "models.py", "lacks": "ollama" },
-        { "file": "models.py", "lacks": "lm studio" }
+        { "file": "docs/CHANGELOG.md", "says": "If you already use one of them, connect it in Preferences → Models and one of its models can answer. Off until you press Connect; only the address you enter is contacted. Not yet tested with the real programs. Not used for legal cases, Knowledge, voice or coding tasks, nor in a chat that holds any of them." },
+        { "file": "servers.js", "says": "If the address is not on this Mac, you see the exact text and decide before each answer." },
+        { "file": "tests/test_servers.py" }
       ]
     },
-    "plan-fit": {
-      "state": "planned",
-      "text": "Showing the memory a model needs as a range instead of one number.",
-      "evidence": [{ "file": "models.py", "lacks": "def fit(" }]
-    },
-    "plan-perflimiter": {
-      "state": "planned",
-      "text": "Taking the limits you set in PerfLimiter, a separate app, into account when a model is chosen.",
+    "perflimiter": {
+      "state": "preview",
+      "text": "The app can read the limit for GPU memory that you set in PerfLimiter, a separate app, and plan with it. This is off until you press Connect PerfLimiter.",
+      "limit": "It only reads the limit. It never changes a setting of your Mac or of PerfLimiter.",
       "evidence": [
-        { "file": "perf.py", "lacks": "perflimiter" }
+        { "file": "docs/PERFLIMITER.md", "says": "It is optional and off until you choose **Connect PerfLimiter** in Preferences → Performance." },
+        { "file": "docs/PERFLIMITER.md", "says": "It never changes a setting, never runs another `plctl` command and never asks for administrator rights." },
+        { "file": "health.js", "says": "Connect PerfLimiter" },
+        { "file": "tests/test_companion.py" }
       ]
     },
     "no-windows": {

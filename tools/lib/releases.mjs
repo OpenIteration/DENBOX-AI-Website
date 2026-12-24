@@ -39,14 +39,14 @@ const LINK = /\[([^\]]*)\]\(([^)]*)\)/g;
 export function officialLink(url) {
   return typeof url === 'string' && new RegExp(`^https://github\\.com/${REPO}/[A-Za-z0-9._/#-]+$`).test(url) && !url.includes('..') ? url : null;
 }
-/** Only two parts of the release notes are repeated on the website, as plain Markdown text. */
+/** Only two parts of the release notes are repeated on the website, as plain Markdown text. The closing lines about the app (README, licences) belong to neither. */
 export function readNotes(body) {
   const text = cleanText(typeof body === 'string' ? body.slice(0, 60_000) : '', 60_000, { lines: true });
   const part = (title) => {
-    const m = new RegExp(`^## ${title}[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'mi').exec(text);
+    const m = new RegExp(`^## ${title}[^\\n]*\\n([\\s\\S]*?)(?=^## |^About DENBOX AI:|(?![\\s\\S]))`, 'mi').exec(text);
     return m ? cleanText(m[1].replace(LINK, (all, words, url) => (officialLink(url) ? all : words)), 4000, { lines: true }) : '';
   };
-  return { changes: part('What is new'), limits: part('Known limitations') };
+  return { changes: part('What is new'), limits: part('Known limitations') || part('Known faults') };
 }
 
 /** Lines of a checksum file: "<64 hex digits>  <name>". A name listed twice with different values counts as missing. */
@@ -69,7 +69,7 @@ function parts(tag) {
   const m = TAG.exec(tag);
   return { numbers: [m[1], m[2], m[3]].map(Number), suffix: m[4] ? m[4].split('.') : null };
 }
-/** Order of versions: v0.9.0 < v0.10.0-beta.2 < v0.10.0-beta.10 < v0.10.0 */
+/** Order of versions: v1.9.0 < v1.10.0-beta.2 < v1.10.0-beta.10 < v1.10.0 */
 export function compareTags(a, b) {
   const x = parts(a), y = parts(b);
   for (let i = 0; i < 3; i++) if (x.numbers[i] !== y.numbers[i]) return x.numbers[i] - y.numbers[i];
@@ -133,9 +133,23 @@ export function judgeNumbers({ approved, claims, notices }) {
   if (newest.tag !== tag) bad.push(`data/claims.json: describes ${tag}, but ${newest.tag} is offered`);
   if (!HEX40.test(commit) || /^0+$/.test(commit) || newest.commit !== commit) bad.push('data/claims.json: not the commit of the offered version, see tools/enter.mjs');
   for (const p of notices.news[tag] ?? []) for (const c of p.changes) if (!c.evidence?.length || c.evidence.some((e) => !e.file || !e.says)) bad.push(`data/notices.json: no source yet for "${c.text}"`);
+  // The Versions page has nothing but this about a version that is no longer public.
+  for (const [t, r] of Object.entries(notices.replaced ?? {})) if (!Number.isFinite(Date.parse(r.published)) || !notices.news[t]?.length) bad.push(`data/notices.json: ${t} was replaced and needs its day in "published" and an entry in "news"`);
   if (notices.fix && notices.fix.by !== tag) bad.push(`data/notices.json: "fix" belongs to ${notices.fix.by}`);
   return bad;
 }
+
+/** Sentences about an older version. files: { name: text }. data/rewrite.json lists those that name no version. The part of the Help page for people with an older version may name them all. */
+export function judgeWording({ files, rewrite, claims, notices }) {
+  const [before] = Object.keys(notices.replaced).sort((a, b) => compareTags(b, a)), bad = [];
+  for (const { file, says } of rewrite.sentences) { if (files[file] === undefined) bad.push(`data/rewrite.json: there is no ${file}`); else if (files[file].includes(says)) bad.push(`${file}: still describes an older version than ${claims.source.tag}: "${says}"`); }
+  const named = before && new RegExp(`(?<![\\d.])${before.slice(1).replaceAll('.', '\\.')}(?![\\d.]*\\d)`);
+  if (named) for (const [name, text] of Object.entries(files)) for (const line of text.replace(/^### I still have an older version$[^]*?(?=^##)/m, '').split('\n')) if (named.test(line)) bad.push(`${name}: still speaks of ${before.slice(1)}: "${line.trim().slice(0, 100)}"`);
+  return bad;
+}
+
+/** A version of the app that a script carries itself is forgotten at the next release. It takes the tag from data/claims.json instead. scripts: { name: text }. */
+export const judgeFixed = (scripts) => Object.entries(scripts).flatMap(([name, text]) => [...text.matchAll(/(?<![\d.])v?0\.\d+\.\d+(?![\d.]*\d)/g)].map((m) => `${name}: has the version ${m[0]} in it. Take claims.source.tag`));
 
 /** Every reviewed release has to match the saved copy. Otherwise its button would vanish without a word. A release that nobody has reviewed yet is no problem here. */
 export function judgeApproved(data, approved, now = Date.now()) {

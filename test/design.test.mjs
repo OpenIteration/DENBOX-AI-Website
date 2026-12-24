@@ -5,6 +5,7 @@ import { collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
 import { judgeSite } from '../tools/check.mjs';
 import { inputs } from '../tools/stage.mjs';
+import { github, release, review, NOW } from './github.mjs';
 
 const given = inputs(), css = given.assets['tokens.css'];
 const files = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) });
@@ -22,7 +23,7 @@ test('every pair of colours is readable, light and dark', () => {
 test('colours stand in one place only', () => {
   assert.doesNotMatch(given.assets['site.css'].replace(/(?:mask|background)-image:[^;]*;/g, ''), /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
 });
-test('at most one yellow action on a page', () => {
+test('at most one yellow action on a page', async () => {
   for (const [name, html] of Object.entries(files).filter(([n]) => n.endsWith('.html') && n !== 'style/index.html')) assert.ok((html.match(/class="button"/g) ?? []).length <= 1, name);
 });
 test('the mascot in every state: one drawing, no ids, hidden from screen readers', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {

@@ -29,10 +29,15 @@ test('film and pictures of the app also fit without him, sound and figure belong
 });
 test('both versions have the same pages, words and links apart from his own', { skip: !drawn && 'his drawings are not in this copy' }, () => {
   assert.deepEqual(judge(full), []); const pages = (v) => Object.keys(v.files).filter((f) => f.endsWith('.html')).sort(); assert.deepEqual(pages(plain), pages(full));
+  // His section on the tour, with its entry in the list and its evidence, and the sentence on the home page that leads there.
+  const own = (html) => html.replace(/<h2 id="chat-with-a-companion">[^]*?(?=<h2 )/, '').replace(/<li[^>]*><a href="#chat-with-a-companion">[^<]*<\/a><\/li>/, '')
+    .replace(/<p class="fine">This is Denbo, the DENBOX robot\.[^]*?<\/p>/, '').replace(/<li>The DENBOX robot can answer in a chat[^]*?<\/li>/, '');
+  // The sentences of the news that data/notices.json marks as his.
+  const marked = Object.values(full.given.notices.news).flat().flatMap((p) => p.changes).filter((c) => c.mascot).map((c) => c.text);
   for (const f of pages(full).filter((x) => x !== 'style/index.html')) {
-    const [a, b] = [full, plain].map((v) => /<body[^]*/.exec(v.files[f])[0].split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
-    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s))), `${f}: ${only.join(' | ')}`);
-    const links = (v) => [...v.files[f].matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
+    const [a, b] = [full, plain].map((v) => own(/<body[^]*/.exec(v.files[f])[0]).split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
+    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'index.html' && ['Pause', 'Stop talking', 'Sounds on'].includes(s)) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s)) || (f === 'versions/index.html' && marked.includes(s))), `${f}: ${only.join(' | ')}`);
+    const links = (v) => [...own(v.files[f]).matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
   }
 });
 test('the switch knows two answers', () => { assert.throws(() => inputs({ mascot: 'maybe' }), /MASCOT/); });

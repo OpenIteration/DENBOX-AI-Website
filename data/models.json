@@ -1,8 +1,47 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "7a20601a1ee6f075e160e720db054d5fbbedc499",
+  "app": "6fe52e6195d7b27924ea712ad04dfa6414eba459",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
+  "kinds": {
+    "about": "Kinds of MLX models and what the described version does with them. works: the main kinds it runs, not all of them. gone: every kind that it stopped running. name: the word on the pages. types: the model_type in a config.json, without the ending _text. tools/check.mjs refuses empty lists and an entry below that does not fit them. The texts take the names from here: {works} and {gone}.",
+    "works": [
+      {"name": "Qwen 2", "types": ["qwen2", "qwen2_moe", "qwen2_vl", "qwen2_5_vl"]},
+      {"name": "Qwen 3", "types": ["qwen3", "qwen3_moe", "qwen3_vl", "qwen3_vl_moe"]},
+      {"name": "Gemma", "types": ["gemma", "gemma2", "gemma3", "gemma3n"]},
+      {"name": "Llama", "types": ["llama", "llama4", "mllama"]},
+      {"name": "Mistral", "types": ["mistral3", "ministral3", "mixtral"]},
+      {"name": "GLM 4", "types": ["glm4", "glm4_moe"]},
+      {"name": "Granite", "types": ["granite", "granitemoe"]},
+      {"name": "gpt-oss", "types": ["gpt_oss"]}
+    ],
+    "gone": [
+      {"name": "Falcon Perception", "types": ["falcon_perception"]},
+      {"name": "FastVLM", "types": ["fastvlm"]},
+      {"name": "IndicOCR", "types": ["indic_ocr"]},
+      {"name": "Jina VLM", "types": ["jina_vlm"]},
+      {"name": "Kimi-VL", "types": ["kimi_vl"]},
+      {"name": "Kimi K2.5", "types": ["kimi_k25"]},
+      {"name": "Kimi K3", "types": ["kimi_k3"]},
+      {"name": "LFM3 Audio", "types": ["lfm3_audio"]},
+      {"name": "LFM3 Omni", "types": ["lfm3_omni"]},
+      {"name": "LocateAnything", "types": ["locateanything"]},
+      {"name": "Mage-VL", "types": ["mage_vl"]},
+      {"name": "MiMo-V2 with pictures", "types": ["mimo_v2"]},
+      {"name": "MolmoPoint", "types": ["molmo_point"]},
+      {"name": "Moondream 2", "types": ["moondream2"]},
+      {"name": "Moondream 3", "types": ["moondream3"]},
+      {"name": "Nemotron 3 Nano Omni", "types": ["nemotron_h_nano_omni"]},
+      {"name": "Nemotron Parse", "types": ["nemotron_parse"]},
+      {"name": "PLaMo 2.1 VL", "types": ["plamo2vl"]},
+      {"name": "SoMark OXR", "types": ["oxr"]},
+      {"name": "Youtu-VL", "types": ["youtu_vl"]}
+    ],
+    "evidence": [
+      {"file": "docs/CHANGELOG.md", "says": "Falcon Perception, FastVLM, IndicOCR, Jina VLM, Kimi-VL, Kimi K2.5 and K3, LFM3 Audio and Omni, LocateAnything, Mage-VL, MiMo-V2 with pictures, MolmoPoint, Moondream 2 and 3, Nemotron 3 Nano Omni, Nemotron Parse, PLaMo 2.1 VL, SoMark OXR and Youtu-VL."},
+      {"file": "docs/CHANGELOG.md", "says": "Text models and the recommended models run as before."}
+    ]
+  },
   "models": [
     {
       "id": "qwen3-1.7b-4bit",
@@ -26,6 +65,7 @@
         "window": 0,
         "windowLayers": 0,
         "compressedCache": false,
+        "vision": 0,
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "bfloat16"
@@ -46,7 +86,7 @@
           { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "pinned to commit 3b1b1768f8f8, every file checked, test answer \"ready\", state READY" },
           { "file": "docs/BENCHMARKS.md", "says": "326 tokens/s | 1.2 GB | 2.9 GB (conservative)" },
           { "file": "models.py", "says": "repo='mlx-community/Qwen3-1.7B-4bit', min_gb=8" },
-          { "file": "docs/KNOWN_ISSUES.md", "says": "With 8 GB, do not count on answers" }
+          { "file": "docs/KNOWN_ISSUES.md", "says": "On a Mac with 8 GB the recommended Qwen3-1.7B-4bit wants about 3.8 GB free for a short question" }
         ]
       }
     },
@@ -72,23 +112,26 @@
         "window": "unknown",
         "windowLayers": "unknown",
         "compressedCache": false,
+        "vision": { "patch": 16, "hiddenSize": 1024, "heads": 16, "merge": 2 },
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "bfloat16"
       },
       "ownCode": false,
-      "capabilities": { "text": "tested", "pictures": "tested", "tools": "unknown" },
+      "capabilities": { "text": "tested", "pictures": "tested", "tools": "tested" },
       "source": { "repo": "mlx-community/Qwen3-VL-4B-Instruct-4bit", "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "url": "https://huggingface.co/mlx-community/Qwen3-VL-4B-Instruct-4bit/tree/2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", "checked": "2026-12-23" },
       "denbox": {
         "state": "tested",
-        "text": "Downloaded in a development copy of app version 0.10.0. It answered a question and read a word from a picture. Later it failed our test for tasks in other Mac apps and on the web in all 25 rounds. The app suggests it for Macs with 16 GB or more.",
+        "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. The app suggests it for Macs with 16 GB or more.",
         "test": {
-          "app": "0.10.0",
+          "app": "0.17.0 in development",
           "mac": "M4 Max, 48 GB",
-          "day": "2026-12-14",
-          "commit": "unknown"
+          "day": "2026-12-23",
+          "commit": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b"
         },
         "evidence": [
+          { "file": "docs/MODEL_COMPATIBILITY.md", "says": "| Qwen3-VL-4B-Instruct-4bit | `commit 2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b` | mlx 0.32.5, mlx-vlm 0.8.1, transformers 5.25.1 | vision | tools-1 (1 question) | passed" },
+          { "file": "docs/CHANGELOG.md", "says": "did not pass our test for tasks in Mac apps and on the web (0 of 25 rounds)" },
           { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "Real window, real Hugging Face download of the recommended compact model (Qwen3-VL-4B-Instruct-4bit, 3.1 GB)" },
           { "file": "docs/TEST_MATRIX.md", "says": "The one FAIL was the test's own name pattern" },
           { "file": "tests/fresh.html", "says": "the picture model reads the attached picture" },
@@ -119,6 +162,7 @@
         "window": 0,
         "windowLayers": 0,
         "compressedCache": false,
+        "vision": 0,
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "bfloat16"
@@ -156,6 +200,7 @@
         "window": 1024,
         "windowLayers": "unknown",
         "compressedCache": false,
+        "vision": { "patch": 14, "hiddenSize": 1152, "heads": 16, "merge": "unknown" },
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "bfloat16"
@@ -191,6 +236,7 @@
         "window": 128,
         "windowLayers": 12,
         "compressedCache": false,
+        "vision": 0,
         "experts": 32,
         "expertsUsed": 4,
         "numbers": "unknown"
@@ -226,6 +272,7 @@
         "window": 0,
         "windowLayers": 0,
         "compressedCache": false,
+        "vision": 0,
         "experts": 128,
         "expertsUsed": 8,
         "numbers": "bfloat16"
@@ -261,6 +308,7 @@
         "window": "unknown",
         "windowLayers": "unknown",
         "compressedCache": false,
+        "vision": 0,
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "bfloat16"
@@ -296,6 +344,7 @@
         "window": "unknown",
         "windowLayers": "unknown",
         "compressedCache": true,
+        "vision": 0,
         "experts": 64,
         "expertsUsed": 6,
         "numbers": "bfloat16"
@@ -333,18 +382,27 @@
         "window": 0,
         "windowLayers": 0,
         "compressedCache": false,
+        "vision": 0,
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "unknown"
       },
       "ownCode": false,
-      "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
+      "capabilities": { "text": "tested", "pictures": "no", "tools": "tested" },
       "source": { "repo": "Qwen/Qwen3-0.6B-GGUF", "commit": "23749fefcc72300e3a2ad315e1317431b06b590a", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a", "checked": "2026-12-23", "file": "Qwen3-0.6B-Q8_0.gguf" },
       "denbox": {
-        "state": "not-supported",
-        "text": "Version 0.16.4 recognizes this format but cannot run it.",
+        "state": "tested",
+        "text": "Passed our short tests for text, data and tools with a development version of 0.17.0 and the engine as its makers publish it. The app itself contains our own build of the same engine. It is a very small model: it did none of six small coding tasks and failed our test for tasks in other Mac apps in all 21 rounds.",
+        "test": {
+          "app": "0.17.0 in development",
+          "mac": "M4 Max, 48 GB",
+          "day": "2026-12-23",
+          "commit": "23749fefcc72300e3a2ad315e1317431b06b590a"
+        },
         "evidence": [
-          { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
+          { "file": "docs/MODEL_COMPATIBILITY.md", "says": "| Qwen3-0.6B-Q8_0 (GGUF) | `sha256 9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031` | llama.cpp 1.2.0 (b13368), the program its makers publish | text, context 32768 | tools-1 (1 question) | passed" },
+          { "file": "docs/KNOWN_ISSUES.md", "says": "Qwen3-0.6B (GGUF) failed the test in 21 of 21 rounds" },
+          { "file": "docs/KNOWN_ISSUES.md", "says": "passed the test and then did 0 of 6 small tasks" }
         ]
       }
     },
@@ -370,6 +428,7 @@
         "window": 0,
         "windowLayers": 0,
         "compressedCache": false,
+        "vision": 0,
         "experts": 0,
         "expertsUsed": 0,
         "numbers": "unknown"
@@ -378,11 +437,9 @@
       "capabilities": { "text": "declared", "pictures": "no", "tools": "unknown" },
       "source": { "repo": "Qwen/Qwen3-8B-GGUF", "commit": "7c41481f57cb95916b40956ab2f0b139b296d974", "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974", "checked": "2026-12-23", "file": "Qwen3-8B-Q4_K_M.gguf" },
       "denbox": {
-        "state": "not-supported",
-        "text": "Version 0.16.4 recognizes this format but cannot run it.",
-        "evidence": [
-          { "file": "docs/KNOWN_ISSUES.md", "says": "Not available: routing between models by task, GGUF models" }
-        ]
+        "state": "unknown",
+        "text": "Not tried in DENBOX AI, as far as its records show. The app compares the downloaded file with its published checksum and asks the model for a test answer.",
+        "evidence": []
       }
     }
   ]

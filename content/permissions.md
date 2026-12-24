@@ -34,12 +34,13 @@ If a message in the name of DENBOX AI asks for one of these, say no and [tell us
 Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:tour#choose-a-model)
 
 - You approve each app before it is read or used.
-- Common password managers, terminals, browsers and finance apps and System Settings are off limits. The app knows them by name, and it doesn’t know every one. If it asks to use such an app, say no.
-- Don’t let it write into a long note or a text with pictures. In 0.16.4 it can lose the part it didn’t read. Undo in that app (⌘Z) can bring it back.
-- Switch both permissions off in System Settings while you don’t need computer use.
-- Things like sending, buying, deleting or signing in are asked about every single time, if the button is in English. In 0.16.4 the app knows the most common English words for this, such as Send, Buy and Delete, but not every wording, and no other language. So don’t allow ordinary buttons for the rest of a task on a page where something can be bought, sent or deleted.
-- For ordinary buttons you can choose to be asked only once per app and task.
+- The common password apps, terminals, browsers and finance apps are off limits, and System Settings too. The app doesn’t know every such app. If it asks to use one, say no.
+- It doesn’t write into a long note, or into a text with pictures, links or formatting, because the rest could get lost. The task says so. Write there yourself.
+- Things like sending, buying, deleting or signing in are asked about every single time. The app knows the words for this in 34 languages. It also asks every time about a button whose name it doesn’t understand.
+- You can allow showing, hiding, sorting and selecting for the rest of a task, so that the app asks less often. This covers only buttons that do just that.
+- The app goes by the name of a button. It doesn’t notice a page or an app that gives a button a false name. So allow only websites and apps you trust.
 - You type passwords and codes yourself. The app doesn’t fill them in.
+- Switch **DENBOX Control** off in System Settings while you don’t use tasks in Mac apps. It is made to work for DENBOX AI only, but without a developer signature nobody can promise that.
 
 ::claims computer-use browse
 
@@ -53,4 +54,6 @@ In the app, **Preferences**, then **Setup** shows what is switched on right now.
 
 ## A switch is on, but nothing happens
 
-After some updates macOS treats the helper as a new program. Select the old **DENBOX Control** entry, remove it with the minus button, and allow it again when the app asks.
+After some updates macOS treats the helper as a new program. The update to 0.17.0 is one of them: macOS asks for both permissions once more when you next use a task in Mac apps. Chats and documents need neither of them.
+
+If a switch is already on but does nothing, select the old **DENBOX Control** entry, remove it with the minus button, and allow it again when the app asks.

@@ -12,7 +12,7 @@ export const SERVERS = {
 };
 
 export function gaps(code, page) {
-  const found = new Set([...code.matchAll(/https?:\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi)].map((m) => m[1].toLowerCase()).filter((h) => !['www.w3.org', '127.0.0.1'].includes(h))); // a name in SVG, and the Mac itself
+  const found = new Set([...code.matchAll(/https?:\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi)].map((m) => m[1].toLowerCase()).filter((h) => !['www.w3.org', '127.0.0.1'].includes(h) && !h.endsWith('.example'))); // a name in SVG, the Mac itself, and names that nobody can own (RFC 2606), in the tests of a model
   return [...[...found].filter((h) => !SERVERS[h]).map((h) => `the code names ${h}, the page does not`),
     ...Object.entries(SERVERS).filter(([, name]) => !page.includes(name)).map(([h, name]) => `the page does not say "${name}" (${h})`),
     ...Object.keys(SERVERS).filter((h) => !found.has(h)).map((h) => `${h} is no longer in the code`)];

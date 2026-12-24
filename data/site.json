@@ -24,7 +24,7 @@
     { "id": "project", "path": "project/", "menu": "Open source and contact" },
     { "id": "style", "path": "style/", "menu": "Style sheet", "hidden": true }
   ],
-  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs",
+  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "mascot-icon-32.png", "mascot-icon-180.png", "mascot-icon-144.webp", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs",
     "mascot-awake-light-800.webp", "mascot-awake-light-1600.webp", "mascot-awake-dark-800.webp", "mascot-awake-dark-1600.webp",
     "mascot-folded-light-800.webp", "mascot-folded-light-1600.webp", "mascot-folded-dark-800.webp", "mascot-folded-dark-1600.webp",
     "mascot-unfold-light-small.webp", "mascot-unfold-light-large.webp", "mascot-unfold-dark-small.webp", "mascot-unfold-dark-large.webp"]

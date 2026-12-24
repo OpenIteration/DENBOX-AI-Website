@@ -28,7 +28,7 @@ function read() {
 }
 
 function reason({ mine, model, memory }, e) {
-  if (model.denbox.state === 'not-supported') return model.own ? `Version ${APP.version} can’t run models in the ${model.format} format, whatever memory your Mac has.` : model.denbox.text;
+  if (model.denbox.state === 'not-supported') return model.denbox.text;
   if (memory === null) return 'Type how much memory your Mac has.';
   if (e.verdict === 'fits') return e.app ? 'By this estimate there is room for the model, macOS and your other apps.' : `With a conversation this short there is room. But the app always plans for ${grouped(APP.context)} tokens, and then it is too much. So it doesn’t offer this model.`;
   if (e.verdict === 'tight' && e.high <= e.limit) return `The app asks for about ${e.high.toFixed(1)} GB of free memory before an answer. That leaves only ${e.rest.toFixed(1)} GB for macOS and everything else, which may not be enough.`;
@@ -48,7 +48,9 @@ function notes({ mine, model, memory }, e) {
   if (mine) list.push('Whether the app can run this kind of model is not known here. The app checks that before it downloads anything.');
   if (e.shortened) list.push(`This model can’t look back further than ${grouped(e.context)} tokens, so we count only those.`);
   if (mine && e.high !== null) list.push('For the conversation the app counts only half of the higher number if the file config.json of the model names bfloat16 or float16.');
-  if (e.pictures) list.push(`One picture is counted, with ${APP.picture} GB. Each further picture in a message needs as much again.`);
+  if (e.pictures) list.push('One picture is counted, in the working space. Each further picture in a message needs as much again.');
+  if (model.format === 'GGUF') list.push(`For a GGUF model the app sets aside the space for the whole conversation at once: ${grouped(APP.ggufContext)} tokens, unless you choose less or less memory is free.`);
+  if (mine && model.format === 'GGUF' && model.quantization.bits !== 'unknown') list.push('GGUF files are often a little larger than calculated here. If you know the size of the file, type it.');
   if (mine) list.push('Can the model read pictures? Then the app adds more. That is not counted here.');
   return list;
 }
