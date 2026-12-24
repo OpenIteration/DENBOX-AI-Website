@@ -26,7 +26,7 @@ Other people who can use your user account on this Mac can also read the folder.
 | Approve a web page | That website | The address of the page |
 | Schedule a web search | Wikipedia and Crossref | The words, each time it runs |
 | Let the app work on a website | That website, and whatever its pages load | What you approve there. The window opens without your sign-ins |
-| Look up a US regulation in a legal case | eCFR and the Federal Register | The number of the regulation, or your search words. This is off until you switch it on for the case |
+| Look up a US regulation in a legal case | eCFR and the Federal Register | The number of the regulation, or your search words. This is off until you switch it on for the case. The app stops a search with names or places it knows from your documents, but not every one. Never type names, birth dates, file numbers or phone numbers into such a search |
 | Let the coding agent use a tool you connected | The service you chose | What the agent sends. You see it before each call |
 | Use Pull or Push in a code project | The server of that project | Your code changes |
 | Choose a cloud model | Hugging Face and the provider you picked | See below |
