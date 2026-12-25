@@ -41,12 +41,12 @@ test('the mascot in every state: one drawing, no ids, hidden from screen readers
 });
 test('the style page is reachable by its address only', () => {
   assert.match(files['style/index.html'], /<meta name="robots" content="noindex">/); assert.doesNotMatch(files['sitemap.xml'], /style/);
-  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
+  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join('\n');
   assert.equal(judge(files), '');
   assert.match(judge({ ...files, 'help/index.html': files['help/index.html'].replace('</main>', '<a href="/DENBOX-AI-Website/style/">x</a></main>') }), /links to the hidden page/);
 });
 test('pictures: right kind, small, nothing about their origin, none missing', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
-  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
+  const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join('\n');
   const name = 'assets/mascot-awake-light-800.webp', { [name]: picture, ...rest } = files;
   assert.match(judge(rest), /picture is missing/); assert.match(judge({ ...files, [name]: 'x' }), /not a WebP/);
   assert.match(judge({ ...files, [name]: Buffer.concat([picture, Buffer.from('<x:xmpmeta')]) }), /notes about its origin/);

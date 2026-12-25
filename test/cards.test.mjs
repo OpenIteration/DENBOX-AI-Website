@@ -9,7 +9,7 @@ import { inputs } from '../tools/stage.mjs';
 const given = inputs(), { models } = given.models, model = (id) => models.find((m) => m.id === id);
 const files = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }), html = files['models/index.html'];
 const cards = html.split('<article ').slice(1).map((s) => s.slice(0, s.indexOf('</article>')));
-const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
+const judge = (f) => judgeSite({ files: f, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join('\n');
 
 test('every model has a card with its state, its page and a guide', () => {
   assert.equal(cards.length, models.length);

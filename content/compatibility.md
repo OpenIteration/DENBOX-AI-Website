@@ -1,12 +1,12 @@
 ---
-title: Which Macs it runs on
-description: Which Macs, macOS versions and AI models work with DENBOX AI, what has been tested, and what has not.
-claims: requirements free-memory space model-hub gguf servers no-windows
+title: Which computers it runs on
+description: Which Macs, macOS versions and AI models work with DENBOX AI, what the Windows preview needs, and what has not been tested.
+claims: requirements free-memory space model-hub gguf servers windows-preview windows-unsigned windows-needs
 toc: yes
 ---
 # Will it work on my Mac?
 
-::lead You need a Mac with Apple silicon and macOS 14 or later. Macs with an Intel processor can’t run it. It also doesn’t run on iPhone, iPad or Android.
+::lead You need a Mac with Apple silicon and macOS 14 or later. Macs with an Intel processor can’t run it. It also doesn’t run on iPhone, iPad or Android. For PCs there is an [early preview](#windows).
 
 ## Find out which Mac you have
 
@@ -64,4 +64,15 @@ The app is built to work there, but nobody has confirmed it. If you try it, [you
 
 ## Windows
 
-There is no Windows version to download. Files called DENBOX AI for Windows from anywhere else are not from us.
+There is an early preview for Windows. It is an app of its own and does much less than the Mac app. What stands above is about the Mac.
+
+| What | The Windows preview |
+| --- | --- |
+| Windows | Windows 11, 64 bit. Not in S mode |
+| Processor | Intel or AMD, 64 bit. Not made for ARM (Snapdragon) |
+| Memory | 8 GB should be enough for the two smaller of its three models. Not tried |
+| Free disk space | 3 to 6 GB, with a model |
+| Smart App Control | It blocks the app, because the files are not signed. Leave it on |
+| Tested on | GitHub’s Windows Server 2025, and no real PC |
+
+[Read the warnings and get the files](page:downloads#dl-windows). Files called DENBOX AI for Windows from anywhere else are not from us.

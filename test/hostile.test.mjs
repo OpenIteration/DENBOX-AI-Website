@@ -43,7 +43,7 @@ test('the strict reader refuses whatever this website does not use, also when it
     assert.notDeepEqual(judgeMarkup(html.replace('</main>', () => `${odd}</main>`), rules), [], odd);
 });
 test('keys, paths and the settings of the computer that builds never reach the website', async () => {
-  const files = await build(), judge = (f, more) => judgeSite({ files: { ...files, [f]: Buffer.isBuffer(files[f]) ? Buffer.concat([files[f], Buffer.from(more)]) : files[f] + more }, site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
+  const files = await build(), judge = (f, more) => judgeSite({ files: { ...files, [f]: Buffer.isBuffer(files[f]) ? Buffer.concat([files[f], Buffer.from(more)]) : files[f] + more }, site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join('\n');
   const long = 'A1b2C3d4E5f6G7h8I9j0'.repeat(2), keys = [`ghp_${long}`, `github_pat_${long}`, `hf_${long}`, `sk-${long}`, `AIza${long}`, `glpat-${long}`, `npm_${long}`, `eyJ${long}.eyJ${long}.${long}`, '-----BEGIN PRIVATE KEY-----'];
   for (const k of keys) for (const f of ['build.json', 'assets/site.css', 'assets/share.png']) assert.match(judge(f, `\n${k}`), /looks like a key/, `${k.slice(0, 8)} in ${f}`);
   assert.match(judge('assets/share.png', '/Users/somebody/x'), /path from somebody/);

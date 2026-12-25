@@ -9,6 +9,8 @@ claims: free-memory memory-estimate
 
 ::calculator
 
+::mac-note
+
 ## Usual cases
 
 The first number is what a model needs at least, the second is what the app plans with. The Mac below it is the smallest one on which the app offers the model and at least 8 GB stay for macOS and your other apps. Those 8 GB are our own choice, because nobody has tried a Mac with less than 48 GB.

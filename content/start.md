@@ -10,6 +10,8 @@ toc: yes
 
 ::actions [Just write](#just-write) | [Use a model folder you have](#use-a-model-folder-you-already-have)
 
+::mac-note
+
 ## Before you begin
 
 - You need a Mac with an Apple chip (M1 or later) and macOS 14 or later. [Check yours](page:compatibility#find-out-which-mac-you-have).

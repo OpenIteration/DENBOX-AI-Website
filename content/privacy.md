@@ -1,12 +1,12 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: local-chat network first-message cloud not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: windows-data local-chat network first-message cloud not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
 
-::lead Your chats and files stay on your Mac unless you choose otherwise. This page says what the app keeps, and in which cases it goes online. [The website has its own page](page:web).
+::lead Your chats and files stay on your Mac unless you choose otherwise. This page says what the app keeps, and in which cases it goes online. [The website has its own page](page:web), and [Windows its own part](#on-windows).
 
 ## What stays on your Mac
 
@@ -85,6 +85,17 @@ Passwords and tokens in the Keychain stay in both cases. Remove your connections
 ## Permissions
 
 Chatting and working with documents needs no special permission. macOS asks you itself if a feature needs one, and you can say no. The app never asks for Full Disk Access, the camera or notifications. [All permissions and what they are for](page:permissions)
+
+## On Windows
+
+What stands above is about the Mac app. The [early preview for Windows](page:downloads#dl-windows) is a different app with fewer parts:
+
+- Your chats are kept on your PC, in the folder `%LOCALAPPDATA%\DENBOX AI`. They are not encrypted. Whoever can use your Windows account can read them.
+- The app goes to huggingface.co to get a model, and when you open the catalog of models. Hugging Face then sees your internet address.
+- There are no cloud models in it. If you connect Ollama or LM Studio, that program gets your question and may pass it on.
+- Its window is drawn by Microsoft Edge WebView2, a part of Windows. It can send diagnostic data to Microsoft, and DENBOX AI can’t switch that off. How much is set in Windows, under Privacy & security, Diagnostics & feedback.
+
+[The security page of the Windows app](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v0.1.0/SECURITY.md) has the details.
 
 ## This website
 

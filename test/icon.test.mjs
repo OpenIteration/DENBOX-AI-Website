@@ -18,7 +18,7 @@ test('every page has the icon of the app in its tab, and each file has the size 
   assert.ok(Buffer.from(with_.files['assets/mascot-icon-144.webp']).length < 12_000);
 });
 test('the inspection notices an icon of another size', () => {
-  const judge = (files) => judgeSite({ files, site: with_.given.site, claims: with_.given.claims, approved: with_.approved, media: with_.given.media }).join('\n'), own = with_.files;
+  const judge = (files) => judgeSite({ files, site: with_.given.site, claims: with_.given.claims, approved: with_.approved, windows: with_.given.windows, media: with_.given.media }).join('\n'), own = with_.files;
   assert.doesNotMatch(judge(own), /icon/); assert.match(judge({ ...own, 'assets/mascot-icon-32.png': own['assets/mascot-icon-180.png'] }), /mascot-icon-32\.png: another size/); const { 'assets/mascot-icon-180.png': gone, ...rest } = own; assert.match(judge(rest), /mascot-icon-180\.png: missing/);
 });
 test('the icon stands beside a download, and only there', () => {

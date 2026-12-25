@@ -1,6 +1,6 @@
 # DENBOX AI website
 
-The static website of [DENBOX AI](https://github.com/OpenIteration/DENBOX-AI), a private AI workspace for Apple Silicon.
+The static website of [DENBOX AI](https://github.com/OpenIteration/DENBOX-AI), a private AI workspace for Apple Silicon, and of its early preview [for Windows](https://github.com/OpenIteration/DENBOX-AI-for-Windows).
 
 **Status: published at [openiteration.github.io/DENBOX-AI-Website](https://openiteration.github.io/DENBOX-AI-Website/) since 23 December 2026.** A merged change is not on the website until somebody publishes it, see [Publishing](#publishing).
 
@@ -15,16 +15,16 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 | --- | --- |
 | `content/` | The text of the pages, one Markdown file each |
 | `data/site.json` | Address of the website, pages, menu, files that may be published, and `mascot`: his name, and the switch for the version with or without him |
-| `data/claims.json` | Every statement about the app, with its state and its evidence |
+| `data/claims.json` | Every statement about the app, with its state and its evidence. Evidence with `"in": "windows"` stands in the source of the Windows app |
 | `data/experiments.json` | The experiments on the Notebook page: date, version, method, public record |
 | `data/development.json` | Changes that are in no download, for the Versions page only |
 | `data/media.json` | Film, living mascot, sound, 3D figure and screenshots. Today the living mascot and the 3D figure are there. An empty place leaves nothing on a page |
 | `data/project.json` | What the public repositories offer: license, issues, private reporting, guide files |
 | `data/sources.json` | Sentences that rest on other public pages, with the quotation |
 | `data/models.json` | Catalog of models: publisher, license, format, sizes, numbers for the memory estimate, what DENBOX AI did with them. What nobody verified says `unknown` |
-| `data/approved-releases.json` | Releases that were checked one by one for the website |
+| `data/approved-releases.json` | Releases that were checked one by one for the website: `releases` for the Mac, `windows` for Windows |
 | `data/rewrite.json` | Sentences about an older version that have to be written anew. `tools/check.mjs` refuses to pass while one of them is there |
-| `data/releases.json` | Saved copy of the public release data, with the date of the last check |
+| `data/releases.json`, `data/releases-windows.json` | Saved copies of the public release data for the Mac and for Windows, with the date of the last check |
 | `design/` | Drawings of the mascot that the style page is made from, and `ARTWORK-LICENSE.md`, the notice for his artwork |
 | `assets/` | Styles, icon and pictures. All colors and sizes are in `tokens.css`. A page loads only the scripts it needs: `models.js` filters the list of models, `calculator.mjs` is the calculator, `help.mjs` searches the Help page (`search.mjs` does the comparing), `unfold.mjs` plays the mascot's unfolding on the home page after a click. `motion.mjs` pauses everything that moves or sounds together and knows the simple view. `film.mjs` belongs to the film, `alive.mjs` to the living mascot at the top of the home page (it loads `living.mjs`, his module and his model when he may start, and `sounds.mjs` after a press), `figure.mjs` and `glb.mjs` to the 3D figure. They are published only when `data/media.json` fills their place. `fit.mjs` is the memory estimate, for the calculator and for the build |
 | `tools/`, `test/` | Build, checks and tests. Never published |
@@ -40,7 +40,7 @@ node tools/preview.mjs    # shows it at http://127.0.0.1:8471/DENBOX-AI-Website/
 node --test test/*.test.mjs                        # release rules, hostile text, build, inspection. No network
 node tools/check.mjs                               # inspects the built site: files, links, structure, private data
 node tools/crawl.mjs                               # walks through the built site like a visitor: titles, places, sitemap, missing pages
-node tools/claims.mjs ../DENBOX-AI --assets        # compares every statement with the source of the app at its tag
+node tools/claims.mjs ../DENBOX-AI ../DENBOX-AI-for-Windows --assets   # compares every statement with the source of the two apps at their tags
 node tools/labels.mjs ../DENBOX-AI                 # looks up the words in bold on the guide pages in the source of the app
 node tools/example.mjs ../DENBOX-AI                # runs the source check of the app on the worked example of the tour. Needs python3
 node tools/fit.mjs ../DENBOX-AI                    # compares the memory estimate with the app’s own code at its tag. Needs python3
@@ -65,7 +65,7 @@ WEB_TOOLS=/path/to/tools node test/browser.mjs     # Chrome and WebKit, four siz
 `.github/workflows/checks.yml` checks every pull request: tests, statements, memory estimate, a build from the saved release data, files and links, a walk through every page, and the way from the home page to the download in two browsers. It may only read, needs no secret and publishes nothing. The same commands in a fresh copy of your last commit:
 
 ```sh
-WEB_TOOLS=/path/to/tools node tools/gate.mjs ../DENBOX-AI
+WEB_TOOLS=/path/to/tools node tools/gate.mjs ../DENBOX-AI ../DENBOX-AI-for-Windows
 ```
 
 There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use the Chrome on your computer instead of Playwright's own Chromium. The suites `browser`, `audit`, `layouts`, `places` and `intrusion` run on a developer's computer only.
@@ -79,6 +79,15 @@ There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use th
 5. Run the checks and commit. `tools/check.mjs` refuses pages that describe a version which `data/releases.json` does not have, so they can't go online before the release.
 
 The website is only built again when somebody publishes it. If that happens after a new preview came out and before these steps are done, there is no download button at all, also none for the release before.
+
+### For Windows
+
+The Windows app is a repository of its own, with its own numbers. `tools/lib/windows.mjs` offers its two files under the same rule: both match in name, address, size, checksum and commit, or there is no button.
+
+1. Read the release and its notes. Put tag, commit, sizes and checksums first in `windows` in `data/approved-releases.json`.
+2. Write the same tag and commit to `windows` in `data/claims.json`, and the commit to `.github/workflows/checks.yml`. Tests compare them.
+3. `node tools/releases.mjs --write`. Then go through the `windows-` statements in `data/claims.json`, the box in `tools/lib/site.mjs` and the Windows parts of the pages. They may say no more than the notes of the release.
+4. Is the new version signed, or no longer a preview? Then the build offers nothing until the words are written anew. `WINDOWS_WARNINGS` and `WINDOWS_TOO_MUCH` in `tools/check.mjs` say which words must and must not be there.
 
 ## With or without the mascot
 

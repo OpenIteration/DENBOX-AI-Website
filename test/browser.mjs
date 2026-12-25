@@ -295,7 +295,9 @@ for (const [engine, type, launch] of engines) {
     const y = async (s) => (await page.locator(s).first().boundingBox())?.y ?? NaN;
     const button = await page.locator('.box-main .button').count();
     if (button) is(await y('.box-main .warning') < await y('.box-main .button'), `${engine}: the warning stands before the download button`);
-    is((await page.innerText('main')).includes('There is no Windows version to download.'), `${engine}: Windows has nothing to download`);
+    const windows = page.locator('section[aria-labelledby="dl-windows"]'), said = await windows.innerText();
+    is(['It is not signed. Windows warns before running it.', 'Smart App Control blocks it.', 'on no real PC'].every((s) => said.includes(s)) && await windows.locator('.button').count() === 2 && await y('section[aria-labelledby="dl-windows"] .warning') < await y('section[aria-labelledby="dl-windows"] .button'), `${engine}: the box for Windows has its warnings before its two files`);
+    is(await y('.box-main .button') < await y('#dl-windows') && !/\.dmg|for Mac\b/.test(said) && (await windows.locator('.button').allInnerTexts()).every((t) => / for Windows /.test(t)), `${engine}: the files for Mac and Windows are apart and say what they are for`);
     await page.reload(); is(await page.locator('h1').innerText() === 'Downloads', `${engine}: a nested page can be reloaded`);
     await context.close();
   }

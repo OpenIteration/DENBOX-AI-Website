@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSite } from './lib/address.mjs';
 import { collect } from './lib/releases.mjs';
+import { collectWindows } from './lib/windows.mjs';
 import { readList, scriptFiles } from './lib/media.mjs';
 import { buildSite } from './lib/site.mjs';
 
@@ -29,9 +30,8 @@ function mediaInputs(folder, mascot) {
 
 export function inputs({ media, mascot } = {}) {
   const site = readSite(undefined, mascot);
-  let snapshot = null;
-  try { snapshot = json('data/releases.json'); } catch { /* handled as "nothing usable" */ }
-  return { site, snapshot, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), ...mediaInputs(media, site.mascot.shown), approved: json('data/approved-releases.json').releases,
+  const copy = (name) => { try { return json(name); } catch { return null; /* handled as "nothing usable" */ } }, reviews = json('data/approved-releases.json');
+  return { site, snapshot: copy('data/releases.json'), windows: { snapshot: copy('data/releases-windows.json'), approved: reviews.windows }, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), ...mediaInputs(media, site.mascot.shown), approved: reviews.releases,
     sources: Object.fromEntries([...site.pages.map((p) => p.id), '404'].map((id) => [id, text('content', `${id}.md`)])),
     assets: Object.fromEntries(site.assets.map((a) => [a, /\.(?:webp|png)$/.test(a) ? readFileSync(path.join(root, 'assets', a)) : text('assets', a === 'icon.svg' && !site.mascot.shown ? 'icon-plain.svg' : a)])),
     drawings: site.mascot.shown ? { awake: text('design/mascot-awake.svg'), folded: text('design/mascot-folded.svg'), fins: json('design/mascot-fins.json') } : null };
@@ -45,6 +45,7 @@ function commit() {
 export async function stage({ out = path.join(root, 'build/site'), base, media, live = false, fetch, token, log = console.log } = {}) {
   const { snapshot, approved, ...rest } = inputs({ media });
   const releases = await collect({ snapshot, approved, live, fetch, token, log });
+  releases.windows = await collectWindows({ ...rest.windows, live, fetch, token, log });
   const files = buildSite({ ...rest, releases, base, build: { commit: commit() } });
   // Nothing the build was trusted with may end up in it. The message names the setting, never the value.
   for (const [name, secret] of Object.entries({ ...process.env, 'the token': token ?? '' })) if ((name === 'the token' || /TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|_KEY$/.test(name)) && secret.length >= 12)
@@ -64,6 +65,7 @@ export async function stage({ out = path.join(root, 'build/site'), base, media, 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), value = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
   const { folder, files, releases } = await stage({ out: value('--out'), base: value('--base'), media: value('--media'), live: args.includes('--live'), token: process.env.GITHUB_TOKEN });
-  const offered = ['stable', 'preview'].map((c) => `${c}: ${!releases[c] ? 'none' : releases[c].offer.ok ? `${releases[c].tag_name} offered` : `${releases[c].tag_name} without a button (${releases[c].offer.reasons.join('; ')})`}`);
+  const offered = ['stable', 'preview'].map((c) => `${c}: ${!releases[c] ? 'none' : releases[c].offer.ok ? `${releases[c].tag_name} offered` : `${releases[c].tag_name} without a button (${releases[c].offer.reasons.join('; ')})`}`), w = releases.windows.release;
+  offered.push(`Windows: ${!w ? 'none' : w.offer.ok ? `${w.tag_name} offered` : `${w.tag_name} without a button (${w.offer.reasons.join('; ')})`}`);
   console.log(`${Object.keys(files).length} files in ${path.relative(process.cwd(), folder) || '.'}\nRelease data: ${releases.state}, ${releases.verifiedAt ?? 'no date'}. ${offered.join(', ')}`);
 }

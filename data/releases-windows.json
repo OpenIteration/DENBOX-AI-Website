@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "repository": "OpenIteration/DENBOX-AI-for-Windows",
+  "verifiedAt": "2026-12-25T07:05:07.646Z",
+  "releases": [
+    {
+      "tag_name": "v0.1.0",
+      "name": "DENBOX AI for Windows v0.1.0 (preview, not signed)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-25T06:57:54.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v0.1.0",
+      "assets": [
+        {
+          "name": "DENBOX-AI-0.1.0-Windows-x64-Setup.exe",
+          "size": 19370456,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.1.0/DENBOX-AI-0.1.0-Windows-x64-Setup.exe",
+          "digest": "sha256:71857f68fa9458e386820e6afb286175a8582dce677bc98e46038304bc787049"
+        },
+        {
+          "name": "DENBOX-AI-0.1.0-Windows-x64.zip",
+          "size": 30429106,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.1.0/DENBOX-AI-0.1.0-Windows-x64.zip",
+          "digest": "sha256:f0174fcf9aa856e9dd19ca2cb79ac56125d3e3b1baf31733f2eb16d93f5fd80b"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 202,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.1.0/SHA256SUMS.txt",
+          "digest": "sha256:ebeec2b602f22b6e01bdf609820f1efd24017e5cf218127c1c656e6b44cff8ca"
+        }
+      ],
+      "commit": "7450b8f6b0051e1b7583808129e726a6691c38f2",
+      "checksums": {
+        "DENBOX-AI-0.1.0-Windows-x64-Setup.exe": "71857f68fa9458e386820e6afb286175a8582dce677bc98e46038304bc787049",
+        "DENBOX-AI-0.1.0-Windows-x64.zip": "f0174fcf9aa856e9dd19ca2cb79ac56125d3e3b1baf31733f2eb16d93f5fd80b"
+      },
+      "served": {
+        "DENBOX-AI-0.1.0-Windows-x64-Setup.exe": 19370456,
+        "DENBOX-AI-0.1.0-Windows-x64.zip": 30429106
+      }
+    }
+  ]
+}

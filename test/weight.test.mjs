@@ -16,7 +16,7 @@ test('a page whose script shows a part of it waits for that script, so that noth
   }
   assert.match(of('fit'), /<link rel="modulepreload" href="[^"]*\/fit\.mjs">/); assert.match(of('help'), /<link rel="modulepreload" href="[^"]*\/search\.mjs">/);
   const moved = { ...files, 'fit/index.html': files['fit/index.html'].replace(' blocking="render"', '') };
-  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved, media: given.media }).join(), /fit\/index\.html: its script is missing/);
+  assert.match(judgeSite({ files: moved, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join(), /fit\/index\.html: its script is missing/);
 });
 test('the living mascot: at most 700 kB in all, and the page names none of it', { skip: !given.media.alive && 'he is not alive here' }, () => {
   // The model counts as it is: the host may not compress it. Scripts travel compressed.

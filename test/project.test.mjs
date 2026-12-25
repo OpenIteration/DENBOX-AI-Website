@@ -22,7 +22,7 @@ test('security: first the warning, then only a way that exists', () => {
 test('a missing guide is named as missing and never linked', () => {
   assert.match(part(build(), 'take-part'), /There is no written guide for contributors yet/); assert.doesNotMatch(Object.values(build()).join(), /CONTRIBUTING\.md|SUPPORT\.md|CODE_OF_CONDUCT/);
   const later = build((r) => { r[APP].files['CONTRIBUTING.md'] = true; }); assert.match(part(later, 'take-part'), /DENBOX-AI\/blob\/main\/CONTRIBUTING\.md/); assert.doesNotMatch(part(later, 'take-part'), /no written guide/);
-  assert.deepEqual(judgeSite({ files: later, site: given.site, claims: given.claims, approved: given.approved, media: given.media }), []);
+  assert.deepEqual(judgeSite({ files: later, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }), []);
 });
 test('every page leads to the source, the license and the private way', () => {
   for (const [f, html] of Object.entries(build()).filter(([n]) => n.endsWith('.html'))) for (const a of [`https://github.com/${APP}"`, `https://github.com/${WEB}"`, `https://github.com/${APP}/blob/main/LICENSE"`, 'project/#report-a-security-problem"']) assert.ok(html.split('<footer>')[1].includes(a), `${f}: ${a}`);

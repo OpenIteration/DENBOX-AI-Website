@@ -10,6 +10,8 @@ toc: yes
 
 ::actions [Will it run on your Mac?](page:fit) | [Compare ten models](#compare-models)
 
+::mac-note
+
 ## Models the app recommends
 
 If the app has no model, your first message starts the download of Qwen3 1.7B or Qwen3-VL 4B, whichever runs better on your Mac. It says so before you send. It never takes Qwen3 8B by itself, because we have not run it ourselves yet. [How it works](page:start#just-write)

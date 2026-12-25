@@ -1,12 +1,12 @@
 ---
 title: Help and answers
 description: Answers for setting up DENBOX AI, slow answers, failed downloads, missing permissions, lost chats, updates and backups.
-claims: requirements free-memory model-hub no-updates backup remove-data diagnostics no-media-engines
+claims: requirements free-memory model-hub no-updates backup remove-data diagnostics no-media-engines windows-preview windows-unsigned windows-needs
 toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for version 0.17.1, the developer preview.
+::lead Find your question below. All answers are for the Mac app, version 0.17.1, the developer preview. [Windows has its own part](#windows).
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -23,7 +23,7 @@ toc: yes
 
 ::also requirements compatible intel m1 m2 m3 m4 memory ram version supported windows iphone ipad android phone tablet
 
-It needs a Mac with an Apple chip (M1 or later) and macOS 14 or later. It doesn’t run on iPhone, iPad, Android or Windows. [Here is how to check](page:compatibility#find-out-which-mac-you-have). With 8 GB of memory you may get no answer from a model. [How much is enough](page:fit)
+It needs a Mac with an Apple chip (M1 or later) and macOS 14 or later. It doesn’t run on iPhone, iPad or Android. For Windows there is [an app of its own](#is-there-a-version-for-windows). [Here is how to check](page:compatibility#find-out-which-mac-you-have). With 8 GB of memory you may get no answer from a model. [How much is enough](page:fit)
 
 ### macOS won’t open the app. What should I do?
 
@@ -211,7 +211,7 @@ Open **Preferences**, then **Diagnostics**, and run the check. You can save a re
 
 The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
 
-macOS will probably block the new copy again, because Apple has not checked it either. Press **Open Anyway** as you did the first time. [All steps](page:downloads#install-the-preview)
+macOS will probably block the new copy again, because Apple has not checked it either. Press **Open Anyway** as you did the first time. [All steps](page:downloads#install-on-a-mac)
 
 ### Can I rely on reports and drafts from a legal case?
 
@@ -294,6 +294,28 @@ Restore only backups that you made yourself. A backup from someone else also bri
 4. Empty the Trash when you’re sure.
 
 Passwords and tokens stay in the Keychain. [How to remove them](page:privacy#remove-your-data)
+
+## Windows
+
+### Is there a version for Windows?
+
+::also windows pc laptop download exe zip installer setup intel amd arm snapdragon
+
+Yes, an early preview for Windows 11 on PCs with an Intel or AMD processor. It was tested on no real PC and does much less than the Mac app. [Read the warnings and get the files](page:downloads#dl-windows)
+
+### Windows warns about the app or blocks it
+
+::also windows protected your pc smartscreen unknown publisher smart app control blocked unsigned signature run anyway virus
+
+The files for Windows are not signed, so Windows warns before running them. Smart App Control blocks them. Leave it on. On such a PC the preview can’t run. [What the warning means](page:downloads#why-windows-warns)
+
+If Windows or your virus scanner names a virus or a threat, don’t open the file, and tell us.
+
+### Where do I get help with the Windows app?
+
+::also windows issue bug report question problem f1
+
+Press F1 in the app. Its Help works without a model and without internet. The other answers on this page are about the Mac app. If nothing there fits, open an [issue of the Windows app](https://github.com/OpenIteration/DENBOX-AI-for-Windows/issues) and say which Windows you have. Everybody can read issues, so leave out chats, documents and passwords.
 
 ## Report a problem
 

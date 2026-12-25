@@ -13,7 +13,7 @@ import { inputs } from '../tools/stage.mjs';
 
 const given = inputs(), releases = await collect({ snapshot: given.snapshot, approved: given.approved }), at = (address) => ({ ...given.site, address, ...split(address) });
 const build = (site = given.site, more = {}) => buildSite({ ...given, releases, site, base: site.base, ...more });
-const judge = (files, site = given.site) => judgeSite({ files, site, claims: given.claims, approved: given.approved, media: given.media }).join('\n');
+const judge = (files, site = given.site) => judgeSite({ files, site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }).join('\n');
 /** Puts the files into a folder, serves them like GitHub Pages and walks through them. */
 async function walk(files, site = given.site) {
   const folder = mkdtempSync(path.join(tmpdir(), 'site-')); let server;

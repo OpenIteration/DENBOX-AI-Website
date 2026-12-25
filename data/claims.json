@@ -1,14 +1,20 @@
 {
-  "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app.",
+  "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
     "tag": "v0.17.1",
     "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
     "checked": "2026-12-24"
   },
+  "windows": {
+    "repository": "OpenIteration/DENBOX-AI-for-Windows",
+    "tag": "v0.1.0",
+    "commit": "7450b8f6b0051e1b7583808129e726a6691c38f2",
+    "checked": "2026-12-25"
+  },
   "states": {
-    "available": "In the public download v0.17.1, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
-    "preview": "In the public download v0.17.1, but only partly tested, or it needs something the download does not contain. The limit is named beside it.",
+    "available": "In the public download v0.17.1 for the Mac, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
+    "preview": "In the public download v0.17.1 for the Mac, but only partly tested, or it needs something the download does not contain. Everything about the Windows version v0.1.0 is in this state. The limit is named beside it.",
     "planned": "Not in any public release. There is no date."
   },
   "claims": {
@@ -522,12 +528,93 @@
         { "file": "tests/test_companion.py" }
       ]
     },
-    "no-windows": {
-      "state": "available",
-      "label": "Limit",
-      "text": "There is no Windows version to download.",
+    "windows-preview": {
+      "state": "preview",
+      "text": "There is an early preview for Windows, for PCs with Windows 11 and a 64 bit processor of Intel or AMD. It does much less than the Mac app.",
+      "limit": "Tested only on GitHub’s Windows Server 2025, and on no real PC. It is not made for ARM processors.",
       "evidence": [
-        { "file": "README.md", "says": "A Mac with Apple Silicon and macOS 14 or later" }
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "This is an early preview for people who like to try things" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Windows 11, 64 bit. Not Windows 11 in S mode" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Intel or AMD, 64 bit. Not made for ARM (Snapdragon)" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "## What it cannot do yet" }
+      ]
+    },
+    "windows-unsigned": {
+      "state": "preview",
+      "text": "The files for Windows are not signed. Windows warns before running them.",
+      "limit": "Smart App Control blocks them. On a PC where it is on, the app can’t run.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**It is not signed. Windows warns before running it.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**Smart App Control blocks it.** With Smart App Control on, it cannot run on your PC." }
+      ]
+    },
+    "windows-terms": {
+      "state": "preview",
+      "text": "To install, use or pass on the Windows version, you have to accept terms for code of Microsoft inside it.",
+      "limit": "The installer shows the terms first. The ZIP has them as a file.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "To install, use or pass on DENBOX AI you have to accept" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "The installer shows them first; the ZIP has them as `TERMS.txt`." },
+        { "in": "windows", "file": "installer/TERMS.txt", "says": "BY INSTALLING OR USING DENBOX AI, OR BY PASSING IT ON, YOU AGREE TO THESE TERMS." }
+      ]
+    },
+    "windows-does": {
+      "state": "preview",
+      "text": "On Windows you can chat with one of three small AI models that run on your PC, add files to a message, and ask about your own documents.",
+      "limit": "On Windows, nobody has seen a real model answer from your documents. All three models can be wrong and sound sure of themselves.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Chat with a small AI model that runs on your own PC." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "DENBOX AI takes the one of its three models that suits your PC and downloads it, 0.6 to 2.5 GB from huggingface.co" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**Files in a message:** PDF, Word, Excel, PowerPoint, text, and the text in pictures." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**Knowledge:** answers from your own documents, with file and page below them." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Not seen working on Windows yet: a real model answering from Knowledge." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**All three can be wrong and sound sure of themselves**" }
+      ]
+    },
+    "windows-lacks": {
+      "state": "preview",
+      "text": "The Windows version has no legal cases, cloud models, voice, video, picture making, coding agent, plugins, scheduled tasks or computer use.",
+      "limit": "The release page has the whole list.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Legal cases.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Cloud models.** Answers come from this PC only" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Voice**, recordings and videos." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Pictures:** neither understand nor make them." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Code:** no workspace, no terminal, no coding agent." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Plugins** and other connections, browsing, scheduled tasks." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "- **Computer use:** it does nothing in other programs." }
+      ]
+    },
+    "windows-needs": {
+      "state": "preview",
+      "text": "On Windows, 8 GB of memory should be enough for the two smaller models. The app and a model need 3 to 6 GB of free disk space.",
+      "limit": "Nobody tried a PC with 8 GB. Two parts of Microsoft have to be there: WebView2 and the Visual C++ Redistributable. The app says so if one is missing.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "So 8 GB should be enough for the first two." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "We have not tried a PC with 8 GB" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "3 to 6 GB free: about 0.1 GB for the app" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Microsoft Edge WebView2, which most PCs have. If not, DENBOX AI says so" },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "If it is missing or too old, DENBOX AI says so" }
+      ]
+    },
+    "windows-data": {
+      "state": "preview",
+      "text": "On Windows, your chats stay on your PC, and the app’s own model answers there.",
+      "limit": "The chats are not encrypted. The window is drawn by Microsoft Edge WebView2, which can send diagnostic data to Microsoft. DENBOX AI can’t switch that off.",
+      "evidence": [
+        { "in": "windows", "file": "README.md", "says": "Your chats are kept on your PC, and the answers of the app's own model are made there." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Your chats are not encrypted. Whoever can use your Windows account can read them." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "which can send diagnostic data to Microsoft. DENBOX AI cannot switch that off." }
+      ]
+    },
+    "windows-updates": {
+      "state": "preview",
+      "text": "The Windows version does not look for new versions by itself. A new version goes over the old one, and your chats stay.",
+      "limit": "An update on a real PC has not been seen yet.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "A new version goes over the old one. Your chats and the model stay. DENBOX AI does not look for new versions by itself." },
+        { "in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Not tried on an ordinary PC" }
       ]
     }
   }

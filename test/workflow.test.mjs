@@ -23,7 +23,7 @@ test('the checks of a pull request may only read, need no secret and publish not
 });
 test('the checks of a pull request leave nothing out', () => {
   const run = steps(files.find(([f]) => f === 'checks.yml')[1]).filter((s) => s.run).map((s) => s.run).join('\n');
-  const wanted = ['node --test test/*.test.mjs', 'node tools/claims.mjs build/app', 'node tools/labels.mjs build/app', 'node tools/example.mjs build/app', 'node tools/fit.mjs build/app', 'node tools/stage.mjs', 'node tools/check.mjs', 'node tools/crawl.mjs', 'node test/journey.mjs'];
+  const wanted = ['node --test test/*.test.mjs', 'node tools/claims.mjs build/app build/windows', 'node tools/labels.mjs build/app', 'node tools/example.mjs build/app', 'node tools/fit.mjs build/app', 'node tools/stage.mjs', 'node tools/check.mjs', 'node tools/crawl.mjs', 'node test/journey.mjs'];
   let at = -1; for (const w of wanted) { const i = run.indexOf(w); assert.ok(i > at, `${w} is missing or in the wrong place`); at = i; }
   assert.throws(() => steps('jobs:\n  a:\n    steps:\n      - name: x\n        run: |\n          node x.mjs\n'), /unexpected line/);
 });
@@ -42,6 +42,6 @@ test('publishing needs a person, main and the checks', () => {
   assert.match(code, /upload-pages-artifact@\S+[^]*?path: \$\{\{ steps\.site\.outputs\.folder \}\}\n/); assert.match(code, /id: site\n\s+run: node tools\/stage\.mjs --live && echo "folder=\$\(node tools\/lib\/address\.mjs\)" >> "\$GITHUB_OUTPUT"\n/); assert.match(code, /node tools\/crawl\.mjs\n/);
 });
 test('the source of the app is the one the statements describe', () => {
-  const { source } = JSON.parse(readFileSync(new URL('../data/claims.json', import.meta.url)));
-  assert.ok(checks.includes(`repository: ${source.repository}`) && checks.includes(`ref: ${source.commit}`));
+  const { source, windows } = JSON.parse(readFileSync(new URL('../data/claims.json', import.meta.url)));
+  for (const [s, at] of [[source, 'app'], [windows, 'windows']]) assert.match(checks, new RegExp(`repository: ${s.repository}\\n\\s+ref: ${s.commit}\\n\\s+path: build/${at}\\n`));
 });
