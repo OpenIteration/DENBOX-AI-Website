@@ -5,13 +5,14 @@ import path from 'node:path';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 import { LOOK, TEXT } from './seen.mjs';
+import { engines } from './engines.mjs';
 
-const { chromium, webkit } = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
+const playwright = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
 const site = readSite(), server = await serve(process.argv[2] ?? 'build/site'), base = `http://127.0.0.1:${server.address().port}${site.base}`;
 const pages = [...site.pages.map((p) => [p.id, p.path]), ['missing', 'help/no/such/page/']];
 let passed = 0, failed = 0; const is = (ok, what, more = '') => { if (ok) passed++; else { failed++; console.log(`  FAIL ${what} ${more}`); } };
 
-for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]]) {
+for (const [engine, type, launch] of engines(playwright)) {
   const browser = await type.launch(launch), tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', back = engine === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
   for (const [name, url] of pages) {
     // The focus: every stop with real Tab presses, in both themes and on a phone

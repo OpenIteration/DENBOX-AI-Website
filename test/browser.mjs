@@ -1,5 +1,7 @@
 // Looks at every page of a staged site in Chromium (Google Chrome) and WebKit.
 //   node tools/stage.mjs && WEB_TOOLS=<folder with playwright and axe-core> node test/browser.mjs [build/site] [folder for pictures]
+// ENGINES=firefox,edge takes other browsers, see test/engines.mjs. AXE=off leaves the accessibility rules out, for a computer
+// without axe-core such as the one of the checks on GitHub. It says so at the end.
 // These tools are only for checking; nothing of them is part of the website.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -7,10 +9,14 @@ import path from 'node:path';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 import { WEAK } from './seen.mjs';
+import { engines } from './engines.mjs';
 
-const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url);
-const { chromium, webkit } = req('playwright');
-const axe = readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8');
+// Without WEB_TOOLS the Playwright of test/tools, as the checks on GitHub install it.
+const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : new URL('tools/x.js', import.meta.url));
+const playwright = req('playwright');
+const axeOff = process.env.AXE === 'off';
+// Without axe-core an empty stand-in takes its place, which finds nothing. Those checks are then not counted.
+const axe = axeOff ? 'window.axe = { run: async () => ({ violations: [] }) };' : readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8');
 const site = readSite();
 const folder = process.argv[2] ?? 'build/site', pictures = process.argv[3];
 if (pictures) mkdirSync(pictures, { recursive: true });
@@ -22,10 +28,9 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-prac
 const { alive } = JSON.parse(readFileSync(new URL('../data/media.json', import.meta.url))), HIS = new Set(alive ? [alive.file, 'living.mjs', ...alive.scripts] : []);
 
 let passed = 0; const failed = [];
-const is = (ok, name, extra = '') => { if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
-const engines = [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n);
+const is = (ok, name, extra = '') => { if (axeOff && /accessibility/.test(name)) return; if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
 
-for (const [engine, type, launch] of engines) {
+for (const [engine, type, launch] of engines(playwright)) {
   const browser = await type.launch(launch);
   const open = async (options, url, name) => {
     const context = await browser.newContext(options), errors = [];
@@ -150,22 +155,22 @@ for (const [engine, type, launch] of engines) {
     const at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim()), cell = (id) => text(`#part-${id} td`), asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => asked.push(r.url()));
     is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '2.0 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
     await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer the model on this Mac\. That doesn’t mean that you get answers: it gives none while less than about 3\.6 GB is free\. With 8 GB or less, don’t count on them\./.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
-    await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 4; i++) { await press(tab); order.push(await at()); }
-    is(order.join() === 'memory,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
-    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('48 GB'); is(await text('.verdict') === 'Fits' && /80% of 48 GB/.test(await cell('limit')), `${engine}: the unit may be typed too`, await text('.verdict')); await press('Meta+a'); await page.keyboard.type('48 cats'); is(await text('.verdict') === 'Not readable', `${engine}: but not something else`); await press('Meta+a'); await page.keyboard.type('36');
+    await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 5; i++) { await press(tab); order.push(await at()); }
+    is(order.join() === 'memory,ceiling,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
+    await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('48 GB'); is(await text('.verdict') === 'Fits' && /80% of 48 GB/.test(await cell('limit')), `${engine}: the unit may be typed too`, await text('.verdict')); await press('ControlOrMeta+a'); await page.keyboard.type('48 cats'); is(await text('.verdict') === 'Not readable', `${engine}: but not something else`); await press('ControlOrMeta+a'); await page.keyboard.type('36');
     // Typing the first letters in the closed list chooses a model in both browsers. After a second a new word begins.
     const pick = async (word) => { await page.focus('[name=model]'); await page.waitForTimeout(1200); await page.keyboard.type(word); };
     await pick('Llama'); is(await page.inputValue('[name=model]') === 'llama-3.3-70b-4bit' && await text('.verdict') === 'Doesn’t fit', `${engine}: a model chosen by typing`, await page.inputValue('[name=model]'));
-    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('52'); is(await text('.verdict') === 'Tight', `${engine}: 52 GB is tight`, await text('.verdict'));
+    await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('52'); is(await text('.verdict') === 'Tight', `${engine}: 52 GB is tight`, await text('.verdict'));
     is(/3-bit/.test(await text('#change h2')) && /What it costs: answers get less precise/.test(await text('#change p')), `${engine}: a tight fit offers one change with its price`, await text('#change'));
     await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await at() === 'bits' && await page.inputValue('[name=bits]:checked') === '3', `${engine}: the change makes it fit, and the focus is on the field that changed`, await at());
     await press('ArrowRight'); await page.focus('[name=memory]');
-    await press('Meta+a'); await page.keyboard.type('72'); const before = [await cell('conversation'), await cell('total'), await cell('weights')];
+    await press('ControlOrMeta+a'); await page.keyboard.type('72'); const before = [await cell('conversation'), await cell('total'), await cell('weights')];
     await page.focus('[name=context]'); await press('ArrowRight', 'ArrowRight'); const after = [await cell('conversation'), await cell('total'), await cell('weights')];
     is(before[0] !== after[0] && before[1] !== after[1] && before[2] === after[2] && after[1] === '47.2 to 51.7 GB' && await text('.verdict') === 'Fits', `${engine}: a longer conversation changes its part and the sum`, `${before} | ${after}`);
     is(/^32,768 tokens/.test(await page.getAttribute('[name=context]', 'aria-valuetext')), `${engine}: the slider speaks tokens`);
-    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('60'); is(/16,384 tokens/.test(await text('#change h2')), `${engine}: too long a conversation: a shorter one is offered first`, await text('#change')); await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && await at() === 'context', `${engine}: the shorter conversation fits`); await press('ArrowRight');
-    await page.focus('[name=memory]'); await press('Meta+a'); await page.keyboard.type('64');
+    await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('60'); is(/16,384 tokens/.test(await text('#change h2')), `${engine}: too long a conversation: a shorter one is offered first`, await text('#change')); await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && await at() === 'context', `${engine}: the shorter conversation fits`); await press('ArrowRight');
+    await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('64');
     await page.focus('[name=bits]:checked'); await press('ArrowRight'); await page.focus('[name=context]'); await press('ArrowLeft', 'ArrowLeft'); is(await page.inputValue('[name=bits]:checked') === '6' && await text('.verdict') === 'Doesn’t fit' && /calculated/.test(await text('.notes')), `${engine}: another compression is marked as calculated`);
     await pick('Gemma'); is(await text('.verdict') === 'Not known' && /don’t know/.test(await text('.reason')), `${engine}: missing details say so`, await text('.reason'));
     await pick('DeepSeek'); is(/Doesn’t run/.test(await text('.verdict')) && /refuses/.test(await text('.reason')) && !(await page.isVisible('#change')), `${engine}: a model with its own code stays marked`, await text('.reason'));
@@ -178,6 +183,42 @@ for (const [engine, type, launch] of engines) {
     const kept = await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length, location.search + location.hash].join('|'));
     is(!asked.length && kept === '|0|0|' && page.url() === `${base}fit/` && !errors.length, `${engine}: nothing typed is sent, stored or put into the address`, `${asked} ${kept} ${errors}`);
     await context.close();
+  }
+  { // The optional limit for GPU memory: empty is not zero, and only the lower number counts
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'fit/', 'fit'), text = (s) => page.innerText(`#calculator ${s}`);
+    const limit = async (value) => { await page.fill('[name=ceiling]', value); return { verdict: await text('.verdict'), reason: await text('.reason'), hint: await text('#hint-ceiling'), row: await text('#part-limit td'), notes: await text('.notes'), change: await page.isVisible('#change') ? await text('#change') : '' }; };
+    await page.fill('[name=memory]', '48'); await page.selectOption('[name=model]', 'qwen3-30b-a3b-4bit');
+    let r = await limit('');
+    is(r.verdict === 'Fits' && /80% of 48 GB/.test(r.row) && /Leave it empty.*80% of your memory/.test(r.hint) && !/PerfLimiter/.test(r.notes), `${engine}: without a limit the page counts 80%, and says so`, JSON.stringify(r));
+    r = await limit('0');
+    is(r.verdict === 'Doesn’t fit' && /0 GB no model has room/.test(r.reason) && /You typed 0.*leave the field empty/.test(r.hint) && r.row === '0.0 GB, your limit' && /Your limit is in the way/.test(r.change) && !(await page.isVisible('#change button')), `${engine}: a typed 0 is zero, not empty, and says what to do`, JSON.stringify(r));
+    r = await limit('16 GB');
+    is(r.verdict === 'Doesn’t fit' && /more than your limit of 16\.0 GB/.test(r.reason) && r.row === '16.0 GB, your limit' && /only if you connect PerfLimiter/.test(r.notes) && /does offer the model/.test(r.notes) && !/shorter conversation\./.test(r.notes), `${engine}: a lower limit counts, and the app’s own offer is told apart`, JSON.stringify(r));
+    r = await limit('20,5');
+    is(r.verdict === 'Fits' && r.row === '20.5 GB, your limit' && /Your limit counts/.test(r.hint) && !r.change, `${engine}: a comma is read`, JSON.stringify(r));
+    r = await limit('64');
+    is(r.verdict === 'Fits' && /80% of 48 GB/.test(r.row) && /more than your Mac has/.test(r.hint), `${engine}: a limit above the memory changes nothing`, JSON.stringify(r));
+    r = await limit('40');
+    is(/80% of 48 GB/.test(r.row) && /not lower than 80%.*changes nothing here\. The app, connected to PerfLimiter, can count it differently/.test(r.hint), `${engine}: nor does one that is not lower than 80%`, JSON.stringify(r));
+    r = await limit('lots');
+    is(r.verdict === 'Not readable' && await page.getAttribute('[name=ceiling]', 'aria-invalid') === 'true' && await page.isVisible('#wrong-ceiling'), `${engine}: an unreadable limit is named, not taken as none`, JSON.stringify(r));
+    await page.fill('[name=memory]', ''); r = await limit('20');
+    is(r.verdict === 'Not known' && /Type how much memory/.test(r.reason) && /Type the memory of your Mac too/.test(r.hint) && r.row === '20.0 GB, your limit', `${engine}: a limit without the memory says what is missing`, JSON.stringify(r));
+    await page.fill('[name=memory]', '48'); await page.selectOption('[name=model]', 'qwen3-30b-a3b-4bit'); await page.focus('[name=context]'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); r = await limit('20');
+    is(r.verdict === 'Tight' && /more than your limit of 20\.0 GB/.test(r.reason) && /shorter conversation: 8,192 tokens/.test(r.change), `${engine}: a suggestion stays within the limit`, JSON.stringify(r));
+    await page.click('#change button'); is(await text('.verdict') === 'Fits' && await page.inputValue('[name=ceiling]') === '20', `${engine}: after it the model fits, and the limit stays`, await text('.verdict'));
+    await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine}: accessibility with a limit`, found.join()); is(!errors.length, `${engine}: the limit: no error`, errors.join());
+    await context.close();
+  }
+  if (site.mascot.shown) { // "Still pictures only": on this page and in its address, and nothing is stored
+    const { page, context, errors } = await open({ viewport: { width: 390, height: 844 } }, ''), button = page.locator('#stills');
+    await button.click();
+    is(await button.innerText() === 'Allow movement' && !(await page.isVisible('#unfold')) && page.url() === `${base}?still`, `${engine}: still pictures only, on this page and in its address`, page.url());
+    await page.reload(); is(await button.innerText() === 'Allow movement' && !(await page.isVisible('#unfold')), `${engine}: a reload keeps it`);
+    is(await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length].join('|')) === '|0|0', `${engine}: nothing is stored for it`);
+    await button.click(); await page.waitForSelector('#unfold'); is(await button.innerText() === 'Still pictures only' && page.url() === base && !errors.length, `${engine}: and movement can be allowed again`, `${page.url()} ${errors}`);
+    await context.close();
+    for (const more of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) { const calm = await open({ viewport: { width: 390, height: 844 }, ...more }, ''); is(!(await calm.page.isVisible('#stills')), `${engine}: no button where nothing moves anyway ${JSON.stringify(more)}`); await calm.context.close(); }
   }
   { // The worked example: from a statement to its sentence in the passage and back, by keyboard and without a script
     const { page, context } = await open({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }, 'tour/');
@@ -304,5 +345,6 @@ for (const [engine, type, launch] of engines) {
   await browser.close();
 }
 server.close();
+if (axeOff) console.log('LEFT OUT: the accessibility rules of axe-core, because AXE=off');
 console.log(failed.length ? `${failed.length} failed, ${passed} passed` : `all ${passed} checks passed`);
 process.exit(failed.length ? 1 : 0);

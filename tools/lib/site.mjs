@@ -325,6 +325,8 @@ ${elsewhere}${checked(win, officialWindows)}</section>`;
         case 'history': return argument === 'windows' ? historyWindows() : history();
         case 'outdated': return outdated(argument);
         case 'ready': return ready();
+        // Hidden but in its place until the script is there, so that nothing moves when it shows.
+        case 'stills': return '<p class="stills"><button type="button" class="button button-quiet waiting" id="stills">Still pictures only</button></p>';
         case 'states': return `<dl class="states">${Object.keys(STATE).map((s) => `<div><dt>${badge(s)}</dt><dd>${escapeHtml(claims.states[s])}</dd></div>`).join('')}</dl>`;
         case 'actions': return `<p class="actions">${argument.split(' | ').map((a, i) => inline(a, link).replace('<a ', i ? '<a class="button button-quiet" ' : '<a class="button" ')).join(' ')}</p>`;
         case 'glance': return `<aside class="glance" aria-label="At a glance"><dl class="facts">${inner.trim().split('\n').map((l) => { const [k, v] = l.split(/:\s+(.*)/); return `<div><dt>${escapeHtml(k)}</dt><dd>${inline(v, link)}</dd></div>`; }).join('')}</dl></aside>`;

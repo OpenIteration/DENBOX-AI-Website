@@ -1,5 +1,5 @@
 {
   "about": "Changes that are not in any download, for the section \"Under development\" on the Versions page and for no other page. Each names a public commit and a sentence there. tools/development.mjs looks it up. The list belongs to the release in \"after\": as soon as a newer one is published, the build stops showing it until somebody has gone through it again.",
-  "after": "v0.17.1", "checked": "2026-12-24",
+  "after": "v0.18.1", "checked": "2026-12-25",
   "changes": []
 }

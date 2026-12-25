@@ -53,22 +53,24 @@ node test/intrusion.mjs                            # hostile text and real intru
 node test/journey.mjs                              # from the home page to the download, by keyboard and by touch. Needs WEB_TOOLS
 node test/audit.mjs                                # every page: Tab key, focus ring, 200% and 400% zoom, large letters, announcements. Needs WEB_TOOLS
 node test/weight.mjs                               # kilobytes, time to the largest part and movement of every page, with a slowed processor and network. Needs WEB_TOOLS
+node test/large.mjs                                 # the living mascot on narrow screens with letters up to twice as large: picture, words and buttons keep apart. Needs WEB_TOOLS
 node test/layouts.mjs                              # every page on phones, tablets and desktops, upright and turned, by touch, with long names. Needs WEB_TOOLS
 node tools/links.mjs                               # asks whether every outside address exists and data/project.json is right
 node tools/sources.mjs                             # looks up the quotations in data/sources.json on other public pages
 node tools/models.mjs                              # compares the model catalog with the public model pages. Never reads weights
 WEB_TOOLS=/path/to/tools node test/browser.mjs     # Chrome and WebKit, four sizes, light and dark, accessibility
+ENGINES=firefox,edge node test/journey.mjs          # other browsers, also for browser, audit and intrusion (test/engines.mjs)
 ```
 
-`WEB_TOOLS` is a folder of your choice with `playwright` and `axe-core`.
+`WEB_TOOLS` is a folder of your choice with `playwright` and `axe-core`. `AXE=off` runs `test/browser.mjs` without `axe-core` and says that it left the rules out.
 
-`.github/workflows/checks.yml` checks every pull request: tests, statements, memory estimate, a build from the saved release data, files and links, a walk through every page, and the way from the home page to the download in two browsers. It may only read, needs no secret and publishes nothing. The same commands in a fresh copy of your last commit:
+`.github/workflows/checks.yml` checks every pull request: tests, statements, memory estimate, a build from the saved release data, files and links, a walk through every page, and the way from the home page to the download in Chromium, WebKit, Firefox and Edge. Firefox and Edge also run `test/browser.mjs`, without its accessibility rules. It may only read, needs no secret and publishes nothing. The same commands in a fresh copy of your last commit:
 
 ```sh
 WEB_TOOLS=/path/to/tools node tools/gate.mjs ../DENBOX-AI ../DENBOX-AI-for-Windows
 ```
 
-There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use the Chrome on your computer instead of Playwright's own Chromium. The suites `browser`, `audit`, `layouts`, `places` and `intrusion` run on a developer's computer only.
+There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use the Chrome on your computer instead of Playwright's own Chromium. The suites `audit`, `layouts`, `places` and `intrusion` run on a developer's computer only, and so does `browser` in Chrome and WebKit.
 
 ## When the app has a new release
 
@@ -102,7 +104,7 @@ His artwork is `assets/icon.svg`, `assets/mascot-*.webp`, `assets/mascot-icon-*.
 
 ## Publishing
 
-`.github/workflows/pages.yml` publishes only when a person starts it on `main` (Actions, Pages, Run workflow). All checks have to pass first. Then it builds the website with the current release data from GitHub and checks it again. GitHub Pages must be set to “GitHub Actions” once in the settings of the repository. To go back to an earlier state, revert the commit on `main` and start the workflow again.
+`.github/workflows/pages.yml` publishes only when a person starts it on `main` (Actions, Pages, Run workflow). All checks have to pass first. Then it builds the website with the current release data from GitHub and checks it again. GitHub Pages must be set to “GitHub Actions” once in the settings of the repository. To go back to an earlier state, revert the commit on `main` and start the workflow again. [docs/PUBLICATION.md](docs/PUBLICATION.md) records what was published and the commit to go back to.
 
 ## The address
 

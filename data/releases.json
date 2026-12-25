@@ -1,8 +1,86 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI",
-  "verifiedAt": "2026-12-24T19:40:31.845Z",
+  "verifiedAt": "2026-12-25T12:51:09.638Z",
   "releases": [
+    {
+      "tag_name": "v0.18.1",
+      "name": "DENBOX AI v0.18.1 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-25T12:49:52.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.18.1",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 4989,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/BUILD_VERIFICATION.md",
+          "digest": "sha256:38e0e9da41d9ee331d547fec296c1cca672b5aad05b29ae1d625baa55dcf3763"
+        },
+        {
+          "name": "DENBOX-AI-v0.18.1-macOS-arm64-Developer-Preview.dmg",
+          "size": 253714432,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/DENBOX-AI-v0.18.1-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:1fc9f784a5f34ffeb63cc4891222260ee1d26816846904cdfa54c2f7eb772d8f"
+        },
+        {
+          "name": "DENBOX-AI-v0.18.1-SBOM.cdx.json",
+          "size": 370140,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/DENBOX-AI-v0.18.1-SBOM.cdx.json",
+          "digest": "sha256:fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535"
+        },
+        {
+          "name": "libiconv-1.18.tar.gz",
+          "size": 5822590,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/libiconv-1.18.tar.gz",
+          "digest": "sha256:3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+        },
+        {
+          "name": "lxml-6.2.1.tar.gz",
+          "size": 4483231,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/lxml-6.2.1.tar.gz",
+          "digest": "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 11926,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/RELEASE_NOTES.md",
+          "digest": "sha256:e78fc98ad03fcec31b8fbf68a379afeb4fb6e479a742edf186e56dc096f6ffca"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/SHA256SUMS.txt",
+          "digest": "sha256:a0dd73f95fd237b843aed218bdf09e3a95be7631d93a052ed957deb28b6852e1"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 8888,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.18.1/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:24664482c11cda9f15336c0de6f62ad33efed230aa4c08237b92ab4f439116c4"
+        }
+      ],
+      "notes": {
+        "changes": "",
+        "limits": "- Connect only programs you trust, and read a command before you allow it. Open only the folder you want to work on, not your whole home folder.\n- The changed window was not looked at by a person, and VoiceOver was not run; it was checked in a window that is not shown.\n- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Tried on one Mac only (M4 Max, 48 GB, macOS 27). Not tried on a person's Mac with macOS 14 or 15.\n- Text read from scans can miss or confuse single letters and digits without a warning.\n- Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download. The app says so.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/docs/KNOWN_ISSUES.md"
+      },
+      "commit": "f3531d4e702e637d05a8446f4218c37c15b5c77b",
+      "checksums": {
+        "DENBOX-AI-v0.18.1-macOS-arm64-Developer-Preview.dmg": "1fc9f784a5f34ffeb63cc4891222260ee1d26816846904cdfa54c2f7eb772d8f",
+        "DENBOX-AI-v0.18.1-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
+        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
+        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      },
+      "servedSize": 253714432
+    },
     {
       "tag_name": "v0.17.1",
       "name": "DENBOX AI v0.17.1 — Developer Preview (Unsigned / Not Notarized)",
@@ -71,15 +149,7 @@
       "notes": {
         "changes": "",
         "limits": "- Connect only programs you trust, and read a command before you allow it. Open only the folder you want to work on, not your whole home folder.\n- A server made of several files that lies in your home folder still cannot be connected. Servers started with npx or uvx and those that come as a plugin work.\n- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Tried on one Mac only (M4 Max, 48 GB, macOS 27), and without a real model on GitHub's Macs with macOS 15. Not tried on macOS 14.\n- The engine for GGUF models is new. Before a release it is asked a few easy questions with a small real model on GitHub's Mac, which may use only its processor. It has not been tried on the graphics chip of a person's Mac.\n- When memory is short, DENBOX also refuses answers of a cloud model or of another computer, although they need little here. Close other apps and try again.\n- Text read from scans can miss or confuse single letters and digits without a warning.\n- Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download. The app says so.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/docs/KNOWN_ISSUES.md"
-      },
-      "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
-      "checksums": {
-        "DENBOX-AI-v0.17.1-macOS-arm64-Developer-Preview.dmg": "9c947a882cd0582346b28877fa56c3686fd61b9a6d466dcefccafaa61067a6c1",
-        "DENBOX-AI-v0.17.1-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
-        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
-        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
-      },
-      "servedSize": 253244928
+      }
     },
     {
       "tag_name": "v0.17.0",

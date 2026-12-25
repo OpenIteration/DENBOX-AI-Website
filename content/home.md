@@ -1,7 +1,7 @@
 ---
 title: DENBOX AI: private AI on your Mac
 description: DENBOX AI is an app for Macs with Apple silicon. The AI model runs on your Mac, so your chats and documents stay there.
-claims: local-chat first-message requirements unsigned open-source windows-preview windows-unsigned
+claims: local-chat first-message requirements unsigned open-source alone windows-preview windows-unsigned
 ---
 :::scene awake
 # Private AI that runs on your Mac
@@ -15,6 +15,8 @@ claims: local-chat first-message requirements unsigned open-source windows-previ
 ::fine For Windows 11 there is an early preview. It is not signed, was tested on no real PC and does much less. [About the Windows preview](page:downloads#dl-windows)
 
 ?mascot ::fine This is {name}, the DENBOX robot. You can [chat with him in the app](page:tour#chat-with-a-companion) too.
+?mascot
+?mascot ::stills
 :::
 
 :::glance
@@ -23,7 +25,7 @@ Windows: [Early preview](page:downloads#dl-windows) for Windows 11. Not signed, 
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
 State: Developer preview on the Mac, early preview on Windows
-Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/LICENSE)
+Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/LICENSE)
 :::
 
 ## Three things you can do
@@ -53,9 +55,9 @@ The app can press buttons in other apps for you. It asks before it presses or ty
 :::scene folded
 ## What stays private
 
-Your messages are answered by a model on your Mac. Nobody else receives them, unless you choose a cloud model or connect another AI program. The app goes online only for things you ask for, such as searching the web. If you send a message before there is a model, the app downloads one. It says so above the message box before you send.
+Your messages are answered by a model on your Mac. Nobody else receives them, unless you choose a cloud model, connect another AI program, or ask for something on the web. The app goes online only for things you ask for, such as searching the web. If you send a message before there is a model, the app downloads one. It says so above the message box before you send.
 
-Cloud models exist as an option. They are off until you turn them on. Then the app shows you before each answer what would leave your Mac, and you decide.
+Cloud models exist as an option. They are off until you turn them on. Then the app shows you before each answer of a cloud model what would leave your Mac, and you decide.
 
 [Read what goes online, and when](page:privacy)
 :::
@@ -66,7 +68,7 @@ DENBOX AI is a developer preview. The features above and below are in the Mac ve
 
 ::states
 
-::claims attachments coding-agent backup gguf plan-signed
+::claims alone attachments coding-agent backup gguf plan-signed
 
 ## Before you download
 

@@ -1,7 +1,8 @@
 // Runs the commands of .github/workflows/checks.yml on this computer, in a fresh copy of the last commit.
 // Nothing is published. What is not committed is not in the copy, as on GitHub.
 //   WEB_TOOLS=<folder with playwright> node tools/gate.mjs <folder of the app> <folder of the Windows app>
-// Two steps differ from GitHub: the source of the two apps comes from your folders, and the browsers from WEB_TOOLS. Without WEB_TOOLS the last step is left out, and it says so.
+// Some steps differ from GitHub: the source of the two apps comes from your folders, and the browsers from WEB_TOOLS. Without WEB_TOOLS the way to the download
+// is left out, and it says so. The steps in other browsers (ENGINES=) run on GitHub only, because they need Firefox and Edge there.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -36,6 +37,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       if (s.with.path) { git('clone', '--quiet', '--no-checkout', path.resolve(s.with.repository.endsWith('-for-Windows') ? windows : app), path.join(copy, s.with.path)); git('-C', path.join(copy, s.with.path), 'checkout', '--quiet', '--detach', s.with.ref); console.log(`from your folder, commit ${s.with.ref}`); continue; }
       if (s.uses) { console.log(`left out here (${s.uses.split('@')[0]}). Node.js ${process.version}`); continue; }
       if (/npm ci/.test(s.run)) { console.log(`left out here: ${env.WEB_TOOLS ? 'the browsers come from WEB_TOOLS' : 'WEB_TOOLS is not set'}`); continue; }
+      if (/^ENGINES=/.test(s.run)) { console.log(`LEFT OUT here, on GitHub only: ${s.run}`); continue; }
       if (/journey/.test(s.run) && !env.WEB_TOOLS) { console.log('LEFT OUT: this step needs WEB_TOOLS'); continue; }
       console.log(`$ ${s.run}`);
       const r = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', s.run], { cwd: copy, env, stdio: ['ignore', 'inherit', 'inherit'] });

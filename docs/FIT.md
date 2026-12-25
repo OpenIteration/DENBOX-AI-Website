@@ -1,6 +1,6 @@
 # The memory estimate
 
-`assets/fit.mjs` answers: how much memory does a model need, and does that fit this Mac? It counts like **the app, version 0.17.1**: the same range, the same limit. It is an estimate, not a measurement. `node tools/fit.mjs <clone of the app>` runs the app’s own functions with the same models and names every difference.
+`assets/fit.mjs` answers: how much memory does a model need, and does that fit this Mac? It counts like **the app, version 0.18.1**: the same range, the same limit. It is an estimate, not a measurement. `node tools/fit.mjs <clone of the app>` runs the app’s own functions with the same models and names every difference.
 
 1 GB is 1,073,741,824 bytes in all results, as in the app and in “a Mac with 16 GB”. Sizes in `data/models.json` are in bytes.
 
@@ -38,11 +38,11 @@ Nobody has tried a Mac with less than 48 GB, and the app’s own notes say not t
 
 ## A limit for GPU memory
 
-Some people set a limit for the memory that the graphics part may use, for example with PerfLimiter. It can be typed, but nobody has to. The app reads it only if PerfLimiter is connected, and then its range is compared with that limit. **A lower limit never forbids a download,** and the check before an answer does not look at it. `app` in the result therefore says what the app does without it.
+Some people set a limit for the memory that the graphics part may use, for example with PerfLimiter. It can be typed into the calculator’s field “GPU memory limit, GB (optional)”, but nobody has to. The app reads it only if PerfLimiter is connected, and then its range is compared with that limit. **A lower limit never forbids a download,** and the check before an answer does not look at it. `app` in the result therefore says what the app does without it.
 
-- **One memory.** A Mac with Apple silicon has one memory for processor and graphics. A limit of 36 GB on a Mac with 48 GB is a part of the 48, not 36 more. The smaller of the two numbers counts: 80% of the memory, or the typed limit. A higher limit adds nothing.
+- **One memory.** A Mac with Apple silicon has one memory for processor and graphics. A limit of 36 GB on a Mac with 48 GB is a part of the 48, not 36 more. The smaller of the two numbers counts: 80% of the memory, or the typed limit. A higher limit adds nothing here. The app itself differs: with PerfLimiter connected, `room()` of its `models.py` takes the limit, but at most the memory less 4 GB or 10%, whichever is more. So on a Mac with much memory it can count more than this page, and on one with little memory less.
 - **Weights count once.** They lie in the shared memory and are not counted a second time for the graphics part.
-- **Empty is not zero.** Without a typed limit the 80% rule applies. A typed 0 means 0, so nothing fits. The note `ceiling-zero` lets a page explain that an empty field was probably meant.
+- **Empty is not zero.** Without a typed limit the 80% rule applies. A typed 0 means 0, so nothing fits. The calculator then says under the field that an empty field was probably meant (note `ceiling-zero`).
 - **Unclear is not zero either.** `amount()` calls text such as “-5”, “lots” or “1e3” invalid.
 - **Memory not known.** Then nothing is said to fit. If the lower end is already above the typed limit, the answer is still “over”.
 
@@ -59,7 +59,7 @@ macOS has a limit of its own for graphics memory. Neither the app nor the websit
 
 ## One change that helps
 
-If a model is tight or doesn’t fit, `change()` looks for one change after which it fits, in this order: a shorter conversation, a stronger compression, a smaller model that the app suggests itself. It only offers what the released app would accept too. That is why the conversation never gets shorter than 8,192 tokens: below that our number falls, but the app decides as before. A model that the app can’t run gets no suggestion, because no change of memory helps it.
+If a model is tight or doesn’t fit, `change()` looks for one change after which it fits, in this order: a shorter conversation, a stronger compression, a smaller model that the app suggests itself. With a typed limit it looks for one after which the model stays within that limit. It only offers what the released app would accept too. That is why the conversation never gets shorter than 8,192 tokens: below that our number falls, but the app decides as before. A model that the app can’t run gets no suggestion, because no change of memory helps it.
 
 ## Compared with the app
 

@@ -1,6 +1,6 @@
 # Builds every pull request from nothing and checks the result. It publishes nothing, needs no secret and may only read.
 # The release data comes from the saved copy in Git, so the same commit always gives the same result.
-# The same commands on your own computer: node tools/gate.mjs <folder of the app>
+# The same commands on your own computer: node tools/gate.mjs <folder of the app> <folder of the Windows app>
 name: Checks
 
 on:
@@ -17,7 +17,7 @@ jobs:
   check:
     name: Build and check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: OpenIteration/DENBOX-AI
-          ref: 89e8fb47ad9ef268bc206010a3b7b3df569caf20
+          ref: f3531d4e702e637d05a8446f4218c37c15b5c77b
           path: build/app
           persist-credentials: false
 
@@ -68,7 +68,14 @@ jobs:
 
       # Playwright (Apache 2.0) is for this test only. The versions and checksums are in test/tools/package-lock.json.
       - name: Tools for the browsers
-        run: npm ci --prefix test/tools --ignore-scripts --no-audit --no-fund && node test/tools/node_modules/playwright/cli.js install --with-deps chromium webkit
+        run: npm ci --prefix test/tools --ignore-scripts --no-audit --no-fund && node test/tools/node_modules/playwright/cli.js install --with-deps chromium webkit firefox msedge
 
       - name: From the home page to the download, by keyboard and by touch
         run: node test/journey.mjs
+
+      - name: The same way in Firefox and Edge
+        run: ENGINES=firefox,edge node test/journey.mjs
+
+      # Without the accessibility rules of axe-core, which is not among the tools here. They run in Chrome and WebKit on a developer's computer.
+      - name: Every page in Firefox and Edge
+        run: ENGINES=firefox,edge AXE=off node test/browser.mjs

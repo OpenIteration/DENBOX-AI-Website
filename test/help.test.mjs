@@ -31,6 +31,23 @@ test('the search is forgiving, honest about nothing, and changes no answer', () 
   assert.ok(find('MEMORY PRESSURE', answers)[0] === 'it-says-that-a-model-needs-more-memory'); assert.ok(find('insufficient memory qwen4', answers)[0] === 'it-says-that-a-model-needs-more-memory'); for (const q of ['0.16.0 security', '0.16.1 security']) assert.ok(find(q, answers)[0] === 'i-still-have-an-older-version', q); assert.ok(find('chats disappeared', answers)[0] === 'my-chats-are-gone'); assert.ok(find('uninstall', answers)[0] === 'how-do-i-remove-everything');
   assert.deepEqual(find('zebra', answers), []); assert.deepEqual(find('  ?! ', answers), []); assert.ok(find('download', answers).length <= 6);
 });
+test('who looks for the warning about a damaged app finds when not to open it', () => {
+  const app = 'macos-wont-open-the-app-what-should-i-do', file = 'it-says-a-file-is-wrong';
+  for (const q of ['damaged', 'app is damaged', 'damaged app', 'DENBOX AI damaged', 'will damage your computer', 'virus', 'malware', 'can’t open']) assert.equal(find(q, answers)[0], app, `${q}: ${find(q, answers)}`);
+  assert.match(answers.find((a) => a.id === app).text, /damaged, contains malware or will damage your computer\. Then don’t open it/);
+  for (const q of ['damaged file', 'model file damaged']) assert.equal(find(q, answers)[0], file, `${q}: ${find(q, answers)}`);
+  assert.equal(find('trash', answers)[0], 'how-do-i-remove-everything');
+  // Who asks about a computer for another reason is not sent to the warning.
+  for (const [q, id] of [['computer use', 'it-cant-press-anything-in-another-app'], ['new computer', 'set-up-a-model'], ['computer gets hot', 'answers-are-slow']]) assert.equal(find(q, answers)[0], id, `${q}: ${find(q, answers)}`);
+});
+test('Help and the news name what version 0.18.1 corrected, and what an update leaves as it was', () => {
+  const list = /You have 0\.17\.1 or any version before it\?[^]*?<ol>([^]*?)<\/ol>/.exec(page)[1], parts = given.notices.news['v0.18.1'], of = (title) => parts.find((p) => p.title === title).changes.map((c) => c.text).join('\n'), news = parts.flatMap((p) => p.changes).map((c) => c.text).join('\n');
+  // As many points as the news takes from SECURITY.md of the app. tools/claims.mjs says when one of them is missing in the news.
+  assert.equal(list.split('<li>').length - 1, parts.flatMap((p) => p.changes).filter((c) => /^Did you/.test(c.text) && c.evidence.some((e) => e.file === 'SECURITY.md')).length);
+  for (const what of [/Read file or transcribe/, /trust a folder on the Code page/, /write about online research in a legal case/, /name from its papers that also stands in a mail or web address/, /attach a legal-case or Knowledge document to an ordinary chat, and later delete that message/, /Delete permanently.{0,6}or.{0,6}Empty Trash.*can still hold such chats\. The update doesn’t delete these copies/, /connect a tool that sends or changes something, and a call to it got no answer\?.*look at the service itself before you repeat it/]) { assert.match(text(list).replace(/\s+/g, ' '), what); assert.match(news, what); }
+  for (const where of [text(list), of('What was corrected')]) assert.match(where, /What was sent can’t be called back/);
+  for (const where of [answers.find((a) => a.id === 'how-do-i-update-the-app').text, of('What to know before you update')]) for (const s of ['are not read again', 'adding the same file again changes nothing', 'remove them and add them again', 'Saved case analyses are not made again']) assert.ok(where.includes(s), s);
+});
 test('everything can be read without the script', () => {
   assert.ok(answers.length >= 24); assert.doesNotMatch(page, /<details(?! class="sources")/);
   for (const a of answers) { assert.ok(a.also, `${a.id}: no other words`); assert.ok(a.text.trim().length > 40, a.id); assert.doesNotMatch(a.html.replace(/<span hidden data-also="[^"]*"><\/span>/, ''), / hidden/, a.id); }

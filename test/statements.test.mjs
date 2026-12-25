@@ -1,6 +1,7 @@
 // Statements that an independent check found wrong once. Each is taken from the data, or tied to the published version.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { appNeed } from '../assets/fit.mjs';
 import { collect } from '../tools/lib/releases.mjs';
 import { buildSite, modelSizes } from '../tools/lib/site.mjs';
 import { inputs } from '../tools/stage.mjs';
@@ -73,4 +74,18 @@ test('every page about disk space says what each model download has to leave fre
   for (const p of SIZED) assert.match(plain(files[p]), /6 GB free/, p);
   const needs = (id) => Math.round(given.models.models.find((m) => m.id === id).downloadBytes / 1e9 + 6);
   assert.match(plain(files['start/index.html']), new RegExp(`Every model download, by itself or by a button, has to leave 6 GB free\\. For Qwen3 1\\.7B that is about ${needs('qwen3-1.7b-4bit')} GB of free space, for Qwen3-VL 4B about ${needs('qwen3-vl-4b-4bit')} GB\\.`));
+});
+test('a task that DENBOX does alone is given its own memory figures, taken from the list of models', () => {
+  // 20480: the length of conversation the app plans a task with (SHORT in its agentworker.py, cited by the statement "alone"). No picture.
+  const needs = (id) => { const m = given.models.models.find((x) => x.id === id); return Math.round(appNeed({ ...m, capabilities: { ...m.capabilities, pictures: 'no' } }, 20480)); };
+  const said = `about ${needs('qwen3-1.7b-4bit')} GB( free)? with Qwen3 1\\.7B, ${needs('qwen3-vl-4b-4bit')} GB with Qwen3-VL 4B and ${needs('qwen3-8b-4bit')} GB with Qwen3 8B\\.`;
+  for (const p of ['help/index.html', 'fit/index.html', 'tour/index.html']) assert.match(plain(files[p]), new RegExp(said), p);
+});
+test('whoever used a version before 0.18.1 is told what to look at, and which chat to start anew', () => {
+  const old = part('help/index.html', 'i-still-have-an-older-version'), group = old.slice(old.indexOf('You have 0.17.1 or any version before it?'), old.indexOf('You have any version before 0.17.1?'));
+  for (const w of [/Read file or transcribe\? That chat is not marked, also after the update\./, /Start a new chat before you ask a cloud model or another program about such things\./, /get a fresh copy of the project\./, /Look whether it is on for your cases\./]) assert.match(group, w);
+  // The Versions page shows the entry for 0.18.1 once that release is there, so its sentence is read from the data.
+  const said = /before (?:version 0\.18\.1|this version)\? That chat is not marked\. Start a new chat before you ask a cloud model or another program about such things\./;
+  assert.match(plain(files['privacy/index.html']), said);
+  assert.ok(given.notices.news['v0.18.1'].flatMap((p) => p.changes).some((c) => said.test(c.text)));
 });

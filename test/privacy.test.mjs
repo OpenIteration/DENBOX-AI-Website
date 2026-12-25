@@ -34,3 +34,8 @@ test('what a cloud model gets stands on the page, what it does not get too, and 
   assert.match(cloud.limit, /earlier messages of the chat, notes you saved and the text of files you attach/); assert.match(cloud.limit, /Pictures, sound and video are not sent/); assert.match(cloud.text, /shows you the exact text it would send, and you decide/); assert.match(legal.limit, /a chat that you move out of its case too/); assert.match(knowledge.limit, /don’t get its answers later/);
   for (const c of [cloud, legal, knowledge]) assert.doesNotMatch(c.limit, /0\.16\.0/);
 });
+test('the table names every time the server of a code project is asked', () => {
+  const rows = app.split('\n').filter((l) => l.startsWith('|') && l.includes('The server of that project'));
+  assert.equal(rows.length, 2); assert.match(rows[0], /Pull or Push/); assert.match(rows[1], /Open a commit or switch branch in a partial clone.*missing files/);
+  assert.match(given.claims.claims.network.limit, /partial clone.*opening a commit or switching branch can also request the missing files/);
+});

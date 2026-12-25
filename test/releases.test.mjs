@@ -30,9 +30,9 @@ test('a preview older than the stable release is not offered next to it', async 
 });
 test('no releases', async () => { const s = await live([]); assert.deepEqual([s.state, s.stable, s.preview, s.history.length], ['live', null, null, 0]); });
 test('drafts are dropped, also when they are the newest', async () => {
-  const s = await live([release('v0.18.0', { draft: true }), release('v0.16.0')]);
+  const s = await live([release('v0.18.1', { draft: true }), release('v0.16.0')]);
   assert.equal(s.preview.tag_name, 'v0.16.0'); assert.equal(s.history.length, 1);
-  const { draft, ...unclear } = release('v0.18.0'); assert.equal(readRelease(unclear, NOW), null);
+  const { draft, ...unclear } = release('v0.18.1'); assert.equal(readRelease(unclear, NOW), null);
 });
 test('order: by version, not by list, spelling or late publishing', () => {
   const sorted = ['v0.9.0', 'v0.10.0-beta.2', 'v0.10.0-beta.10', 'v0.10.0-rc.1', 'v0.10.0', 'v0.16.0', 'v1.0.0'];

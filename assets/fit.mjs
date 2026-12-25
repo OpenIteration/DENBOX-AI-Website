@@ -164,13 +164,13 @@ export function ownModel(typed) {
 }
 
 /**
- * One change that makes a model fit which does not, or null. Only what the released app offers then too, so the conversation is never
+ * One change that makes a model fit which does not, or null. With a ceiling, fit within it. Only what the released app offers then too, so the conversation is never
  * shortened below the length the app plans with: that would change our number, but not its decision.
  *   context: a shorter conversation    bits: a stronger compression    model: a smaller model from others, one the app suggests itself (all of them are MLX)
  */
-export function change({ model, memory, context = APP.context, others = [] }) {
-  const works = (m, tokens) => { const e = estimate({ model: m, memory, context: tokens }); return e.verdict === 'fits' && e.app === true; };
-  if (model.denbox?.state === 'not-supported' || !size(memory) || !['tight', 'over'].includes(estimate({ model, memory, context }).verdict)) return null;
+export function change({ model, memory, ceiling, context = APP.context, others = [] }) {
+  const works = (m, tokens) => { const e = estimate({ model: m, memory, ceiling, context: tokens }); return e.verdict === 'fits' && e.app === true; };
+  if (model.denbox?.state === 'not-supported' || !size(memory) || !['tight', 'over'].includes(estimate({ model, memory, ceiling, context }).verdict)) return null;
   const shorter = LENGTHS.filter((n) => n < context && n >= APP.context).reverse().find((n) => works(model, n));
   if (shorter) return { kind: 'context', context: shorter };
   const bits = Object.keys(BITS).map(Number).sort((a, b) => b - a).find((b) => b < model.quantization.bits && works(model.own ? model.with(b) : compressed(model, b), context));

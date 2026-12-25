@@ -89,8 +89,8 @@ table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 th, td { padding: var(--s3) var(--s4) var(--s3) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 /* Room for the ring around a link in the last column. */
 :is(th, td):last-child { padding-right: var(--s2); }
-/* On the narrowest screens three columns need every pixel, or the last one is cut off. */
-@media (max-width: 22rem) { main .table table { font-size: .9375rem; } main .table :is(th, td):not(:last-child) { padding-right: var(--s2); } }
+/* On the narrowest screens three columns need every pixel, or the last one is cut off, first where the letters of the system are wide. */
+@media (max-width: 22rem) { main .table :is(table, th) { font-size: .8125rem; } main .table :is(th, td):not(:last-child) { padding-right: var(--s2); } }
 thead th { font-size: var(--size-small); color: var(--muted); font-weight: 600; }
 tbody th { font-weight: 600; width: 34%; }
 
@@ -184,36 +184,49 @@ main > * + .scene { margin-top: var(--s9); }
 .says { position: absolute; z-index: 1; top: 100%; left: 50%; translate: -50%; width: max-content; max-width: min(19rem, 100vw - 2 * var(--gap)); padding: var(--s2) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); font-size: var(--size-small); line-height: 1.4; text-align: center; text-wrap: balance; pointer-events: none; }
 .says::before { content: ""; position: absolute; top: -6px; left: 50%; width: 10px; height: 10px; translate: -50%; rotate: 45deg; border: solid var(--line); border-width: 1px 0 0 1px; background: inherit; }
 /* The buttons have a strip of their own below the picture. It is there from the start, so nothing moves when the script shows them, and they never cover the mascot. */
-.scene:has(#unfold) { padding-bottom: calc(44px + 2 * var(--s4)); }
+/* A row of buttons is as high as a finger needs, and higher with larger text. */
+.scene { --row: max(44px, 2.225rem + 2px); }
+.scene:has(#unfold) { padding-bottom: calc(var(--row) + 2 * var(--s4)); }
 :is(.scene > #unfold:not([hidden]), .play) { position: absolute; z-index: 1; inset-inline: var(--gap); bottom: var(--s4); width: fit-content; margin-inline: auto; min-height: 44px; font-size: var(--size-small); }
 .scene > #unfold { background: var(--stage); }
 .scene > .play { display: flex; flex-wrap: wrap; gap: var(--s3); padding: 0; }
 .play .button { min-height: 44px; font-size: var(--size-small); background: var(--stage); }
+.stills .button { min-height: 44px; min-width: min(11rem, 100%); font-size: var(--size-small); }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .stills { display: none; } }
 @media (max-width: 47.99rem) { .play .button { padding-inline: var(--s3); } }
 /* With the living mascot there are more buttons, and room for his words above them. Two rows of buttons, three for five of them on a phone, one where they fit. */
-.scene:has(#alive) { --words: 4.25rem; --strip: calc(var(--words) + 88px + var(--s3) + 2 * var(--s4)); padding-bottom: var(--strip); }
+.scene:has(#alive) { --words: 4.25rem; --strip: calc(var(--words) + 2 * var(--row) + var(--s3) + 2 * var(--s4)); }
 #alive { min-width: 7.25rem; }
 #talk { min-width: 8.75rem; }
 #sounds { min-width: 7.75rem; }
-@media (max-width: 39.99rem) { .play:has(#alive) { justify-content: center; } }
-@media (max-width: 31.99rem) { .scene:has(#sounds):has(#unfold-sound) { --strip: calc(var(--words) + 132px + 2 * var(--s3) + 2 * var(--s4)); } }
-@media (min-width: 32rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound, #sounds)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
-@media (min-width: 40rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
-@media (min-width: 48rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound):has(#sounds)) { --strip: calc(var(--words) + 44px + 2 * var(--s4)); } }
+@media (max-width: 31.99rem) { .scene:has(#sounds):has(#unfold-sound) { --strip: calc(var(--words) + 3 * var(--row) + 2 * var(--s3) + 2 * var(--s4)); } }
+@media (min-width: 32rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound, #sounds)) { --strip: calc(var(--words) + var(--row) + 2 * var(--s4)); } }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound)) { --strip: calc(var(--words) + var(--row) + 2 * var(--s4)); } }
+@media (min-width: 48rem) and (max-width: 63.99rem) { .scene:has(#alive):not(:has(#unfold-sound):has(#sounds)) { --strip: calc(var(--words) + var(--row) + 2 * var(--s4)); } }
+/* Below the picture the strip is an ordinary part of the page. The usual sizes fit into it; with larger text it grows with the rows of buttons and the lines of his words.
+   An unseen sentence, as long as one of his can be, keeps the room for his words. */
+@media (max-width: 63.99rem) {
+  .scene:has(#alive) { padding-bottom: 0; }
+  .scene > .play:has(#alive) { --wide: min(19rem, 100vw - 2 * var(--gap)); position: relative; inset: auto; width: auto; min-height: var(--strip); margin-inline: var(--gap); padding-bottom: var(--s4); justify-content: center; align-content: end; }
+  .play:has(#alive)::before { content: "This sentence is unseen, and as long as one of his can be, ok."; visibility: hidden; box-sizing: border-box; flex: none; width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); padding: var(--s2) var(--s4); border: 1px solid; font-size: var(--size-small); line-height: 1.4; text-align: center; text-wrap: balance; }
+}
+/* Until the script shows the buttons, they already have their places. */
+@media (max-width: 63.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) { .play:has(#unfold[hidden]) > .button[hidden] { display: inline-flex !important; visibility: hidden; } }
 @media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } #sounds { min-width: 6rem; } }
 /* until here */
 .page-home h1 { font-size: var(--size-hero); line-height: 1; }
 /* only with the mascot */
 @media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas) { aspect-ratio: 4 / 3; } }
-/* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together. */
+/* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together.
+   With larger text the buttons need most of that height. He then keeps a least size, and the page is scrolled. */
 @media (min-width: 40rem) and (max-width: 63.99rem) and (max-height: 45rem) {
   .scene picture { width: min(100%, (100vh - 5.5rem) * 4 / 3); margin-inline: auto; }
   .scene :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
-  .scene:has(#alive) picture { width: min(100%, (100vh - var(--strip)) * 4 / 3); }
+  .scene:has(#alive) picture { width: min(100%, max(7.5rem, (100vh - var(--strip)) * 4 / 3)); }
 }
 /* The same in a narrow and low window, where the picture is square. */
 @media (min-width: 28rem) and (max-width: 39.99rem) and (max-height: 45rem) {
-  .scene:has(#alive) picture { width: min(100%, 100vh - var(--strip)); margin-inline: auto; }
+  .scene:has(#alive) picture { width: min(100%, max(7.5rem, 100vh - var(--strip))); margin-inline: auto; }
   .scene:has(#alive) :is(img, canvas) { mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
 }
 @media (min-width: 64rem) {
@@ -225,9 +238,9 @@ main > * + .scene { margin-top: var(--s9); }
   .scene :is(img, canvas) { aspect-ratio: 4 / 3; object-position: center; mask-image: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 4% 96%, #0000); mask-composite: intersect; }
   .scene canvas { margin-block: auto; }
   /* Beside the text there is no room below the picture. So the strip is below the text. */
-  .scene:is(:has(#unfold), :has(#alive)) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(44px + 2 * var(--s6)); }
+  .scene:is(:has(#unfold), :has(#alive)) { padding-bottom: 0; } .scene:has(#unfold) .scene-text { padding-bottom: calc(var(--row) + 2 * var(--s6)); }
   :is(.scene > #unfold:not([hidden]), .play) { inset-inline: max(var(--gap), (100% - var(--page-width)) / 2) auto; bottom: var(--s6); }
-  .play:has(#alive) { max-width: 35rem; } .scene:has(#alive):has(#unfold-sound, #sounds) .scene-text { padding-bottom: calc(88px + var(--s3) + 2 * var(--s6)); }
+  .play:has(#alive) { max-width: 35rem; } .scene:has(#alive):has(#unfold-sound, #sounds) .scene-text { padding-bottom: calc(2 * var(--row) + var(--s3) + 2 * var(--s6)); }
   .says { top: auto; bottom: var(--s3); left: 48%; max-width: 21rem; }
   .scene-folded { min-height: 32rem; }
 }
@@ -257,7 +270,7 @@ main > * + .scene { margin-top: var(--s9); }
 }
 /* only with the mascot */
 /* Without the button there is no strip. */
-@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:is(:has(#unfold), :has(#alive)):has(#unfold) { padding-bottom: 0; } }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .scene:is(:has(#unfold), :has(#alive)):has(#unfold) { padding-bottom: 0; } .scene > .play { display: none; } }
 /* until here */
 
 /* Places for a film and for pictures of the app. Empty places leave nothing on the page. */

@@ -17,7 +17,7 @@ toc: yes
 | Accessibility | Pressing buttons and typing in other apps, during a task you started | The app can’t work in other apps |
 | Screen Recording | Seeing the window of the one app it is working in | It works from the names of the buttons, without a picture |
 | Microphone | Live voice chat | Voice chat stays off. You can type |
-| Keychain | Saving passwords for connections you add | Those passwords can’t be saved |
+| Keychain | Saving passwords for connections you add, and the key of a search service | They can’t be saved |
 
 The first two are needed only for computer use. They are given to a small helper called **DENBOX Control**, not to the whole app. The microphone belongs to a helper called **DENBOX Microphone**.
 
