@@ -49,7 +49,7 @@ export function usualCases(catalog, tag) {
   };
   const runs = catalog.models.filter((m) => m.denbox.state !== 'not-supported'), others = catalog.models.filter((m) => !runs.includes(m));
   const long = LENGTHS[4];
-  return `<div class="table cases" role="region" aria-label="Table: usual cases" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col">Conversation of ${grouped(APP.context)} tokens</th><th scope="col">Long conversation, ${grouped(long)} tokens</th></tr></thead><tbody>${
+  return `<div class="table cases" role="region" aria-label="Table: usual cases" tabindex="0"><table><thead><tr><th scope="col">Model</th><th scope="col">Conver&shy;sation of ${grouped(APP.context)} tokens</th><th scope="col">Long conver&shy;sation, ${grouped(long)} tokens</th></tr></thead><tbody>${
     runs.map((m) => `<tr><th scope="row">${escapeHtml(m.name)}<br><span class="fine">${escapeHtml(`${m.format}, ${m.quantization.label}`)}</span></th><td>${from(m, APP.context)}</td><td>${from(m, long)}</td></tr>`).join('')}</tbody></table></div>
 <p class="fine">Not in the table, because version ${escapeHtml(tag.slice(1))} can’t run ${others.length === 1 ? 'it' : 'them'}: ${others.map((m) => escapeHtml(`${m.name} (${m.format})`)).join(', ')}.</p>`;
 }
