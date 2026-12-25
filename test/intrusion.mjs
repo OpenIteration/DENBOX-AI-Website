@@ -10,8 +10,9 @@ import { buildSite } from '../tools/lib/site.mjs';
 import { serve } from '../tools/preview.mjs';
 import { inputs, root } from '../tools/stage.mjs';
 import { ADDRESSES, WORDS, poison } from './hostile.mjs';
+import { engines } from './engines.mjs';
 
-const { chromium, webkit } = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
+const playwright = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
 const site = readSite(), given = inputs({ media: path.join(root, 'test/media') }); let passed = 0, failed = 0;
 const is = (ok, what, more = '') => { if (ok) passed++; else { failed++; console.log(`  FAIL ${what} ${more}`); } };
 const build = async (all) => buildSite({ ...all, releases: await collect({ snapshot: all.snapshot, approved: all.approved }) });
@@ -38,7 +39,8 @@ const two = await server({ ...real, ...Object.fromEntries(['index.html', 'help/i
   // The same without the rules of the page: there every one of them has to work, or this test would prove nothing.
   ...Object.fromEntries(Object.entries(broken).map(([i, code]) => [`y${i}/index.html`, real['privacy/index.html'].replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '').replace('</main>', () => `${code}</main>`)])) });
 
-for (const [engine, browser] of [['chromium', await chromium.launch({ channel: 'chrome' })], ['webkit', await webkit.launch()]]) {
+for (const [engine, type, launch] of engines(playwright)) {
+  const browser = await type.launch(launch);
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }), left = []; let dialogs = 0;
   // Only what really leaves the page arrives here. What its own rules forbid is stopped before. WebKit draws the buttons of its player from pictures it makes in the page (blob:).
   await context.route((u) => u.hostname !== '127.0.0.1' && !u.href.startsWith('blob:http://127.0.0.1:'), (r) => { left.push(r.request().url()); return r.abort(); });

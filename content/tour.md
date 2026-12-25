@@ -1,7 +1,7 @@
 ---
 title: A short tour with examples
 description: Worked examples with an invented project: ask about a file, trace an answer to its page, keep a project together, approve an action.
-claims: local-chat free-memory attachments knowledge projects chats computer-use browse coding-agent tools
+claims: local-chat free-memory attachments knowledge projects chats computer-use browse coding-agent alone tools
 toc: yes
 ---
 # A short tour
@@ -33,6 +33,7 @@ Most examples on this page work with any model on your Mac. Some need one that c
 | Ask about a picture | A model on your Mac that reads text and pictures |
 | Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |
 | Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any, see below |
+| Let DENBOX do a task alone | A model that the app runs itself on your Mac and that passed the app’s test for tools |
 
 Under **Preferences**, then **Models**, the app shows next to each model what it passed in a test on your Mac: text, pictures, data and tools. A small model makes more mistakes than a large one.
 
@@ -153,11 +154,32 @@ The coding agent works in a project folder that you open under **Code**. Open th
 | **Edit** | Shows each change first | Before each change |
 | **Agent** | Writes changes right away. **Undo these changes** brings the files back | Before each command and each call of a connected tool, unless you allowed exactly this command or this tool for the rest of the task |
 
-Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network and can’t change files outside the project. It can’t read the rest of your home folder, except a few folders with programming tools. But it can read files elsewhere, for example on another disk. In the project it can’t read `.env` and some other files for passwords and keys. It can read others, for example `credentials.json` or `server.key`, and what it prints goes to the model.
+Before a command the app shows it in full and asks “Run this command?”. You press **Run once** or **Decline**. The command has no network and can’t change files outside the project. It can’t read the rest of your home folder, except a few folders with programming tools. But it can read files elsewhere, for example on another disk. In the project it can’t read files that hold passwords or keys by their usual names, such as `.env`, `credentials.json` or `server.key`. Under another name it can’t know them. It can read the project’s `.git/config`, also an address with a password written into it. What a command prints goes to the model.
 
 So look at what a command reads and changes before you say yes. Undo doesn’t cover files that a command changed. You can also allow exactly this command for the rest of the task.
 
 ::claims coding-agent
+
+## Let it work through a task
+
+This is new, and it is a developer preview. In the menu **Let the agent work in Mac apps or on the web** you find **DENBOX does it alone**. You write what you want done. DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources.
+
+:::note
+**Don’t count on it to solve a problem by itself.** It can be wrong. In our tests with Qwen3-VL 4B, on made-up tasks and websites, it was right about half to two thirds of the time. It is not clearly better at reasoning than that small model alone, and it does not reliably notice false information on pages.
+:::
+
+1. Osric writes what he wants done. He can attach text, tables, Word, Excel, PowerPoint and PDF files.
+2. Before the first step that leaves his Mac, writes a file or runs a program, one card says what the task may do and who gets the search words. He presses **Start** or **Do not start**.
+3. While it works he can press **Pause** or **Stop**, or write something that it should know. What he says no to stays asked about: the words of a declined search, the link and the file.
+4. He reads the result, opens each source and compares it with what the answer says. He also checks figures, tables, plans and anything important.
+
+Without a web search service that you set up in **Preferences**, then **Privacy**, it searches only Wikipedia and Crossref, and reads pages whose address you write into the task. So it often can’t find prices, opening hours or news. Of a long file the AI model gets only parts, and the result says so. [What goes where](page:privacy#a-task-that-denbox-does-alone)
+
+A task needs more free memory than a chat of normal length: about 5 GB with Qwen3 1.7B, 8 GB with Qwen3-VL 4B and 9 GB with Qwen3 8B.
+
+It does not use your Mac apps, does not sign in, send or buy, and does not overwrite or delete your files. The small programs it can run were tried on macOS 27 only. Cloud models, Ollama and LM Studio can’t do such a task, and legal cases and temporary chats don’t start one.
+
+::claims alone
 
 ## Add tools and plugins
 
@@ -169,5 +191,7 @@ A plugin is a folder with instructions, ready-made prompts and connections to ot
 4. When the coding agent wants to use a tool, you see everything it would send. You press **Use once** or **Decline**, or allow this tool for the rest of the task. After a no you aren’t asked again about the same content in this task.
 
 If a tool changes after you allowed it, the app refuses it until you have looked at it again.
+
+If a tool was sent something and gave no answer, the report says that it is not known whether it was done. The next call to that tool asks you again, also if you had allowed it for the rest of the task.
 
 ::claims tools

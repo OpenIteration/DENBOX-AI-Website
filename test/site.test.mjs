@@ -8,7 +8,7 @@ import { markdown } from '../tools/lib/markdown.mjs';
 import { officialLink, collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
 import { judgeSite, readFolder } from '../tools/check.mjs';
-import { judgeClaims } from '../tools/claims.mjs';
+import { judgeClaims, judgeSecurity } from '../tools/claims.mjs';
 import { inputs, stage } from '../tools/stage.mjs';
 import { serve } from '../tools/preview.mjs';
 import { github, release, review, HASH, NOW } from './github.mjs';
@@ -21,6 +21,13 @@ const build = async (options = {}) => {
 const judge = (files, more = {}) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media, ...more });
 const made = async (list, approved, options) => ({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github(list, options) }) });
 
+test('the news names every point that the security notes of the app name for that version', () => {
+  const notes = '# Security\n\n## Corrected in 0.2.0\n\nPlease update.\n\n- **Files.** Affected: you read\n  a file.\n- **Pages.** Affected: you opened a page.\n\n## Corrected in 0.1.0\n\n- **Old.** Affected: all.\n', about = (says, file = 'SECURITY.md') => ({ text: 'x', evidence: [{ file, says }] });
+  assert.deepEqual(judgeSecurity('v0.2.0', notes, [about('you read a file.'), about('you opened a page.')]), []);
+  assert.deepEqual(judgeSecurity('v0.2.0', notes, [about('you read a file.'), about('you opened a page.', 'docs/OTHER.md')]), ['news of v0.2.0: nothing about "Pages." in SECURITY.md']);
+  assert.equal(judgeSecurity('v0.1.0', notes, []).length, 1);
+  assert.deepEqual([judgeSecurity('v0.3.0', notes, []), judgeSecurity('v0.3.0', null, [])], [[], []]);
+});
 test('Markdown: what we use', () => {
   const { html, headings } = markdown('# A `b` *c*\n\nOne **two**\nthree [four](x)\n\n- a\n  more\n- b\n\n1. x\n\n| H | I |\n| --- | --- |\n| 1 | 2 |\n\n```\n<b>\n```', { ids: new Set(), link: () => '/y' });
   assert.match(html, /<h1 id="a-b-c">A <code>b<\/code> <em>c<\/em><\/h1>/); assert.equal(headings.length, 1);

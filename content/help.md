@@ -6,7 +6,7 @@ toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for the Mac app, version 0.17.1, the developer preview. [Windows has its own part](#windows).
+::lead Find your question below. All answers are for the Mac app, version 0.18.1, the developer preview. [Windows has its own part](#windows).
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -27,15 +27,17 @@ It needs a Mac with an Apple chip (M1 or later) and macOS 14 or later. It doesn�
 
 ### macOS won’t open the app. What should I do?
 
-::also unidentified developer unverified blocked gatekeeper signed notarized security warning cannot be opened malware install start launch
+::also unidentified developer unverified blocked gatekeeper signed notarized security warning cannot be opened malware damaged damage virus unsafe install start launch
 
 That is expected with this preview, because Apple has not checked it. Read [why macOS stops this app](page:downloads#why-macos-stops-this-app) and then decide. Don’t switch off any protection of your Mac for it.
+
+It is different if macOS says that the app is damaged, contains malware or will damage your computer. Then don’t open it. Move it to the Trash and tell us.
 
 ### Do I need an account?
 
 ::also login sign register hugging face password free cost price
 
-No. You need a Hugging Face account only for cloud models. The app can’t download a model whose publisher has to approve you first, even with an account.
+No. You need a Hugging Face account only for cloud models, and an account at a search company only if you add its search service. The app can’t download a model whose publisher has to approve you first, even with an account.
 
 ### The app says “No model chosen”
 
@@ -118,6 +120,8 @@ Does it say that the model needs more than your Mac can give? Then closing apps 
 
 Voice chat, tasks in Mac apps and legal cases always need as much as a very long chat: about 6 GB with Qwen3 1.7B, 9 GB with Qwen3-VL 4B and 11 GB with Qwen3 8B. That is the memory only. It doesn’t mean that these models can do tasks in Mac apps. If the app can’t work out what a model needs, it asks for 25 GB.
 
+A task that DENBOX does alone needs more than a chat of normal length: about 5 GB free with Qwen3 1.7B, 8 GB with Qwen3-VL 4B and 9 GB with Qwen3 8B.
+
 ### An answer never finishes
 
 ::also stuck hang frozen freeze endless forever stop engine restart no answer nothing happens
@@ -137,13 +141,27 @@ AI models make mistakes, and they sound sure of themselves when they do. Ask aga
 
 ::also pdf file long pages cut missing attachment attach knowledge
 
-The app gives the model up to 18,000 characters of each attached document, and the answer says so. For a long document, add it in **Preferences**, then **Knowledge**, and ask your questions there.
+The app gives the model up to 18,000 characters of each attached document and tells the model what was left out. The answer may not say so. For a long document, add it in **Preferences**, then **Knowledge**, and ask your questions there.
 
 ### Voice, video or pictures don’t work
 
 ::also microphone speak talk image audio sound recording transcribe engine
 
 This download has no engine for them, and the app tells you so. Voice chat and making pictures are not possible with it. It also can’t read videos or recordings, because that needs a decoder the app doesn’t contain. Pictures you attach are not affected.
+
+### DENBOX does it alone: what can it do?
+
+::also agent task autonomous by itself work web search tavily brave searxng problem solving research wrong false sources key
+
+It is a developer preview. In the menu of the agent beside the message box, choose **DENBOX does it alone** and write what you want done. DENBOX looks things up on the web, reads files you attach, calculates, writes new files and shows the result with its sources. [Step by step](page:tour#let-it-work-through-a-task)
+
+**Don’t count on it to solve a problem by itself.** It can be wrong. In our tests with Qwen3-VL 4B, on made-up tasks and websites, it was right about half to two thirds of the time. It is not clearly better at reasoning than that small model alone, and it does not reliably notice false information on pages. Compare each source with what the answer says, and check what matters.
+
+- **It finds too little on the web?** Without a search service that you set up, it searches only Wikipedia and Crossref, and reads pages whose address you write into the task. You can add a service in **Preferences**, then **Privacy**. [What goes where](page:privacy#a-task-that-denbox-does-alone)
+- **It says that your model can’t do this?** It needs a model that the app runs itself on your Mac and that passed the app’s test for tools.
+- **You said no to something?** That stays asked about: the words of a declined search, the link and the file. If you forbid something in the text of the task, use plain words in English or German, such as “do not open”. A file in the folder of the task can be read all the same, so take it out first. A synonym or a translation of a declined word is not always recognized, so read each question.
+- **You gave it a long file?** The AI model gets only parts of it, about 8,000 characters chosen by the words of your task. The result says so. Of long web pages it gets parts too.
+- **You want to keep its files?** They are not in a backup, and they leave the chat when a backup is restored. Copy them to another place.
 
 ### It can’t press anything in another app
 
@@ -167,7 +185,7 @@ You don’t need any of them for chatting or for documents. [What each permissio
 
 ::also halt cancel abort emergency keyboard shortcut agent click slider
 
-Press **Stop** in the chat. In a task in Mac apps, Control-Option-Command-period also works from any app. In a task on the web, press Stop Agent in the browser window, or Command-period while that window is in front. The app begins no further step.
+Press **Stop** in the chat. In a task in Mac apps, Control-Option-Command-period also works from any app. In a task on the web, press Stop Agent in the browser window, or Command-period while that window is in front. In a task that DENBOX does alone, press **Stop**, or **Pause** to hold the next step. The app begins no further step.
 
 **Control-Option-Command-period depends on your keyboard.** It works where an English or German keyboard has the period. On French, Belgian, Turkish Q and Dvorak keyboards that key has another sign. Use the **Stop** button there. You find it in the chat and in the blue bar.
 
@@ -211,6 +229,8 @@ Open **Preferences**, then **Diagnostics**, and run the check. You can save a re
 
 The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
 
+Documents that you added to Knowledge or to a legal case before 0.18.1 are not read again, and adding the same file again changes nothing. To have them read as this version reads them, remove them and add them again. Removing a document from a case also deletes the saved results of that case, and the document gets a new number when you add it again. An assistant that was limited to a Knowledge document has to be given it again. Saved case analyses are not made again by themselves.
+
 macOS will probably block the new copy again, because Apple has not checked it either. Press **Open Anyway** as you did the first time. [All steps](page:downloads#install-on-a-mac)
 
 ### Can I rely on reports and drafts from a legal case?
@@ -227,15 +247,25 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 ### I still have an older version
 
-::also 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+::also 0.17.1 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.17.1 fixes security problems of all versions before it. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.18.1 corrects faults of earlier versions, and it includes the security corrections of 0.17.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 
 0.16.0 to 0.16.4 can’t be downloaded any more.
+
+**You have 0.17.1 or any version before it?**
+
+1. Did you read a legal-case or Knowledge document with **Read file or transcribe**? That chat is not marked, also after the update. If you asked a cloud model, Ollama or LM Studio in it, the text could be given to that model. Start a new chat before you ask a cloud model or another program about such things.
+2. Did you trust a folder on the **Code** page that came from someone else as a copy or an archive? Looking at a change or an earlier commit there could run a program you had not agreed to. If you don’t trust where the folder came from, get a fresh copy of the project.
+3. Did you write about online research in a legal case? It could be switched on although you did not give that command. Look whether it is on for your cases.
+4. Did you use online research in a legal case? A name from its papers that also stands in a mail or web address there could go out with a search, to the public law websites that the app asks. What was sent can’t be called back. 0.18.1 leaves such names out.
+5. Did you attach a legal-case or Knowledge document to an ordinary chat, and later delete that message, remove the document from the case or from Knowledge, or export and import the chat? If you asked a cloud model, Ollama or LM Studio in it afterwards, later answers that repeat the document could be given to that model. Such a chat is not marked, also after the update. Start a new chat before you ask a cloud model or another program about such things.
+6. Did you choose **Delete permanently** or **Empty Trash**, and rely on the words that everything is erased from this Mac? Backups that you made, and data that an earlier restore set aside, can still hold such chats. The update doesn’t delete these copies. Delete backups you no longer want. Remove what was set aside in **Preferences**, then **Privacy**, with **Remove data from this Mac…**.
+7. Did you connect a tool that sends or changes something, and a call to it got no answer? The report said that the call had failed, although it may have been done. If it mattered, look at the service itself before you repeat it.
 
 **You have any version before 0.17.1?**
 
@@ -266,7 +296,7 @@ These are only for people who had version 0.16.0:
 2. Did you use a cloud model in a chat that had a legal case, Knowledge, files, spoken words or a report of the agent in it? Then read [the notice about cloud models](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-m265-3jxg-w9wc). What was sent can’t be called back.
 3. Did you use **Remove data from this Mac…**? Some things stayed behind. Do it once more in the new version.
 
-**You can’t update yet?** Until then, approve no commands in projects from others, and don’t pull or push there. Connect no program that you don’t fully trust. Restore only backups that you made yourself. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
+**You can’t update yet?** Until then, trust no folder on the **Code** page that came from someone else, approve no commands in projects from others, and don’t pull or push there. Connect no program that you don’t fully trust. Restore only backups that you made yourself. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
 
 If you know someone else with 0.16.0 or 0.16.1, please tell them.
 
@@ -274,13 +304,13 @@ If you know someone else with 0.16.0 or 0.16.1, please tell them.
 
 ::also save copy export move another transfer
 
-Open **Preferences**, then **General**, and choose **Back up chats, files and cases…**. You get one file. Models, passwords, tokens, plugins and the private folders of connections are not in it. For a move to another Mac, keep your plugin folders and add them there again. The backup can be read by anyone who has the file, so keep it in a safe place.
+Open **Preferences**, then **General**, and choose **Back up chats, files and cases…**. You get one file. Models, passwords, tokens, plugins and the private folders of connections are not in it. The files of a task that DENBOX did alone are not in it either, so save what you still need. For a move to another Mac, keep your plugin folders and add them there again. The backup can be read by anyone who has the file, so keep it in a safe place.
 
 ### How do I restore it?
 
 ::also restore backup recover recovery bring back import
 
-In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups. Connections, plugins, scheduled tasks, cloud answers and some other things are off afterwards, until you switch them on again. On another Mac, plugins stay blocked until you add them again.
+In the same place, choose **Restore from a backup…**. The app checks every file first. What you have now is not deleted. It moves to a folder called Backups. The files of tasks that DENBOX did alone leave their chats, so copy what you want to keep first. Connections, plugins, scheduled tasks, cloud answers and some other things are off afterwards, until you switch them on again. On another Mac, plugins stay blocked until you add them again.
 
 Restore only backups that you made yourself. A backup from someone else also brings their notes and the instructions of their chats, and from then on these work like your own.
 

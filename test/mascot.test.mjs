@@ -36,7 +36,7 @@ test('both versions have the same pages, words and links apart from his own', { 
   const marked = Object.values(full.given.notices.news).flat().flatMap((p) => p.changes).filter((c) => c.mascot).map((c) => c.text);
   for (const f of pages(full).filter((x) => x !== 'style/index.html')) {
     const [a, b] = [full, plain].map((v) => own(/<body[^]*/.exec(v.files[f])[0]).split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
-    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'index.html' && ['Pause', 'Stop talking', 'Sounds on'].includes(s)) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s)) || (f === 'versions/index.html' && marked.includes(s))), `${f}: ${only.join(' | ')}`);
+    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'index.html' && ['Pause', 'Stop talking', 'Sounds on', 'Still pictures only'].includes(s)) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s)) || (f === 'versions/index.html' && marked.includes(s))), `${f}: ${only.join(' | ')}`);
     const links = (v) => [...own(v.files[f]).matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
   }
 });

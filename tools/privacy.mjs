@@ -9,6 +9,8 @@ export const SERVERS = {
   'huggingface.co': 'Hugging Face', 'router.huggingface.co': 'the provider you picked', 'en.wikipedia.org': 'Wikipedia', 'api.crossref.org': 'Crossref',
   'doi.org': 'Crossref', // only as a link in the result of a search
   'www.ecfr.gov': 'eCFR', 'www.federalregister.gov': 'Federal Register',
+  'api.tavily.com': 'Tavily', 'api.search.brave.com': 'Brave', // the search services that somebody may add for a task that works by itself
+  'www.tavily.com': 'Tavily', 'api-dashboard.search.brave.com': 'Brave', 'foundation.wikimedia.org': 'Wikipedia', 'www.crossref.org': 'Crossref', // their terms, only as links in the app
 };
 
 export function gaps(code, page) {

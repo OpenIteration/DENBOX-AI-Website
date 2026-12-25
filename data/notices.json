@@ -1,6 +1,34 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.18.1": [
+      { "title": "What is new", "changes": [
+        { "text": "DENBOX does it alone, a developer preview: you write what you want done, and DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "You write what you want done. DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources." }] },
+        { "text": "Before the first step that leaves your Mac, writes a file or runs a program, one card says what the task may do and who gets your search words.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "Before the first step that leaves your Mac, writes a file or runs a program, one card says what it may do and who gets your search words." }] },
+        { "text": "It can be wrong. In tests with Qwen3-VL 4B on made-up tasks and websites it was right about half to two thirds of the time.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "**It can be wrong.** In our tests with the small model it was right about half to two thirds of the time" }, { "file": "docs/AGENT.md", "says": "**Measured** with Qwen3-VL-4B on made-up tasks and websites" }] },
+        { "text": "It is not clearly better at reasoning than that small model alone. Don’t count on it to solve a problem by itself.", "evidence": [{ "file": "docs/AGENT.md", "says": "It does not make the model cleverer" }, { "file": "docs/AGENT.md", "says": "nobody should rely on it to solve problems alone" }] },
+        { "text": "It does not reliably notice false information on pages. Compare each source with what the answer says.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "**It does not reliably notice false information on pages.** Compare each source with what the answer says." }] },
+        { "text": "What you say no to in such a task stays asked about. A synonym or a translation of a declined word is not always recognized, so read each question.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "What you say no to stays asked about: the words of a declined search, the link and the file" }, { "file": "docs/RELEASE-0.18.1.md", "says": "A synonym or a translation of a declined word is not always recognised, so read each question." }] },
+        { "text": "A whole legal case can be deleted, under “Documents” in the case.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "A whole legal case can be deleted, under “Documents” in the case." }] }
+      ] },
+      { "title": "What was corrected", "changes": [
+        { "text": "0.18.1 corrects faults of 0.17.1 and earlier, security faults among them. Please update.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "Many faults of 0.17.1 are also corrected. If you use 0.17.1 or older, please update." }, { "file": "SECURITY.md", "says": "## Corrected in 0.18.1 These problems are in 0.17.1 and earlier. Please update." }] },
+        { "text": "Did you trust a folder on the Code page that came from somebody else as a copy or an archive? Looking at a change or an earlier commit there could run a program you had not agreed to. If you don’t trust where the folder came from, get a fresh copy of the project.", "evidence": [{ "file": "SECURITY.md", "says": "Looking at a change or an earlier commit there could run a program you had not agreed to." }, { "file": "SECURITY.md", "says": "If you do not trust where the folder came from, get a fresh copy of the project." }] },
+        { "text": "Did you write about online research in a legal case? It could be switched on although you did not give that command. Look whether it is on for your cases.", "evidence": [{ "file": "SECURITY.md", "says": "It could be switched on although you did not give that command. Look whether it is on for your cases." }] },
+        { "text": "Did you use online research in a legal case? A name from its papers that also stands in a mail or web address there could go out with a search, to the public law websites that the app asks. What was sent can’t be called back. 0.18.1 leaves such names out.", "evidence": [{ "file": "SECURITY.md", "says": "you used online research in a case, and a name in its papers also stands in a mail or web address there." }, { "file": "SECURITY.md", "says": "The name could go out with a search, to the public law websites that DENBOX AI asks. What was sent cannot be called back; the update leaves such names out." }] },
+        {"text": "Did you attach a legal-case or Knowledge document to an ordinary chat, and later delete that message, remove the document from the case or from Knowledge, or export and import the chat? If you asked a cloud model, Ollama or LM Studio in it afterwards, later answers that repeat the document could be given to that model. Such a chat is not marked, also after the update. Start a new chat before you ask a cloud model or another program about such things.", "evidence": [{"file": "SECURITY.md", "says": "you attached such a document to an ordinary chat, then deleted that message, removed the document from the case or from Knowledge, or exported and imported the chat, and asked a cloud model, Ollama or LM Studio in that chat afterwards."}, {"file": "SECURITY.md", "says": "Later answers that repeat the document could be given to it. Chats where this was done before the update are not marked: start a new chat before you ask such a model about these things."}]},
+        { "text": "Did you choose “Delete permanently” or “Empty Trash”, and rely on the words that everything is erased from this Mac? Backups that you made, and data that an earlier restore set aside, can still hold such chats. The update doesn’t delete these copies. Delete backups you no longer want. Remove what was set aside in Preferences, then Privacy, with “Remove data from this Mac…”.", "evidence": [{ "file": "SECURITY.md", "says": "you chose “Delete permanently” or “Empty Trash” and relied on the words that everything is erased from this Mac. Backups that you made, and data that an earlier restore set aside, can still hold such chats." }, { "file": "SECURITY.md", "says": "the update does not delete these copies. Delete backups you no longer want, and remove what was set aside with Preferences → Privacy → **Remove data from this Mac…**" }] },
+        { "text": "Did you connect a tool that sends or changes something, and a call to it got no answer? The report said that the call had failed, although it may have been done. If it mattered, look at the service itself before you repeat it.", "evidence": [{ "file": "SECURITY.md", "says": "a tool that sends or changes something was called, and no answer came. The report said that the call had failed, although it may have been done. If it mattered, look at the service itself before you repeat it." }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "Your chats, files, models and settings stay as they are." }, { "file": "docs/RELEASE-0.18.1.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "Documents that you added to Knowledge or to a legal case before 0.18.1 are not read again, and adding the same file again changes nothing. To have them read as this version reads them, remove them and add them again. Removing a document from a case also deletes the saved results of that case, and the document gets a new number when you add it again. Saved case analyses are not made again by themselves.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "Removing a document from a case also deletes the saved results of that case, and the document gets a new number when it is added again" }, { "file": "docs/RELEASE-0.18.1.md", "says": "Documents that you added to Knowledge or to a legal case before this version are not read again, and adding the same file again changes nothing. To have them read as this version reads them, remove them and add them again" }, { "file": "docs/RELEASE-0.18.1.md", "says": "Saved case analyses are not made again by themselves." }] },
+        { "text": "Did you read a legal-case or Knowledge document with “Read file or transcribe” before this version? That chat is not marked. Start a new chat before you ask a cloud model or another program about such things.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "A chat in which you read a legal-case or Knowledge document with \"Read file or transcribe\" before this version is not marked. Start a new chat before you ask a cloud model or another program about such things." }, { "file": "SECURITY.md", "says": "The text could be given to it. Chats made before the update are not marked: start a new chat before you ask such a model about these things." }] },
+        { "text": "The files of a task that DENBOX did alone are not in a backup, and leave the chat when a backup is restored. Copy what you want to keep. In 0.17.1 such a task stands without its files, and deleting its chat there deletes them.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "The files of a task are not in a backup, and leave the chat when a backup is restored. Copy what you want to keep." }, { "file": "docs/RELEASE-0.18.1.md", "says": "In 0.17.1 a task that DENBOX did alone stands as work “In Mac apps”, without its files, and deleting the chat there deletes them: copy the files elsewhere first." }] },
+        { "text": "There was no release 0.18.0. Its tag is public, but the release was stopped before any download of it was published.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "There was no release 0.18.0: its tag is public, but the release was stopped before any download of it was published." }] },
+        { "text": "Do you come from 0.16? Then read what to know before you update to 0.17.0 as well. It stands below. After the update there can be things to look through. The Help page names them for each version.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "From 0.16: read also \"If you update\" in the notes of 0.17.0" }, { "file": "docs/RELEASE-0.18.1.md", "says": "Who is affected by the faults of earlier versions, and what to do, version by version" }] }
+      ] }
+    ],
     "v0.17.1": [
       { "title": "What was corrected", "changes": [
         { "text": "0.17.1 fixes security problems of all versions before it. Please update.", "evidence": [{ "file": "docs/RELEASE-0.17.1.md", "says": "**A correction of 0.17.0. If you use 0.17.0 or 0.16, please update.**" }, { "file": "SECURITY.md", "says": "These problems are in 0.17.0 and earlier. Please update." }] },
@@ -114,19 +142,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.17.1", "text": "0.17.1 fixes security problems of all versions before it. Please update." },
+  "fix": { "by": "v0.18.1", "text": "0.18.1 corrects faults of earlier versions and includes the security corrections of 0.17.1. Please update." },
   "replaced": {
-    "v0.17.0": { "by": "v0.17.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.17.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.17.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.18.1", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.18.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.18.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.18.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.17.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.18.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.17.1",
+      "by": "v0.18.1",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -134,7 +163,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.17.1",
+      "by": "v0.18.1",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

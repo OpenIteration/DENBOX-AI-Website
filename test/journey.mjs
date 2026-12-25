@@ -1,5 +1,6 @@
 // The way of a visitor from the home page to the download, in Chromium and WebKit: once with real key presses, once by touch on a phone.
 //   node tools/stage.mjs && WEB_TOOLS=<folder with playwright> node test/journey.mjs [build/site]
+// ENGINES=firefox,edge takes other browsers, see test/engines.mjs.
 // Small enough for every pull request. It runs on Linux and on a Mac. Nothing is downloaded: it stops at the button.
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -7,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { readSite } from '../tools/lib/address.mjs';
 import { megabytes } from '../tools/lib/text.mjs';
 import { serve } from '../tools/preview.mjs';
+import { engines } from './engines.mjs';
 
 const playwright = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : new URL('tools/x.js', import.meta.url))('playwright');
 const site = readSite(), server = await serve(process.argv[2] ?? 'build/site'), origin = `http://127.0.0.1:${server.address().port}`, home = origin + site.base;
@@ -15,8 +17,8 @@ const file = new RegExp(`^https://github\\.com/OpenIteration/DENBOX-AI/releases/
 let passed = 0, failed = 0;
 const is = (ok, what, seen = '') => { if (ok) passed++; else { failed++; console.log(`  FAIL ${what}${seen ? `: ${seen}` : ''}`); } };
 
-for (const engine of ['chromium', 'webkit']) {
-  const browser = await playwright[engine].launch(engine === 'chromium' && process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {});
+for (const [engine, type, launch] of engines(playwright, process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {})) {
+  const browser = await type.launch(launch);
   const open = async (options) => {
     const context = await browser.newContext(options), page = await context.newPage(), wrong = [];
     page.setDefaultTimeout(10_000); page.on('pageerror', (e) => wrong.push(String(e)));
@@ -39,7 +41,7 @@ for (const engine of ['chromium', 'webkit']) {
     await skip(); await next('Get DENBOX AI'); await next('Check your Mac first'); await enter('compatibility/');
     await skip(); await next('see which models fit', 12); await enter('fit/');
     await skip(); await next('memory'); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('36 GB');
-    await next('model'); await page.keyboard.type('Llama'); const verdict = (s) => page.waitForFunction((v) => document.querySelector('.verdict').textContent === v, s).then(() => true, () => false);
+    await next('ceiling'); await next('model'); await page.keyboard.type('Llama'); const verdict = (s) => page.waitForFunction((v) => document.querySelector('.verdict').textContent === v, s).then(() => true, () => false);
     is(await verdict('Doesn’t fit'), `${engine} keyboard: a large model doesn’t fit`, await page.innerText('.verdict'));
     await next('bits'); await next('context'); await next('Use Qwen3 8B'); await page.keyboard.press('Space');
     is(await verdict('Fits') && await at() === 'model', `${engine} keyboard: the suggestion fits, and the focus is on the changed field`, await at());
@@ -49,7 +51,8 @@ for (const engine of ['chromium', 'webkit']) {
     await download(page, 'keyboard'); is(!wrong.length, `${engine} keyboard: no error, nothing missing, no other website`, wrong.join(' | ').slice(0, 300)); await context.close();
   }
   { // Touch
-    const { context, page, wrong } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    // Firefox has touch but no phone mode, and refuses to be asked for one.
+    const { context, page, wrong } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, ...engine === 'firefox' ? {} : { isMobile: true } });
     const tap = async (s, to) => { await page.locator(s).first().tap(); if (to) await page.waitForURL((u) => u.pathname === `${site.base}${to}`).catch(() => {}); if (to) is(new URL(page.url()).pathname === `${site.base}${to}`, `${engine} touch: opens /${to}`, page.url()); };
     await tap('header summary, header button'); await tap('header nav a:has-text("Models")', 'models/'); await tap('main a.button:has-text("Will it run")', 'fit/');
     await page.fill('[name=memory]', '36'); await page.selectOption('[name=model]', { label: await page.locator('[name=model] option', { hasText: 'Llama' }).first().innerText() }); await tap('#change button');

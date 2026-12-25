@@ -41,7 +41,7 @@ The build stops if a file is missing, too large, of another kind, or carries not
 - On a weak device the still picture stays: with less than 4 GB of memory or fewer than 4 processor cores, as far as the browser says so. And after his first 3 seconds the page counts: if he drew less than 15 pictures a second, he goes and the still picture comes back.
 - "Sounds on" stands beside the other buttons, if `alive` names a file with sounds. They are loaded by that press and never before. Only what a person causes makes a sound.
 - "Pause" and "Stop talking" stand below the picture from the start. Pause holds him and draws nothing more. Both last until the page is left, because nothing is stored.
-- His sentences have a place of their own, two rows high, where neither text nor buttons are. They are hidden from screen readers, like the drawing, because a sentence that comes by itself would interrupt people who listen to the page. The picture keeps its description.
+- His sentences have a place of their own, two rows high and higher with larger letters, where neither text nor buttons are. They are hidden from screen readers, like the drawing, because a sentence that comes by itself would interrupt people who listen to the page. The picture keeps its description.
 - "Watch Denbo unfold" lets him do it himself while he moves. If he is paused or not there, the rendered pictures play as before.
 - He rests when he is out of sight or the tab is in the background, and goes on afterwards unless somebody paused him. If the browser takes his drawing away meanwhile, the still picture is there at once, and he comes back when somebody looks. After the fifth time the still picture stays.
 - The film starts without sound and with captions. The sound of the unfolding is off until somebody turns it on, and off again on the next visit, because nothing is stored.
@@ -54,7 +54,7 @@ When he hops on a wide window, the tips of his fins fade out for a moment at the
 
 ## The mascot in 3D
 
-A chapter of the tour shows a drawing of the mascot with one fin in full color. If `figure` is filled, a button "Show in 3D" stands beside it. It opens a stage below the line of the chapter: 420 px high, at most 60 % of the window, as wide as the text. The drawing and the button stay where they are, only the text below makes room. He stands on the floor, unfolds once, rises, and then stands still. "Back to the drawing" closes the stage.
+The chapters of the tour show the mascot unfolding in three still drawings: a closed cube, half open with all three fins partly out, and hovering as he looks when he waits for an approval. Where fins show, the one of the chapter is in full color. They are made at build time from the two drawings in `design/` (`pointing()` in `tools/lib/design.mjs`), need no script and don't move. If `figure` is filled, a button "Show in 3D" stands beside it. It opens a stage below the line of the chapter: 420 px high, at most 60 % of the window, as wide as the text. The drawing and the button stay where they are, only the text below makes room. He stands on the floor, unfolds once, rises, and then stands still. "Back to the drawing" closes the stage.
 
 Two sliders move him, "Fold and unfold" and "Turn", both also with the arrow keys. He can be turned by hand too, all the way round. He stops when the hand stops. A finger that goes up or down on him scrolls the page as everywhere else.
 
@@ -78,9 +78,9 @@ Glass is drawn as a solid surface, so leave a pane in front of the eye out. The 
 
 | State | Still picture | 3D |
 | --- | --- | --- |
-| Cube, folded | Second picture on the home page | Slider at the left end |
+| Cube, folded | Second picture on the home page, first chapter of the tour | Slider at the left end |
 | Unfolding | "Watch Denbo unfold" on the home page | Plays once after the button, or by the slider |
-| Hovering, unfolded | First picture on the home page, drawings of the tour | Slider at the right end |
+| Hovering, unfolded | First picture on the home page, third chapter of the tour | Slider at the right end |
 
 ## Trying it
 
@@ -92,6 +92,7 @@ node tools/check.mjs build/fixture --media test/media
 WEB_TOOLS=/path/to/tools node test/places.mjs       # Chrome and WebKit, made-up files
 WEB_TOOLS=/path/to/tools node test/figure.mjs       # Chrome and WebKit, the real model
 WEB_TOOLS=/path/to/tools node test/alive.mjs        # Chrome and WebKit, the living mascot. --media test/media takes the stand-in
+WEB_TOOLS=/path/to/tools node test/large.mjs        # the same browsers, narrow screens with letters up to twice as large: picture, words and buttons keep apart. Needs a staged site
 ```
 
 The normal check refuses a website with these files, so they can't be published by mistake.
@@ -106,4 +107,4 @@ The normal check refuses a website with these files, so they can't be published 
 - **Out of sight.** The motion ends on the still picture and its sound stops. The film plays on, so that its text can be read meanwhile.
 - **The simple view** begins with Reduce Motion or when the browser says that data should be saved. Then there is no player, no 3D button and no motion. The still pictures, every chapter of the tour and the text of the film are there. "Show the film", with its size, brings the player for whoever wants it. It still doesn't start by itself.
 
-Safari and Firefox don't tell websites that somebody wants to save data. There, only Reduce Motion begins the simple view.
+Safari and Firefox don't tell websites that somebody wants to save data. For them, and for anybody, the home page has a button **Still pictures only**. It begins the simple view on that page and adds `?still` to its address, so that a reload or a bookmark of that address keeps it, and then nothing of the living mascot is loaded at all. **Allow movement** takes it back. Nothing is stored, so the header's link home and a new visit start without it. Pressed after the page has loaded, it can't take back what had already arrived.

@@ -10,12 +10,13 @@ export const range = (low, high) => high === null ? `${one(low)} GB or more` : `
 export function calculator(catalog, link) {
   // Everything the arithmetic needs of a model, and what the page says about it.
   const entry = (m) => ({ name: m.name, format: m.format, quantization: m.quantization, weightBytes: m.weightBytes, downloadBytes: m.downloadBytes, architecture: { ...m.architecture, source: undefined }, capabilities: m.capabilities, denbox: { state: m.denbox.state, text: m.denbox.text } });
-  const field = (name, label, hint, more = '') => `<label>${label}<input name="${name}" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" aria-describedby="hint-${name}"${more}></label><p class="wrong" id="wrong-${name}" hidden>Type digits only, for example 16.</p><p class="hint" id="hint-${name}">${hint}</p>`;
+  const field = (name, label, hint, more = '', wrong = 'Type digits only, for example 16.') => `<label>${label}<input name="${name}" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" aria-describedby="hint-${name}"${more}></label><p class="wrong" id="wrong-${name}" hidden>${wrong}</p><p class="hint" id="hint-${name}">${hint}</p>`;
   const radio = (name, value, label, on) => `<label><input type="radio" name="${name}" value="${value}"${on ? ' checked' : ''}>${label}</label>`;
   const part = (id, label) => `<tr id="part-${id}"><th scope="row">${label}</th><td></td></tr>`;
   return `<section class="calculator" id="calculator" aria-label="Calculator" hidden>
 <div class="fields">
 <div>${field('memory', 'Memory of your Mac, in GB', 'In the Apple menu under About This Mac. This page can’t read it.', ' value="16"')}</div>
+<div>${field('ceiling', 'GPU memory limit, GB (optional)', 'Leave it empty if you haven’t set one.', '', 'Type digits only, for example 20, or leave it empty.')}</div>
 <div><label>Model<select name="model">${catalog.models.map((m) => `<option value="${m.id}" data-model="${escapeHtml(JSON.stringify(entry(m)))}">${escapeHtml(`${m.name}, ${m.format}, ${m.quantization.label}`)}</option>`).join('')}<option value="own">Another model: type its numbers</option></select></label></div>
 <fieldset class="own" id="own" hidden><legend>Numbers of the model</legend>
 <div>${field('files', 'Size of its files, in GB', 'As its page on Hugging Face shows it. If you don’t know it, leave it empty and use the next field.')}</div>

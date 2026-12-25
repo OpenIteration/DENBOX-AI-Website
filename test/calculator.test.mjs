@@ -76,3 +76,19 @@ test('the example about GPU memory: sample numbers, right results, and what the 
   assert.match(html, /<strong>Sample numbers\.<\/strong>/); assert.match(html, /8,192 tokens<\/th><td>17\.0 to 19\.8 GB<\/td><td>Fits<\/td><td>Fits/); assert.match(html, /32,768 tokens<\/th><td>19\.2 to 22\.0 GB<\/td><td>Tight<\/td><td>Fits/);
   for (const s of ['No website can read or change the memory settings of your Mac', 'DENBOX AI can read this limit if you connect it', 'Without the connection it plans with 80%', '::claims perflimiter', 'Before an answer it looks at how much memory is free, not at your limit', 'You don’t need PerfLimiter']) assert.ok(page.includes(s), s);
 });
+test('the optional limit for GPU memory: its field is there, empty, and a suggestion stays within it', () => {
+  assert.match(page, /<label>GPU memory limit, GB \(optional\)<input name="ceiling" inputmode="decimal"[^>]*aria-describedby="hint-ceiling">/); assert.doesNotMatch(/<input name="ceiling"[^>]*>/.exec(page)[0], /value=/);
+  const ask = (ceiling, context) => change({ model: model('qwen3-30b-a3b-4bit'), memory: 48, ceiling, context, others: models });
+  // Without a limit, and with an empty field, a long conversation fits. With 20 GB it has to be shorter.
+  assert.equal(ask(undefined, 32768), null); assert.equal(ask(null, 32768), null); assert.deepEqual(ask(20, 32768), { kind: 'context', context: 8192 });
+  // A typed 0 is zero: nothing can fit, so nothing is offered.
+  assert.equal(ask(0, 8192), null); assert.equal(estimate({ model: model('qwen3-1.7b-4bit'), memory: 48, ceiling: 0 }).verdict, 'over');
+  let limited = 0;
+  for (const m of models) for (const ceiling of [0, 4, 8, 16, 20, 24, 36]) for (const context of [8192, 32768]) {
+    const c = change({ model: m, memory: 48, ceiling, context, others: models }), at = `${m.id}, limit ${ceiling} GB, ${context}`;
+    if (!c) continue;
+    const then = c.kind === 'context' ? m : c.kind === 'bits' ? compressed(m, c.bits) : c.model, e = estimate({ model: then, memory: 48, ceiling, context: c.context ?? context });
+    assert.equal(e.verdict, 'fits', at); assert.ok(e.high <= ceiling, at); limited++;
+  }
+  assert.ok(limited > 20, `${limited}`);
+});

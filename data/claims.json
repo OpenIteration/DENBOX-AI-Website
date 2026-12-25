@@ -2,9 +2,9 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.17.1",
-    "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
-    "checked": "2026-12-24"
+    "tag": "v0.18.1",
+    "commit": "f3531d4e702e637d05a8446f4218c37c15b5c77b",
+    "checked": "2026-12-25"
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
@@ -13,8 +13,8 @@
     "checked": "2026-12-25"
   },
   "states": {
-    "available": "In the public download v0.17.1 for the Mac, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
-    "preview": "In the public download v0.17.1 for the Mac, but only partly tested, or it needs something the download does not contain. Everything about the Windows version v0.1.0 is in this state. The limit is named beside it.",
+    "available": "In the public download v0.18.1 for the Mac, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
+    "preview": "In the public download v0.18.1 for the Mac, but only partly tested, or it needs something the download does not contain. Everything about the Windows version v0.1.0 is in this state. The limit is named beside it.",
     "planned": "Not in any public release. There is no date."
   },
   "claims": {
@@ -146,11 +146,28 @@
         { "file": "tests/test_agent.py" }
       ]
     },
+    "alone": {
+      "state": "preview",
+      "text": "DENBOX does it alone: you write what you want done, and the app looks things up on the web, reads and writes files, calculates and hands over a result with its sources. Before the first step that leaves your Mac, writes a file or runs a program, a card asks for your yes.",
+      "limit": "A developer preview that can be wrong. In tests with Qwen3-VL 4B on made-up tasks and websites it was right about half to two thirds of the time. It is not clearly better at reasoning than that small model alone, and it does not reliably notice false information on pages. Check the result.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.18.1.md", "says": "You write what you want done. DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources." },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "Before the first step that leaves your Mac, writes a file or runs a program, one card says what it may do and who gets your search words." },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "In our tests with the small model it was right about half to two thirds of the time" },
+        { "file": "docs/AGENT.md", "says": "It does not make the model cleverer" },
+        { "file": "docs/AGENT.md", "says": "**Measured** with Qwen3-VL-4B on made-up tasks and websites" },
+        { "file": "docs/AGENT.md", "says": "nobody should rely on it to solve problems alone" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "**It does not reliably notice false information on pages.**" },
+        { "file": "agentworker.py", "says": "SHORT = 20480" },
+        { "file": "tests/test_work.py" }
+      ]
+    },
     "tools": {
       "state": "preview",
       "text": "You can connect tools and add plugins from a folder on your Mac. They start switched off. The coding agent shows what it wants to send to a tool and asks before each call, unless you allowed that tool for the rest of the task.",
-      "limit": "Tried with made-up tools and one public service only. There is no catalog of plugins, and normal chats don’t use connected tools.",
+      "limit": "Tried with made-up tools and one public service only. There is no catalog of plugins, and normal chats don’t use connected tools. If a tool was sent something and gave no answer, the app doesn’t know whether it was done. It says so and asks again before the next call to that tool, also if you allowed it.",
       "evidence": [
+        { "file": "docs/RELEASE-0.18.1.md", "says": "When a connected tool was sent something and gave no answer, the report says that it is not known whether it was done, and the next call to that tool asks you again, also after “always”." },
         { "file": "DENBOX-FEATURES.md", "says": "new tools start off; a tool that changes after review is refused" },
         { "file": "DENBOX-FEATURES.md", "says": "every call is shown in full and approved; a refusal is final for that task" },
         { "file": "DENBOX-FEATURES.md", "says": "One public https server answered with its tool list. No other third-party server was tried" },
@@ -163,9 +180,9 @@
     "computer-use": {
       "state": "preview",
       "text": "For a task you choose, the app can use buttons and text fields in other Mac apps. It asks before it presses or types, and you can pause or stop it.",
-      "limit": "You can allow showing, hiding, sorting and selecting in an app for the rest of a task. Tried on a made-up test app and a few Apple apps only. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only. The common password apps, terminals, browsers and finance apps are blocked, and System Settings too, but the app does not know every such app. When you press Stop, a click that has already begun can still go out.",
+      "limit": "You can allow showing, hiding, sorting and selecting in an app, and typing into empty fields, for the rest of a task. Tried on a made-up test app and a few Apple apps only. None of the models the app recommends is known to manage this: Qwen3-VL 4B failed our test in all 25 rounds, and the other two read text only. The common password apps, terminals, browsers and finance apps are blocked, and System Settings too, but the app does not know every such app. When you press Stop, a click that has already begun can still go out.",
       "evidence": [
-        { "file": "README.md", "says": "optional computer use with explicit approval for each step" },
+        { "file": "README.md", "says": "optional computer use that asks before steps that change something" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A click in the picture of a window that has already begun when you press the Stop button can still go out." },
         { "file": "control.py", "says": "Allow showing, hiding, sorting and selecting in this app for the rest of this task" },
         { "file": "control.py", "says": "The owner approves each app before the agent reads or uses it" },
@@ -256,7 +273,7 @@
       "evidence": [
         { "file": "docs/KNOWN_ISSUES.md", "says": "On a Mac with 8 GB the recommended Qwen3-1.7B-4bit wants about 3.8 GB free for a short question" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "With 16 GB, Qwen3-VL-4B wants about 6.2 GB for a short question" },
-        { "file": "docs/RELEASE-0.17.1.md", "says": "No Mac with 8 or 16 GB was available to us" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "No Mac with 8 or 16 GB was available to us" },
         { "file": "resources.py", "says": "r['free_inactive_bytes']<amount*G" },
         { "file": "tests/test_memory.py" }
       ]
@@ -294,11 +311,11 @@
     "backup": {
       "state": "available",
       "text": "Save your chats, files, cases and knowledge documents in one backup file and restore them later. Every file is checked.",
-      "limit": "Models, passwords, tokens, plugins and the private folders of connections are not in the backup.",
+      "limit": "Models, passwords, tokens, plugins and the private folders of connections are not in the backup. The files of tasks that DENBOX did alone are not in it either.",
       "evidence": [
         { "file": "docs/CHANGELOG.md", "says": "checks every file against that list, shows what the backup holds and asks before anything happens" },
         { "file": "docs/CHANGELOG.md", "says": "passwords and tokens (they stay in the Keychain) are not included" },
-        { "file": "docs/KNOWN_ISSUES.md", "says": "A backup does not hold plugins, the private folders of connections (`tooldata`), agent undo copies, downloaded models or passwords." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "A backup does not hold plugins, the private folders of connections (`tooldata`), agent undo copies, files made by “DENBOX does it alone”, downloaded models or passwords." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "After a restore on another Mac, plugins show as blocked until they are added again." },
         { "file": "tests/test_backup.py" }
       ]
@@ -347,7 +364,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.17.1.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -366,7 +383,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.17.1.md", "says": "**not notarized by Apple**: Apple has not checked it" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -374,15 +391,15 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.17.1.md", "says": "DENBOX AI does not look for new versions by itself" },
-        { "file": "docs/RELEASE-0.17.1.md", "says": "Replacing the app does not touch your data" }
+        { "file": "docs/RELEASE-0.18.1.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
       "state": "available",
       "text": "The download contains no engine for voice chat, speech, recordings, video or making pictures. Those features say that they are not installed. It has no decoder for sound and video either, so it can’t read such files.",
       "evidence": [
-        { "file": "docs/RELEASE-0.17.1.md", "says": "Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download" },
+        { "file": "docs/RELEASE-0.18.1.md", "says": "Voice chat, reading recordings and videos, and making pictures and videos need engines that are not in this download" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "those features say so" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "the app ships no decoder (ffmpeg) and no speech engine. It says so." }
       ]
@@ -396,23 +413,26 @@
     },
     "network": {
       "state": "available",
-      "text": "The app goes online only for things you ask for: a web search, a page you approve, the list of models, a download, a connection you add, a scheduled search, a cloud model you chose, or another AI program you connected. A message sent while the app has no model also starts a download, and the app says so before you send it.",
-      "limit": "Opening the app and typing contact nobody. A download that has begun goes on by itself after a lost connection or a restart, until you press Pause or Cancel.",
+      "text": "The app goes online only for things you ask for: a web search, a page you approve, a task that you let DENBOX do alone, the list of models, a download, a connection you add, a scheduled search, a cloud model you chose, or another AI program you connected. A message sent while the app has no model also starts a download, and the app says so before you send it.",
+      "limit": "Opening the app and typing contact nobody. A download that has begun goes on by itself after a lost connection or a restart, until you press Pause or Cancel. In a partial clone, which is a copy of a code project that left some files on the server, opening a commit or switching branch can also request the missing files there.",
       "evidence": [
+        { "file": "docs/DATA_PATHS.md", "says": "In a partial clone (a copy that left some files on the server), opening a commit or switching branch can also request the missing files." },
         { "file": "README.md", "says": "Nothing is sent anywhere unless you ask for it: a web search, a page you approve, a model download, a cloud model you chose, or another AI program you connected" },
         { "file": "docs/DATA_PATHS.md", "says": "Also a message that is sent while no model can answer: the line above the message box says before that this starts the download, with model, size and place" },
         { "file": "docs/DATA_PATHS.md", "says": "A download begun this way or on the first screen goes on by itself after a lost connection and after a restart, until Pause or Cancel" },
         { "file": "docs/ONBOARDING.md", "says": "Opening the app and typing ask nobody and download nothing." },
         { "file": "studio.html", "says": "A search sends only its words, to Wikipedia and Crossref, and a page request sends only its address" },
-        { "file": "research.py", "says": "https://api.crossref.org/works" }
+        { "file": "research.py", "says": "https://api.crossref.org/works" },
+        { "file": "studio.html", "says": "A task that DENBOX does alone searches and reads public web pages after your yes on its card" }
       ]
     },
     "keychain": {
       "state": "available",
-      "text": "Passwords and access tokens you save are kept in the macOS Keychain.",
+      "text": "Passwords, access tokens and the key of a search service that you save are kept in the macOS Keychain.",
       "evidence": [
         { "file": "SECURITY.md", "says": "Tokens are kept in the macOS Keychain" },
-        { "file": "docs/PERMISSIONS.md", "says": "Passwords for your connections" }
+        { "file": "docs/PERMISSIONS.md", "says": "Passwords for your connections" },
+        { "file": "docs/AGENT.md", "says": "The key lies in the Keychain." }
       ]
     },
     "no-full-disk": {

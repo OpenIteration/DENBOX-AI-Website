@@ -1,7 +1,7 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: windows-data local-chat network first-message cloud not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: windows-data local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
@@ -23,12 +23,14 @@ Other people who can use your user account on this Mac can also read the folder.
 | Send a message while the app has no model | Hugging Face | A request for the files of one model. The line above the message box names it before you send. Nothing of your message goes there |
 | Open the list of models, search it, or download a model | Hugging Face | Your search words, or a request for the model’s files |
 | Ask for a web search | Wikipedia and Crossref | The words you search for |
+| Say yes to a task that DENBOX does alone | Wikipedia, Crossref, a search service that you added, and the websites whose pages it reads | [The search words and page addresses of the task](#a-task-that-denbox-does-alone) |
 | Approve a web page | That website | The address of the page |
 | Schedule a web search | Wikipedia and Crossref | The words, each time it runs |
 | Let the app work on a website | That website, and whatever its pages load | What you approve there. The window opens without your sign-ins |
 | Look up a US regulation in a legal case | eCFR and the Federal Register | The number of the regulation, or your search words. This is off until you switch it on for the case. The app stops a search with names or places that it found in the documents of the case. It can miss some, so don’t type names, birth dates, file numbers or phone numbers into such a search |
 | Let the coding agent use a tool you connected | The service you chose | What the agent sends. You see it before each call, unless you allowed that tool for the rest of the task |
 | Use Pull or Push in a code project | The server of that project | Your code changes |
+| Open a commit or switch branch in a partial clone, which is a copy that left some files on the server | The server of that project | A request for the missing files |
 | Agree to send a message to a cloud model | Hugging Face and the provider you picked | What the app shows you before, see below |
 | Connect Ollama or LM Studio, and let one of its models answer | That program, at the address you entered | The same text as for a cloud model. The settings of that program decide what it keeps or passes on, also when it runs on this Mac. If the address is not on this Mac, the app shows you the text each time and asks |
 
@@ -38,11 +40,22 @@ Each of these services sees your internet address, as every website does. If you
 
 **Did a model make a page for you in a chat, with version 0.16.0 or 0.16.1?** Such a page could send out what was written in it or typed into it. [What to do](page:help#i-still-have-an-older-version)
 
+## A task that DENBOX does alone
+
+This is a developer preview. Before the first step that leaves your Mac, writes a file or runs a program, a card says what the task may do and who gets your search words. After your yes, search words and page addresses usually go out without a further question. The AI model writes the search words. They can say more than you typed, and can repeat names or other private things that you wrote into the task. So leave out of a task what must not reach a search company.
+
+- It searches Wikipedia and Crossref. You can add one search service of your own under **Preferences**, then **Privacy**, **Web search**: Tavily, Brave Search or your own SearXNG. For Tavily and Brave you need an account with the company, and its terms apply. Brave also asks for a payment card and can charge it. Tavily may keep the search words and use them to train AI models. Brave keeps them for up to 90 days with your account. Whoever runs a SearXNG sees them, and it passes them on to other search engines. We have not tried these three with the real services yet.
+- It reads public web pages. Those websites see your internet address.
+- It asks again before it opens a link on a page, or an address that you wrote, if it looks as if it did something, for example to order or delete. A result of a search is asked about for this only if its address also hands something over. The app goes by the look of the address. A page can do something when it is only opened, and then nobody may be asked.
+- Once the task has read one of your files or run a program, it also asks before a search with words that you did not type and before it follows a link on a page.
+- What you say no to stays asked about: the words of a declined search, the link and the file. What you forbid in the text of the task is asked about too, if you use a common English or German wording such as “do not open”. Forbidding a file there does not keep the task from reading it when it lies in the folder of the task, so take it out first. A synonym or a translation of a declined word is not always recognized, so read each question.
+- Legal cases and temporary chats don’t start such a task. A chat with such a task is not sent to a cloud model or another program.
+
 ## Cloud models
 
 Cloud models are off at first. To use one, you have to tick a consent box, add your own Hugging Face access token and pick a model.
 
-**The app asks before each answer.** It shows you the exact text, the model and the provider. Nothing is sent before you press **Send to the cloud**. The text can hold:
+**The app asks before each answer of the cloud model.** It shows you the exact text, the model and the provider. Nothing is sent before you press **Send to the cloud**. A sum or a web search that you ask for in such a chat is done by the app itself, without this question. The text can hold:
 
 - your message
 - up to eight earlier messages of the same chat, with the text of their files and their answers, also those of the model on your Mac
@@ -58,6 +71,8 @@ The provider’s own privacy rules apply, and it may charge you.
 
 **The app can’t recognize everything.** Read the text before you agree, also the parts that are folded. Private text that you typed or pasted yourself is in it, and so is a note you saved from a private answer. If you want to be sure, use a new chat for a cloud model.
 
+**Did you read a legal-case or Knowledge document with “Read file or transcribe” before version 0.18.1?** That chat is not marked. Start a new chat before you ask a cloud model or another program about such things. The same goes for a chat to which such a document was attached and then deleted.
+
 **Did you use a cloud model with version 0.16.0?** That version could send more, also from legal cases and from your documents. [What to do](page:help#i-still-have-an-older-version)
 
 **Notes you saved are part of it.** Open **Preferences**, then **Memory**. Clear the box next to a note with private content, or delete the note, before you use a cloud model. A note that belongs to one project is used only in the chats of that project, and a temporary chat uses no notes at all.
@@ -68,7 +83,7 @@ The app never switches to the cloud by itself.
 
 ## Passwords and tokens
 
-They are kept in the macOS Keychain, not in the app’s own files. They are not part of a backup.
+They are kept in the macOS Keychain, not in the app’s own files. The key of a search service that you add is kept there too. They are not part of a backup.
 
 ## Diagnostic reports
 
@@ -80,7 +95,7 @@ Open **Preferences**, then **Privacy**, and choose **Remove data from this Mac�
 
 Dragging the app to the Trash doesn’t remove your chats and files. That way you can install it again and continue.
 
-Passwords and tokens in the Keychain stay in both cases. Remove your connections and the Hugging Face token in Preferences first, or delete them later in the Keychain Access app.
+Passwords, tokens and the key of a search service stay in the Keychain in both cases. Remove your connections, your search service and the Hugging Face token in Preferences first, or delete them later in the Keychain Access app.
 
 ## Permissions
 

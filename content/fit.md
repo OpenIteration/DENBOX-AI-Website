@@ -1,7 +1,7 @@
 ---
 title: Will it run on your Mac?
 description: A calculator for the memory an AI model needs, with every part of the estimate, and a table of usual cases for Macs from 8 to 64 GB.
-claims: free-memory memory-estimate
+claims: free-memory memory-estimate perflimiter
 ---
 # Will it run on your Mac?
 
@@ -34,7 +34,7 @@ The app estimates the memory like this:
 
 If the result is more than 80% of your Mac’s memory, the app doesn’t offer the model for download. The rest is needed by macOS and your other apps.
 
-**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A very long chat, voice chat, tasks in Mac apps and legal cases need about 6, 9 and 11 GB. A picture in your message adds to that. That is the memory only: [none of these models is known to manage tasks in Mac apps](page:tour#choose-a-model). If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
+**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A task that DENBOX does alone needs about 5 GB with Qwen3 1.7B, 8 GB with Qwen3-VL 4B and 9 GB with Qwen3 8B. A very long chat, voice chat, tasks in Mac apps and legal cases need about 6, 9 and 11 GB. A picture in your message adds to that. That is the memory only: [none of these models is known to manage tasks in Mac apps](page:tour#choose-a-model). If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
 
 **With 8 GB in all, don’t count on answers.** macOS may not leave 4 GB free. The need was measured on one Mac with 48 GB only.
 
@@ -50,7 +50,7 @@ This careful result is the upper end. The lower end leaves out the 8% and counts
 
 **Two ways to count a gigabyte.** For memory, 1 GB is 1,073,741,824 bytes. For downloads and storage it is 1,000,000,000 bytes, in the app and in macOS too. That is why a download of 4.6 GB counts as 4.3 GB of memory here.
 
-**Do you limit GPU memory with PerfLimiter?** Then your limit counts, if it is lower. The app can read it from there. [An example](page:gpu)
+**Do you limit GPU memory with PerfLimiter?** Type your limit into the calculator. This page counts it if it is lower than 80% of your memory. The app can read it from PerfLimiter if you connect it. It then keeps at least 4 GB or 10% of the memory for macOS, so its figure can be higher or lower than the one here. [An example](page:gpu)
 
 **What is counted differently:** each further picture in a message needs as much again, which the numbers here leave out. If the publisher of a model does not state its details, nobody can work out what it needs. The app then plans with at least 25 GB.
 

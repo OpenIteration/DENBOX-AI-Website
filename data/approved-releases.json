@@ -1,17 +1,17 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.17.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
     {
-      "tag": "v0.17.1",
-      "commit": "89e8fb47ad9ef268bc206010a3b7b3df569caf20",
-      "sha256": "9c947a882cd0582346b28877fa56c3686fd61b9a6d466dcefccafaa61067a6c1",
-      "size": 253244928,
+      "tag": "v0.18.1",
+      "commit": "f3531d4e702e637d05a8446f4218c37c15b5c77b",
+      "sha256": "1fc9f784a5f34ffeb63cc4891222260ee1d26816846904cdfa54c2f7eb772d8f",
+      "size": 253714432,
       "signed": false,
       "notarized": false,
       "chip": "Apple silicon (M1 or later)",
       "minimumMacOS": "14",
       "testedOn": "M4 Max with 48 GB of memory, macOS 27",
-      "reviewed": "2026-12-24"
+      "reviewed": "2026-12-25"
     }
   ],
   "windows": [

@@ -25,6 +25,14 @@ export function judgeEvidence(id, evidence, tag, read, readAsset, search) {
   return bad;
 }
 
+/** Every point under "Corrected in" this version in SECURITY.md of the app must be the source of something in the news of that version. Returns the points that are missing. */
+export function judgeSecurity(tag, notes, changes) {
+  const part = `${notes ?? ''}\n## `.split(`\n## Corrected in ${tag.replace(/^v/, '')}\n`)[1]?.split('\n## ')[0];
+  if (part === undefined) return [];
+  const said = changes.flatMap((c) => c.evidence).filter((e) => e.file === 'SECURITY.md' && e.says).map((e) => flat(e.says));
+  return part.split(/\n(?=- )/).slice(1).map(flat).filter((p) => !said.some((s) => p.includes(s))).map((p) => `news of ${tag}: nothing about "${/^- \*\*(.*?)\*\*/.exec(p)?.[1] ?? p.slice(2, 80)}" in SECURITY.md`);
+}
+
 export function judgeClaims(claims, read, readAsset, search) {
   const bad = [];
   for (const [id, c] of Object.entries(claims.claims)) {
@@ -60,6 +68,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   }
   const bad = [...(tagged !== null && tagged !== claims.windows.commit ? [`windows: ${claims.windows.tag} is ${tagged}, not ${claims.windows.commit}`] : []), ...judgeClaims(claims, read, readAsset, search), ...Object.entries(experiments).flatMap(([id, x]) => judgeEvidence(`experiment ${id}`, x.evidence, claims.source.tag, read, readAsset)), ...models.flatMap((m) => judgeEvidence(m.id, m.denbox.evidence, claims.source.tag, read, readAsset))];
   bad.push(...(news[claims.source.tag] ?? []).flatMap((p) => p.changes).flatMap((c) => judgeEvidence(`news "${c.text}"`, c.evidence, claims.source.tag, read, readAsset)));
+  bad.push(...judgeSecurity(claims.source.tag, read('SECURITY.md'), (news[claims.source.tag] ?? []).flatMap((p) => p.changes)));
   bad.push(...judgeEvidence('kinds of models', kinds.evidence, claims.source.tag, read, readAsset, search));
   bad.push(...sentences.filter((s) => s.evidence).flatMap((s) => judgeEvidence(`"${s.text}" in ${s.file}`, s.evidence, claims.source.tag, read, readAsset, search)));
   const all = Object.values(claims.claims), count = (s) => all.filter((c) => c.state === s).length;

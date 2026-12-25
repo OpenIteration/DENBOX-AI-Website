@@ -58,7 +58,17 @@ test('the guide of the tour: one caption for every way to a chapter, each with i
   const given = inputs(), html = buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) })['tour/index.html'];
   const list = [...html.matchAll(/<li><svg class="fan"[^]*?<a href="#([^"]+)">([^<]+)<\/a><p>([^<]+)<\/p>/g)], poses = [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>\s*<div class="pose"[^>]*>([^]*?)<\/svg>(?:<div>)?<p><span class="fine">(\d) of 3<\/span> ([^<]+)<\/p>/g)];
   assert.equal(list.length, 3); assert.deepEqual(poses.map((p) => [p[1], p[2], p[5]]), list.map((l) => [l[1], l[2], l[3]])); assert.deepEqual(poses.map((p) => p[4]), ['1', '2', '3']);
-  assert.equal(new Set(poses.map((p) => p[3])).size, 3, 'three different poses'); if (given.site.mascot.shown) for (const p of poses) assert.equal(p[3].split('opacity=".22"').length, 3, 'two pale fins');
+  assert.equal(new Set(poses.map((p) => p[3])).size, 3, 'three different poses');
+  // He unfolds as the reader goes on. A closed cube has no fins to show. Where they show, the other two chapters' fins are pale.
+  if (given.site.mascot.shown) {
+    const [folded, half, whole] = poses.map((p) => p[3]), outlines = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(outlines(folded), outlines(given.drawings.folded), 'chapter 1 is the closed cube'); assert.doesNotMatch(folded, /opacity=|transform=/);
+    for (const svg of [half, whole]) assert.equal(svg.split('opacity=".22"').length, 3, 'two pale fins');
+    assert.equal(half.match(/scale\(0\.8\)/g)?.length, 3, 'chapter 2: all three fins are partly out'); assert.doesNotMatch(whole, /scale\(0\.8\)/);
+    const all = outlines(given.drawings.awake); assert.deepEqual(outlines(whole), all, 'chapter 3 is the whole drawing');
+    const less = outlines(half); assert.ok(less.length < all.length && less.every((d) => all.includes(d)), 'chapter 2: the same drawing, arms still folded away');
+    for (const [n, svg] of [half, whole].entries()) { const pale = [...svg.matchAll(/<g( opacity="\.22")?[^>]*><path d="[^"]+" fill="#6B717B"/g)].map((m) => Boolean(m[1])).slice(0, 3).reverse(); assert.deepEqual(pale, [0, 1, 2].map((i) => i !== n + 1), `chapter ${n + 2}: its own fin in full colour`); }
+  }
   // The way through the chapters needs no script. The only one on the page belongs to the 3D figure.
   assert.deepEqual([...html.matchAll(/<script[^>]*src="[^"]*\/([^"]+)"/g)].map((m) => m[1]), given.site.mascot.shown ? ['figure.mjs'] : []);
 });

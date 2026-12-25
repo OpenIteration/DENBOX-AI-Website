@@ -61,9 +61,32 @@ export const SHEET = `<svg class="sheet" viewBox="0 0 400 448" role="img" aria-l
 /** The sign of a task or chapter: the mascot's three fins with one of them filled in, or a plain sign. */
 export const fan = (n, drawings) => drawings === null ? sign(n) : `<svg class="fan" viewBox="28 1 58 41" aria-hidden="true">${drawings.fins.map(([blade, slot], i) => `<path${i === n ? ' class="on"' : ''} d="${blade}"/>${i === n ? `<path class="slot" d="${slot}"/>` : ''}`).join('')}</svg>`;
 
-/** The mascot as a guide: the fin of this chapter in full colour, the other two pale. Nothing moves. */
-export const pointing = (n, drawings) => drawings === null ? sign(n) : ['mascot-fin-a', 'mascot-fin-b', 'mascot-fin-c'].reduce((svg, id, i) => (i === n ? svg : svg.replace(`<g id="${id}"`, `<g opacity=".22" id="${id}"`)),
-  drawings.awake.trim().replace(/<title>.*?<\/title>/, '').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')).replace(/ id="[^"]*"/g, '');
+// Half way, in the second chapter: he sits on the floor, his fins are partly out and he looks aside. His arms are still folded away.
+const HALF = { fins: 0.8, down: 7, brow: STATES.thinking.brow, iris: STATES.thinking.iris };
+/**
+ * The mascot as a guide. He unfolds as the reader goes on: a closed cube, then half open on the floor, then hovering with all three fins,
+ * as he looks when he waits for an approval. Where his fins show, the one of this chapter is in full colour and the other two are pale.
+ * Three still drawings, made from the two drawings of the design. Nothing moves and no script is needed.
+ */
+export function pointing(n, drawings) {
+  if (drawings === null) return sign(n);
+  let svg = (n === 0 ? drawings.folded : drawings.awake).trim().replace(/<title>.*?<\/title>/, '').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');
+  const set = (id, attributes) => { svg = svg.replace(`<g id="${id}">`, `<g ${attributes}id="${id}">`); };
+  if (n > 0) {
+    const pose = n === 1 ? HALF : STATES.waiting;
+    Object.entries(DROOP).forEach(([id, [, x, y]], i) => {
+      const small = n === 1 ? `transform="translate(${x} ${y}) scale(${HALF.fins}) translate(${-x} ${-y})" ` : '';
+      set(id, `${i === n ? '' : 'opacity=".22" '}${small}`);
+    });
+    set('mascot-brow', `transform="translate(0 ${pose.brow[0]}) rotate(${pose.brow[1]} 45.3 39.2)" `);
+    set('mascot-iris', `opacity="${pose.iris[2]}" transform="translate(${pose.iris[3]} ${pose.iris[4]}) translate(41.8 60.8) scale(${pose.iris[0]} ${pose.iris[1]}) translate(-41.8 -60.8)" `);
+  }
+  if (n === 1) {
+    // No group inside these has a group of its own, so each ends at its first closing tag.
+    svg = svg.replace(/<g [^>]*id="mascot-(?:arm-l|arm-r|weight)">[^]*?<\/g>/g, '').replace(/^(<svg[^>]*>)([^]*)<\/svg>$/, `$1<g transform="translate(0 ${HALF.down})">$2</g></svg>`);
+  }
+  return svg.replace(/ id="[^"]*"/g, '');
+}
 
 /** The parts of the style page. */
 export function styleBlock(name, { css, drawings }) {

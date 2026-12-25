@@ -6,7 +6,7 @@ toc: yes
 ---
 # Get started
 
-::lead DENBOX AI is open. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.17.1.
+::lead DENBOX AI is open. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.18.1.
 
 ::actions [Just write](#just-write) | [Use a model folder you have](#use-a-model-folder-you-already-have)
 
