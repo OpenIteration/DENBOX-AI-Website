@@ -1,26 +1,28 @@
 ---
-title: Download for Mac
-description: The current DENBOX AI preview for Mac, with its size and checksum and what is missing before a stable version.
-claims: requirements free-memory space unsigned no-updates no-media-engines plan-signed no-windows open-source
+title: Download for Mac and Windows
+description: The DENBOX AI preview for Mac and the early preview for Windows, with sizes, checksums, warnings and what is missing.
+claims: requirements free-memory space unsigned no-updates no-media-engines plan-signed open-source windows-preview windows-unsigned windows-terms windows-does windows-lacks windows-needs windows-data windows-updates
 toc: yes
 ---
 # Downloads
 
-::lead DENBOX AI for Mac is a developer preview. Here is what you can get today, what is missing, and how to check a file before you open it. There is no Windows version to download, and it doesn’t run on iPhone, iPad or Android.
-
-::outdated
+::lead There are two apps, and each has its own files: a developer preview for the Mac, and an early preview for Windows that does much less. Here is what you can get today, what is missing, and how to check a file before you open it. DENBOX AI doesn’t run on iPhone, iPad or Android.
 
 ::download overview
+
+::fine The next note is about the Mac app. The Windows app has version numbers of its own.
+
+::outdated
 
 ::download mac
 
 ::download windows
 
-## Check the file
+## Check the file on a Mac
 
 This shows whether your copy is the same file that was published. It doesn’t show who made it.
 
-::checksum
+::checksum mac
 
 ## Why macOS stops this app
 
@@ -30,7 +32,7 @@ So macOS can’t tell you who made this file or whether it was changed on the wa
 
 If you’re not certain about the file, don’t open it. Waiting for a stable version is a good decision.
 
-## Install the preview
+## Install on a Mac
 
 Do this only if you checked the file and trust where it comes from. Look at the memory of your Mac first. With 8 GB you may get no answer from a model. [How much is enough](page:fit)
 
@@ -48,7 +50,7 @@ The app is open? Then [set up a model and get your first answer](page:start).
 
 **When you should stop.** The message in step 2 says only that Apple could not check the app. It is something else if macOS says that the app **will damage your computer**, that it **contains malware**, or that it is **damaged**. Then don’t open it. Move it to the Trash and [tell us](page:help#report-a-problem). A file can also get damaged during the download. If you want to try again, download it anew from this page and compare the checksum first.
 
-## What you get
+## What you get on a Mac
 
 - The app takes about 1.1 GB of disk space.
 - No AI model is included. The app downloads one that fits your Mac [with your first message](page:start), or you [choose one yourself](page:models). It takes {models} more, depending on the model, and every model download has to leave 6 GB free after it.
@@ -58,6 +60,38 @@ The app is open? Then [set up a model and get your first answer](page:start).
 - The two files on the release page that end in `.tar.gz` are the source code of parts made by others. You don’t need them to use the app.
 - The app doesn’t update itself. [How to update](page:help#how-do-i-update-the-app).
 
+## Check the file on Windows
+
+This shows whether your copy is the same file that was published. It doesn’t show who made it.
+
+::checksum windows
+
+## Why Windows warns
+
+A signature lets Windows check who made a file. The Windows files of DENBOX AI have none, so Windows warns before running them. The message is **Windows protected your PC**, with “Unknown publisher” under **More info**. It doesn’t mean that Windows found something harmful, and also not that Windows found the file safe.
+
+**Smart App Control blocks the app.** With Smart App Control on, DENBOX AI can’t run on your PC yet. Leave Smart App Control on. Windows in S mode doesn’t open the app either. Please stay in S mode, because leaving it can’t be undone.
+
+If you’re not certain about the file, don’t open it. Waiting is a good decision.
+
+## Install on Windows
+
+Do this only if you compared the checksum and trust this project.
+
+1. Open the installer. If you took the ZIP instead, unpack all of it to the PC’s own disk and open `DENBOX AI.exe` there.
+2. Windows shows **Windows protected your PC**. Press **Don’t run** if you are not sure. If you are sure, and the checksum was the same: **More info**, then **Run anyway**.
+3. The installer shows [the terms for code of Microsoft](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v0.1.0/installer/TERMS.txt). Read them. Without a yes to them, nothing is installed. In the ZIP they are the file `TERMS.txt`, and they count there too.
+4. Press **Install**, then **Finish**. You find DENBOX AI in the Start menu.
+
+**When you should stop.** If Windows or your virus scanner names a virus or a threat, don’t open the file, and [tell us](https://github.com/OpenIteration/DENBOX-AI-for-Windows/issues).
+
+Is a part of Microsoft missing, WebView2 or the Visual C++ Redistributable? The app says so and names Microsoft’s page.
+
+## What you get on Windows
+
+::claims windows-does windows-lacks windows-needs windows-data windows-updates
+
+[The release page](https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v0.1.0) has the whole list of what it can do and what it can’t do yet, the known faults, and how to remove the app. Keep your own copy of what you need.
 
 ## All versions
 

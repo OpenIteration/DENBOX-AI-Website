@@ -14,7 +14,7 @@ const given = inputs(), made = inputs({ media: path.join(root, 'test/media') }),
 // The whole list of the tests. Without the mascot the build leaves his sound and his figure out, but an entry is judged the same way.
 const at = path.join(root, 'test/media'), whole = JSON.parse(readFileSync(path.join(at, 'media.json'))), wholeContent = Object.fromEntries(readList(whole).map((n) => [n, readFileSync(path.join(at, n))]));
 const build = (media, mediaContent) => Object.fromEntries(Object.entries(buildSite({ ...given, media, mediaContent, releases })).map(([n, v]) => [n, typeof v === 'string' ? v : v.toString('latin1')]));
-const judge = (files, media) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, media }).join('\n');
+const judge = (files, media) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media }).join('\n');
 const empty = build(EMPTY, {}), full = build(made.media, made.mediaContent);
 
 test('empty places leave nothing: no element, no words, no script, no permission', () => {

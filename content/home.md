@@ -1,7 +1,7 @@
 ---
 title: DENBOX AI: private AI on your Mac
 description: DENBOX AI is an app for Macs with Apple silicon. The AI model runs on your Mac, so your chats and documents stay there.
-claims: local-chat first-message requirements unsigned open-source
+claims: local-chat first-message requirements unsigned open-source windows-preview windows-unsigned
 ---
 :::scene awake
 # Private AI that runs on your Mac
@@ -12,16 +12,18 @@ claims: local-chat first-message requirements unsigned open-source
 
 ::ready
 
+::fine For Windows 11 there is an early preview. It is not signed, was tested on no real PC and does much less. [About the Windows preview](page:downloads#dl-windows)
+
 ?mascot ::fine This is {name}, the DENBOX robot. You can [chat with him in the app](page:tour#chat-with-a-companion) too.
 :::
 
 :::glance
 Runs on: Macs with Apple silicon, macOS 14 or later. Not on iPhone, iPad or Android
+Windows: [Early preview](page:downloads#dl-windows) for Windows 11. Not signed, and it does much less
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
-State: Developer preview
+State: Developer preview on the Mac, early preview on Windows
 Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.17.1/LICENSE)
-Windows: There is no version to download
 :::
 
 ## Three things you can do
@@ -60,13 +62,15 @@ Cloud models exist as an option. They are off until you turn them on. Then the a
 
 ## Where the project stands
 
-DENBOX AI is a developer preview. The features above and below are in the version you can download today, unless they are marked as planned.
+DENBOX AI is a developer preview. The features above and below are in the Mac version you can download today, unless they are marked as planned.
 
 ::states
 
 ::claims attachments coding-agent backup gguf plan-signed
 
 ## Before you download
+
+This is about the Mac. For Windows, read [what stands beside its files](page:downloads#dl-windows) first.
 
 - You need a Mac with Apple silicon and macOS 14 or later. [Check yours](page:compatibility#find-out-which-mac-you-have).
 - Each answer needs free memory, about 4 GB with the smallest recommended model. With 8 GB in all, that may not be enough. [How much your Mac needs](page:fit).

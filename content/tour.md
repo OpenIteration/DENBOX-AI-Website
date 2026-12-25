@@ -8,6 +8,8 @@ toc: yes
 
 ::lead Three steps to begin with, then more examples. The people, projects and documents in them are made up. The words in bold are the ones you see in the app.
 
+::mac-note
+
 :::guide
 [Choose a model](#choose-a-model) | The app looks at your Mac and picks a model that fits.
 [Find a passage in your documents](#find-a-passage-in-your-documents) | The answer names the file and the page, so you can check it yourself.

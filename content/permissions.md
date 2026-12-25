@@ -8,6 +8,8 @@ toc: yes
 
 ::lead You can chat and work with documents without giving the app any special permission. macOS asks you itself when a feature needs one.
 
+::mac-note
+
 ## What the app may ask for
 
 | Permission | What it is for | If you say no |

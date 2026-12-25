@@ -1,7 +1,7 @@
 // Runs the commands of .github/workflows/checks.yml on this computer, in a fresh copy of the last commit.
 // Nothing is published. What is not committed is not in the copy, as on GitHub.
-//   WEB_TOOLS=<folder with playwright> node tools/gate.mjs <folder of the app>
-// Two steps differ from GitHub: the source of the app comes from your folder, and the browsers from WEB_TOOLS. Without WEB_TOOLS the last step is left out, and it says so.
+//   WEB_TOOLS=<folder with playwright> node tools/gate.mjs <folder of the app> <folder of the Windows app>
+// Two steps differ from GitHub: the source of the two apps comes from your folders, and the browsers from WEB_TOOLS. Without WEB_TOOLS the last step is left out, and it says so.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,8 +23,8 @@ export function steps(text) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const app = process.argv[2], root = fileURLToPath(new URL('..', import.meta.url)), copy = mkdtempSync(path.join(tmpdir(), 'website-'));
-  if (!app) { console.error('Which folder holds the app? node tools/gate.mjs ../DENBOX-AI'); process.exit(2); }
+  const [app, windows] = process.argv.slice(2), root = fileURLToPath(new URL('..', import.meta.url)), copy = mkdtempSync(path.join(tmpdir(), 'website-'));
+  if (!app || !windows) { console.error('Which folders hold the apps? node tools/gate.mjs ../DENBOX-AI ../DENBOX-AI-for-Windows'); process.exit(2); }
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
   let code = 0;
   try {
@@ -33,7 +33,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/TOKEN|SECRET|PASSWORD|_KEY$/.test(k)));
     for (const s of steps(readFileSync(path.join(copy, '.github/workflows/checks.yml'), 'utf8'))) {
       console.log(`\n== ${s.name}`);
-      if (s.with.path) { git('clone', '--quiet', '--no-checkout', path.resolve(app), path.join(copy, s.with.path)); git('-C', path.join(copy, s.with.path), 'checkout', '--quiet', '--detach', s.with.ref); console.log(`from your folder, commit ${s.with.ref}`); continue; }
+      if (s.with.path) { git('clone', '--quiet', '--no-checkout', path.resolve(s.with.repository.endsWith('-for-Windows') ? windows : app), path.join(copy, s.with.path)); git('-C', path.join(copy, s.with.path), 'checkout', '--quiet', '--detach', s.with.ref); console.log(`from your folder, commit ${s.with.ref}`); continue; }
       if (s.uses) { console.log(`left out here (${s.uses.split('@')[0]}). Node.js ${process.version}`); continue; }
       if (/npm ci/.test(s.run)) { console.log(`left out here: ${env.WEB_TOOLS ? 'the browsers come from WEB_TOOLS' : 'WEB_TOOLS is not set'}`); continue; }
       if (/journey/.test(s.run) && !env.WEB_TOOLS) { console.log('LEFT OUT: this step needs WEB_TOOLS'); continue; }

@@ -76,7 +76,6 @@
     {"file": "content/downloads.md", "text": "Open DENBOX AI. macOS will probably not start it and show a message: Apple can’t check the app for malicious software.", "ground": "outside", "why": "Apple’s page 102445 shows this message"},
     {"file": "content/downloads.md", "text": "The button is there only after step 2, and for about an hour.", "ground": "outside", "why": "Apple’s Mac User Guide: the button is available for about an hour after you try to open the app"},
     {"file": "content/downloads.md", "text": "The message in step 2 says only that Apple could not check the app.", "ground": "outside", "why": "Apple’s page 102445 shows this message"},
-    {"file": "content/versions.md", "text": "Only this section is about work that is not finished.", "ground": "site"},
     {"file": "content/help.md", "text": "Why can’t it press anything in another app?", "ground": "symptom"},
     {"file": "content/help.md", "text": "macOS won’t open the app.", "ground": "symptom"},
     {"file": "content/help.md", "text": "You need a Hugging Face account only for cloud models.", "evidence": [{"file": "docs/MODEL_HUB.md", "says": "so they are not tied to an account; only a download uses it."}, {"file": "cloud.py", "says": "'Authorization': 'Bearer ' + token"}]},
@@ -211,6 +210,21 @@
     {"file": "claim gguf", "text": "On our own Mac tried with one very small model only, and only with the engine as its makers publish it.", "evidence": [{"file": "docs/KNOWN_ISSUES.md", "says": "GGUF with one small real model"}, {"file": "docs/RELEASE-0.17.0.md", "says": "It has not been tried on the graphics chip of a person's Mac."}]},
     {"file": "claim servers", "text": "Never tried with the real programs.", "evidence": [{"file": "docs/KNOWN_ISSUES.md", "says": "Neither Ollama nor LM Studio was run for the tests."}]},
     {"file": "claim perflimiter", "text": "It only reads the limit.", "evidence": [{"file": "companion_perf.py", "says": "read from its own command and nothing else"}]},
-    {"file": "claim perflimiter", "text": "It never changes a setting of your Mac or of PerfLimiter.", "evidence": [{"file": "docs/PERFLIMITER.md", "says": "It never changes a setting, never runs another `plctl` command"}]}
+    {"file": "claim perflimiter", "text": "It never changes a setting of your Mac or of PerfLimiter.", "evidence": [{"file": "docs/PERFLIMITER.md", "says": "It never changes a setting, never runs another `plctl` command"}]},
+    {"file": "content/versions.md", "text": "Only this section is about work that is not finished, and it covers the Mac app.", "ground": "site"},
+    {"file": "content/downloads.md", "text": "The Windows files of DENBOX AI have none, so Windows warns before running them.", "claim": "windows-unsigned"},
+    {"file": "content/downloads.md", "text": "With Smart App Control on, DENBOX AI can’t run on your PC yet.", "claim": "windows-unsigned"},
+    {"file": "content/downloads.md", "text": "Please stay in S mode, because leaving it can’t be undone.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Please do not leave S mode only for this preview; that cannot be undone."}]},
+    {"file": "content/downloads.md", "text": "Do this only if you compared the checksum and trust this project.", "ground": "advice"},
+    {"file": "content/downloads.md", "text": "Without a yes to them, nothing is installed.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Without a yes to the terms, nothing is installed."}]},
+    {"file": "content/downloads.md", "text": "The release page has the whole list of what it can do and what it can’t do yet, the known faults, and how to remove the app.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "## What it cannot do yet"}]},
+    {"file": "content/help.md", "text": "On such a PC the preview can’t run.", "claim": "windows-unsigned"},
+    {"file": "content/help.md", "text": "If nothing there fits, open an issue of the Windows app and say which Windows you have.", "ground": "advice"},
+    {"file": "content/privacy.md", "text": "It can send diagnostic data to Microsoft, and DENBOX AI can’t switch that off.", "claim": "windows-data"},
+    {"file": "claim windows-preview", "text": "Tested only on GitHub’s Windows Server 2025, and on no real PC.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**"}]},
+    {"file": "claim windows-unsigned", "text": "On a PC where it is on, the app can’t run.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "With Smart App Control on, it cannot run on your PC."}]},
+    {"file": "claim windows-needs", "text": "Nobody tried a PC with 8 GB.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "We have not tried a PC with 8 GB"}]},
+    {"file": "claim windows-data", "text": "DENBOX AI can’t switch that off.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "DENBOX AI cannot switch that off."}]},
+    {"file": "claim windows-does", "text": "On Windows, nobody has seen a real model answer from your documents.", "evidence": [{"in": "windows", "file": "docs/RELEASE-0.1.0.md", "says": "Not seen working on Windows yet: a real model answering from Knowledge."}]}
   ]
 }

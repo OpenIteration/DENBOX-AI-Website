@@ -9,6 +9,8 @@ import { judgeKinds, judgeModels } from './lib/models.mjs';
 import { judgeAbsolutes } from './lib/absolutes.mjs';
 import { RELEASES_PAGE, judgeApproved, judgeFixed, judgeNumbers, judgeWording } from './lib/releases.mjs';
 import { scriptTag } from './lib/site.mjs';
+import { grouped } from './lib/text.mjs';
+import { WINDOWS_PAGE, judgeWindows, windowsNames } from './lib/windows.mjs';
 import { inputs } from './stage.mjs';
 
 /** Every file that may be published, and nothing else. */
@@ -20,11 +22,15 @@ const PRIVATE = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/, 'an e-mail address'],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|hf_[A-Za-z0-9]{20,}|AIza[\w-]{30,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{30,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[\w-]{10,})|-----BEGIN [A-Z ]*PRIVATE KEY/, 'something that looks like a key'],
 ];
-export const WEAKEN = /spctl|xattr|csrutil|quarantine|disable gatekeeper|turn off gatekeeper|allow apps (?:downloaded )?from anywhere/i;
+export const WEAKEN = /spctl|xattr|csrutil|quarantine|disable gatekeeper|turn off gatekeeper|allow apps (?:downloaded )?from anywhere|(?:turn|switch)(?:ing|ed)? (?:smart app control |smartscreen |(?:windows |microsoft )?defender |windows security )off|(?:turn|switch)(?:ing|ed)? off (?:smart app control|smartscreen|(?:the |your )?(?:virus|antivirus|protection)|(?:windows |microsoft )?defender|windows security)|disabl\w* (?:smart app control|smartscreen|(?:windows |microsoft )?defender)|leave S mode|unblock-file/i;
+/** What has to stand on a page before the first file for Windows, each in these words. */
+export const WINDOWS_WARNINGS = ['early preview', 'It is not signed. Windows warns before running it.', 'Smart App Control blocks it.', 'Leave Smart App Control on.', 'tested only on GitHub’s Windows Server 2025, and on no real PC', 'does much less than the Mac app', 'Windows 11, 64 bit', 'Intel or AMD, 64 bit. Not made for ARM', 'you have to accept'];
+/** What nobody may say of the Windows version, because its own notes don’t: that it is stable, signed, safe, tried on real PCs, made for other systems, or as good as the one for the Mac. */
+export const WINDOWS_TOO_MUCH = /\b(?:stable|final|finished|full|complete|signed|safe) (?:version |release |app |preview |download )?(?:for|on) Windows\b|\bWindows (?:app|version|preview|files?|installer) (?:is|are|has been|was) (?:now )?(?:signed|safe|stable|complete|finished|ready|supported|certified|checked by)\b|\b(?:works|runs|tested|tried|supported) on (?:Windows 10|ARM|(?:a |an |many |several |all )?(?:real |ordinary )?(?:Windows )?PCs?\b)|\bWindows 10\b|\b(?:same|everything|all features)\b[^.]{0,40}\b(?:as|like|of) (?:on )?the Mac app\b|\bno Windows version\b|There is no version to download/i;
 export const HYPE = /\b(?:revolutionary|game.changing|cutting.edge|world.class|seamless|blazing|#1|best.in.class)\b|\b\d[\d,.]*\+? (?:downloads|users|customers|stars)\b/i;
 
 /** files: { path: text }. Returns every problem found. */
-export function judgeSite({ files, site, claims, approved, media = EMPTY, base = site.base }) {
+export function judgeSite({ files, site, claims, approved, windows = { approved: [] }, media = EMPTY, base = site.base }) {
   const bad = [], need = (ok, m) => { if (!ok) bad.push(m); };
   const want = expectedFiles(site, media), have = Object.keys(files).sort();
   for (const f of have) need(want.includes(f), `${f}: not on the list of files to publish`);
@@ -84,8 +90,17 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
       if (/^https:/.test(t.href)) {
         const u = new URL(t.href);
         need(site.linkHosts.includes(u.hostname) || (t.name === 'link' && t.rel === 'canonical' && u.origin === site.origin), `${f}: link to ${u.hostname}`);
-        if (/\/releases\/download\//.test(t.href) || /\.(?:dmg|zip|exe|msi|pkg)$/i.test(u.pathname)) {
+        if (t.href.startsWith(`${WINDOWS_PAGE}/download/`)) {
+          // One of the two reviewed files, letter for letter, with its own size and checksum. The warnings, the terms and the release page stand before it.
+          const file = windows.approved.flatMap((a) => Object.entries(windowsNames(a.tag)).map(([kind, name]) => ({ ...a.files[kind], tag: a.tag, href: `${WINDOWS_PAGE}/download/${a.tag}/${name}` }))).find((x) => x.href === t.href), i = html.indexOf(`href="${t.href}"`), before = html.slice(0, i);
+          need(file && before.includes(file.sha256) && before.includes(`${grouped(file.size)} bytes`), `${f}: download for Windows that is not reviewed, or without its size and checksum: ${t.href}`);
+          const box = before.slice(Math.max(0, before.lastIndexOf('<section')));
+          for (const w of WINDOWS_WARNINGS) need(box.includes(w), `${f}: before the download for Windows it does not say "${w}"`);
+          if (file) for (const [to, what] of [[`https://github.com/${claims.windows.repository}/blob/${file.tag}/installer/TERMS.txt`, 'terms'], [`${WINDOWS_PAGE}/tag/${file.tag}`, 'release page']]) need(box.includes(`href="${to}"`), `${f}: no link to the ${what} before the download for Windows`);
+          need(/^[^<]* for Windows\b/.test(html.slice(html.indexOf('>', i) + 1)), `${f}: a file for Windows whose link does not say so`);
+        } else if (/\/releases\/download\//.test(t.href) || /\.(?:dmg|zip|exe|msi|pkg)$/i.test(u.pathname)) {
           const review = approved.find((a) => t.href.startsWith(`${RELEASES_PAGE}/download/${a.tag}/`));
+          need(/^[^<]* for Mac\b/.test(html.slice(html.indexOf('>', html.indexOf(`href="${t.href}"`)) + 1)), `${f}: a file for the Mac whose link does not say so`);
           need(review && html.includes(review.sha256), `${f}: download that is not reviewed, or without its checksum: ${t.href}`);
           if (review && !(review.signed && review.notarized)) { const w = html.indexOf('not notarized by Apple'); need(w > 0 && w < html.indexOf(`href="${t.href}"`), `${f}: no warning before the download`); }
         }
@@ -105,8 +120,9 @@ export function judgeSite({ files, site, claims, approved, media = EMPTY, base =
       const t = c.text.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
       for (let i = html.indexOf(t); i >= 0; i = html.indexOf(t, i + 1)) need(/state-planned">Planned<\/span><p>$/.test(html.slice(0, i)) || /^[^<]* <span class="fine">Planned\./.test(html.slice(i)), `${f}: planned, but not labelled: ${c.text}`);
     }
-    // Nothing may sound as if there were a Windows version.
-    need(!/Windows[^.]{0,60}(?:is available|download now|out now)|(?:preview|version|download) for Windows/i.test(words), `${f}: Windows is not available`);
+    // The Windows version is an early preview. No page says more of it than its own notes, and each one that speaks of it leads to the warnings.
+    need(!WINDOWS_TOO_MUCH.test(words), `${f}: says too much about Windows, or that there is nothing: "${WINDOWS_TOO_MUCH.exec(words)?.[0]}"`);
+    if (/(?:preview|version|app|files) for Windows|Windows (?:preview|version|app|files)/i.test(html.split('<footer>')[0].replace(/<head>[^]*?<\/head>/, '').replace(/<[^>]*>/g, ' '))) need(ids[f].has('dl-windows') || html.includes(`href="${base}downloads/#dl-windows"`), `${f}: speaks of the Windows version without a link to its warnings`);
   }
   const map = [...(files['sitemap.xml'] ?? '').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   need(map.join() === site.pages.filter((p) => !p.hidden).map((p) => site.origin + base + p.path).join(), 'sitemap.xml: pages');
@@ -154,9 +170,9 @@ export function readFolder(folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), at = args.indexOf('--media'), from = at < 0 ? undefined : args.splice(at, 2)[1];
-  const { site, claims, approved, snapshot, models, media, notices, rewrite, sources, absolutes, scripts } = inputs({ media: from });
+  const { site, claims, approved, windows, snapshot, models, media, notices, rewrite, sources, absolutes, scripts } = inputs({ media: from });
   const folder = path.join(args[0] ?? 'build/site', site.base), files = readFolder(folder);
-  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeWording({ files: { ...Object.fromEntries(Object.entries(sources).map(([id, text]) => [`content/${id}.md`, text])), 'data/claims.json': JSON.stringify(claims.claims, null, 1) }, rewrite, claims, notices }), ...judgeAbsolutes({ sources, claims, absolutes }), ...judgeFixed(scripts), ...judgeSite({ files, site, claims, approved, media }), ...judgeModels(models, claims), ...judgeKinds(models), ...judgeApproved(snapshot, approved)];
+  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeWording({ files: { ...Object.fromEntries(Object.entries(sources).map(([id, text]) => [`content/${id}.md`, text])), 'data/claims.json': JSON.stringify(claims.claims, null, 1) }, rewrite, claims, notices }), ...judgeAbsolutes({ sources, claims, absolutes }), ...judgeFixed(scripts), ...judgeSite({ files, site, claims, approved, windows, media }), ...judgeModels(models, claims), ...judgeKinds(models), ...judgeApproved(snapshot, approved), ...judgeWindows({ windows, claims })];
   const size = Object.keys(files).reduce((n, f) => n + statSync(path.join(folder, f)).size, 0);
   console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address, release data and private data checked. ${models.models.length} models in the catalog.`);
   process.exitCode = bad.length ? 1 : 0;

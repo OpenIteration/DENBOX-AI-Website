@@ -9,7 +9,7 @@ import { judgeSite } from '../tools/check.mjs';
 import { inputs, root } from '../tools/stage.mjs';
 
 const drawn = existsSync(path.join(root, 'design/mascot-awake.svg')), make = async (mascot, media) => { const given = inputs({ mascot, media }); return { given, files: buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }) }; };
-const judge = ({ given, files }) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, media: given.media }), text = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const judge = ({ given, files }) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }), text = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const plain = await make(false), full = drawn ? await make(true) : null, fixture = path.join(root, 'test/media');
 
 test('without the mascot: whole, and nothing speaks of him or of something missing', async () => {

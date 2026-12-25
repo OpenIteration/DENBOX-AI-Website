@@ -27,13 +27,14 @@ test('lists of changes are linked as they are in the published version, never as
   for (const [f, html] of pages) for (const [, at, file] of html.matchAll(/\/DENBOX-AI\/blob\/([^/"]+)\/([^"#]+)/g)) if (/change/i.test(file)) assert.equal(at, tag, `${f}: ${file}`);
   for (const c of given.development.changes) for (const [f, html] of pages) assert.ok(!html.includes(c.commit), `${f} leads to ${c.commit}`);
 });
-test('Windows: only that there is no version, no word about plans', () => {
+test('Windows: an early preview, never without its limits, no word about plans', () => {
   for (const [f, html] of pages) assert.doesNotMatch(words(html), /Windows[^.]{0,60}(?:in development|planned|soon|\byet\b)|(?:in development|planned)[^.]{0,30}Windows/i, f);
-  for (const p of ['index.html', 'downloads/index.html', 'compatibility/index.html', 'versions/index.html']) assert.match(words(files[p]), /There is no (?:Windows )?version to download/, p);
+  for (const [f, html] of pages) assert.doesNotMatch(words(html), /no (?:Windows )?version (?:to download|for Windows)|no Windows version|doesn’t run on[^.]*Windows/i, f);
+  for (const p of ['index.html', 'downloads/index.html', 'compatibility/index.html', 'versions/index.html', 'help/index.html']) { const text = words(files[p]); assert.match(text, /early preview for Windows|For Windows 11 there is an early preview/i, p); assert.match(text, /not signed/i, p); assert.match(text, /no real PC/, p); assert.match(text, /does much less/, p); }
 });
 test('a statement about this version cites no notes of another version', () => {
-  const own = `docs/RELEASE-${given.claims.source.tag.slice(1)}.md`;
-  for (const [id, c] of Object.entries(given.claims.claims)) for (const e of c.evidence) if (/RELEASE-\d/.test(e.file ?? '')) assert.equal(e.file, own, id);
+  const notes = (e) => `docs/RELEASE-${(e.in === 'windows' ? given.claims.windows : given.claims.source).tag.slice(1)}.md`;
+  for (const [id, c] of Object.entries(given.claims.claims)) for (const e of c.evidence) if (/RELEASE-\d/.test(e.file ?? '')) assert.equal(e.file, notes(e), id);
 });
 test('Help says for every older version what to look at after the update', () => {
   const html = files['help/index.html'], part = (id) => words(new RegExp(`id="${id}"[^]*?(?=<h[23]|$)`).exec(html)[0]), old = part('i-still-have-an-older-version');
@@ -42,7 +43,7 @@ test('Help says for every older version what to look at after the update', () =>
   const four = group('You have 0.16.0 to 0.16.4?', 'You have 0.16.0 to 0.16.3?'); for (const w of [/Remove connections you don’t know/, /look through its settings/, /look through what was changed/, /look through what was sent, ordered, changed or deleted/]) assert.match(four, w);
   const three = group('You have 0.16.0 to 0.16.3?', 'You have 0.16.0 or 0.16.1?'); for (const w of [/connections, plugins, scheduled tasks and the folders on the\s+Code\s+page/, /new token or password at your Git server/, /look through what was ordered, confirmed or changed/]) assert.match(three, w);
   assert.match(old.slice(old.indexOf('You have 0.16.0 or 0.16.1?')), /the questions above and these too/);
-  assert.match(html, /id="how-do-i-update-the-app"[^]*?will probably block the new copy again[^]*?href="[^"]*downloads\/#install-the-preview"[^]*?<h[23]/); assert.match(files['downloads/index.html'], /id="install-the-preview"/);
+  assert.match(html, /id="how-do-i-update-the-app"[^]*?will probably block the new copy again[^]*?href="[^"]*downloads\/#install-on-a-mac"[^]*?<h[23]/); assert.match(files['downloads/index.html'], /id="install-on-a-mac"/);
   assert.match(part('my-chats-are-gone'), /A Time Machine backup made in that time can keep it/);
   for (const p of ['help/index.html', 'tour/index.html']) assert.match(words(files[p]), /On French, Belgian, Turkish Q and Dvorak keyboards/, p);
 });
@@ -66,7 +67,7 @@ test('a model that needs the publisher’s approval is not offered as something 
 });
 test('a visitor on a phone or tablet is told that the app does not run there', () => {
   for (const p of ['index.html', 'downloads/index.html', 'compatibility/index.html']) assert.match(plain(files[p]), /(?:Not|doesn’t run) on iPhone, iPad or Android/, p);
-  assert.match(part('help/index.html', 'can-my-mac-run-it'), /It doesn’t run on iPhone, iPad, Android or Windows\./);
+  assert.match(part('help/index.html', 'can-my-mac-run-it'), /It doesn’t run on iPhone, iPad or Android\. For Windows there is an app of its own\./);
 });
 test('every page about disk space says what each model download has to leave free, and the example sizes fit the list of models', () => {
   for (const p of SIZED) assert.match(plain(files[p]), /6 GB free/, p);

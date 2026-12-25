@@ -18,7 +18,7 @@ const build = async (options = {}) => {
   const releases = options.releases ?? await collect({ snapshot: given.snapshot, approved: given.approved });
   return buildSite({ ...given, ...options, releases });
 };
-const judge = (files, more = {}) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, media: given.media, ...more });
+const judge = (files, more = {}) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media, ...more });
 const made = async (list, approved, options) => ({ releases: await collect({ snapshot: null, approved, live: true, now: NOW, fetch: github(list, options) }) });
 
 test('Markdown: what we use', () => {
@@ -65,10 +65,9 @@ test('the download page: warning, name, size and checksum before the button', as
   const at = (s) => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; };
   const { tag, size, sha256 } = given.approved[0], button = at(`Download the preview for Mac (${megabytes(size)})`);
   for (const s of ['No Apple Developer ID signature, not notarized', '<dt>Channel</dt><dd>Developer preview</dd>', 'Apple silicon (M1 or later). It doesn’t run on Macs with an Intel processor', 'macOS 14 or later', 'not notarized by Apple', `Version ${tag.slice(1)}`, `${grouped(size)} bytes`, sha256]) assert.ok(at(s) < button, s);
-  assert.match(html, /There is no stable version yet\./); assert.match(html, /<h2 id="dl-windows">Windows<\/h2><p>There is no Windows version to download\.<\/p>/);
-  // Windows: no address, size, checksum or button. The steps name the size and the list with the same checksum.
-  const windows = html.slice(html.indexOf('aria-labelledby="dl-windows"')).split('</section>')[0]; assert.doesNotMatch(windows, /<a |\d (?:MB|GB)|[0-9a-f]{64}|<code>/);
-  assert.match(html, /<th scope="row">Windows<\/th><td>There is no version to download<\/td><td>–<\/td><td>–<\/td><td>–<\/td>/); assert.match(html, /<th scope="row">Mac, stable<\/th><td>Nothing yet<\/td><td>–/);
+  assert.match(html, /There is no stable version yet\./);   // The box for the Mac has nothing of Windows, and the one for Windows nothing of the Mac. test/windows.test.mjs looks at Windows. The steps name the size and the list with the same checksum.
+  const box = (id) => html.slice(html.indexOf(`aria-labelledby="${id}"`)).split('</section>')[0]; assert.doesNotMatch(box('dl-preview'), /Windows|\.exe|\.zip/); assert.doesNotMatch(box('dl-windows'), new RegExp(`\\.dmg|${sha256}|DENBOX-AI/releases`));
+  assert.match(html, /<th scope="row">Windows, early preview<\/th><td>Version 0\.1\.0<\/td><td>Intel or AMD, 64 bit\. Not ARM<\/td><td>19 MB, as a ZIP 30 MB<\/td><td>Not signed<\/td>/); assert.match(html, /<th scope="row">Mac, stable<\/th><td>Nothing yet<\/td><td>–/);
   assert.ok(html.includes(`The size must be ${grouped(size)} bytes`)); assert.ok(html.includes(`<code>SHA256SUMS.txt</code> on <a href="https://github.com/OpenIteration/DENBOX-AI/releases/tag/${tag}">`));
   assert.match(html, /last checked against GitHub on \d+ \w+ 20\d\d/);
 });
@@ -81,7 +80,9 @@ test('no match, no download button: every page keeps the way to the official pag
     await made([], given.approved),
   ];
   for (const c of cases) {
-    const files = await build(c), html = files['downloads/index.html'];
+    // Without Windows there is no file at all. With it, only its own two.
+    assert.deepEqual([...new Set(Object.values(await build(c)).join().match(/https:[^"]*\/releases\/download\/[^"]*/g))].map((a) => a.replace(/^.*OpenIteration\/([^/]*)\/.*\.(\w+)$/, '$1 $2')), ['DENBOX-AI-for-Windows exe', 'DENBOX-AI-for-Windows zip']);
+    const files = await build({ ...c, windows: undefined }), html = files['downloads/index.html'];
     assert.doesNotMatch(Object.values(files).join(), /releases\/download\/|class="button" href="https:/);
     assert.match(html, /https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases/); assert.doesNotMatch(html, /<th scope="row">Mac[^<]*<\/th><td>[^<]*<\/td><td>[^–]/, 'the table names no chip, size or signature');
     assert.deepEqual(judge(files), []);
@@ -145,7 +146,7 @@ test('staging writes the site, and refuses to empty a foreign folder', async () 
     writeFileSync(path.join(folder, 'old.html'), 'x');
     await stage({ out, log: () => {} });
     // What is staged comes from the files of the project.
-    const real = inputs(); assert.deepEqual(judgeSite({ files: readFolder(folder), site: real.site, claims: real.claims, approved: real.approved, media: real.media }), []);
+    const real = inputs(); assert.deepEqual(judgeSite({ files: readFolder(folder), site: real.site, claims: real.claims, approved: real.approved, windows: real.windows, media: real.media }), []);
     mkdirSync(path.join(out, 'mine')); writeFileSync(path.join(out, 'mine/keep.txt'), 'x');
     await assert.rejects(stage({ out, base: '/mine/', log: () => {} }), /other files/);
     const server = await serve(out), at = `http://127.0.0.1:${server.address().port}`;

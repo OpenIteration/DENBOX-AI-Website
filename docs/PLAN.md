@@ -1,6 +1,6 @@
 # Plan of the website
 
-The website answers three questions, in this order: What is DENBOX AI? Does it fit my Mac? Which file is the right one, and what should I know before I open it? It is written for people who are not engineers. Everything essential is plain HTML and works without JavaScript.
+The website answers three questions, in this order: What is DENBOX AI? Does it fit my computer? Which file is the right one, and what should I know before I open it? It is written for people who are not engineers. Everything essential is plain HTML and works without JavaScript.
 
 ## Routes
 
@@ -12,7 +12,7 @@ The website answers three questions, in this order: What is DENBOX AI? Does it f
 | `/models/` | Which model is right for me? | What the app suggests, ten models to search and filter, names and formats, own models, licenses. The way to the calculator stands at the top | built |
 | `/fit/` | Will it run on my Mac? | Calculator with every part of the estimate, usual cases as a table, find your memory, how the estimate is made and what it leaves out | built |
 | `/gpu-memory/` | What does PerfLimiter have to do with it? | Optional. An example with sample numbers, restart after a change, no connection in the released app, no access from a website | built |
-| `/downloads/` | Which file do I get, and is it safe? | Stable, preview, Windows, then why macOS stops the app, checking the file, installing, what is inside, all versions | built |
+| `/downloads/` | Which file do I get, and is it safe? | Overview, the files for the Mac, the files for Windows with their warnings. Then for each system apart: checking the file, why the system warns, installing, what is inside. All versions | built |
 | `/versions/` | What is new, and what comes next? | Release history from the release data. Under it, clearly apart, work that is in no download, without dates | built |
 | `/help/` | Something doesn’t work. What now? | Answers for setup, slow answers, permissions, downloads, recovery. A search lists the ones that fit, five common questions stand as links | built |
 | `/privacy/` | What does the app do with my data? | What stays on the Mac, what goes online and when, cloud models and what they get, tokens, reports, removal, permissions | built |
@@ -32,15 +32,15 @@ The menu at the top holds the four pages of a first visit: Tour, Models, Downloa
 1. **Home**: private, on the Mac, developer preview, not signed. The second button leads to the Mac check.
 2. **Compatibility**: chip, macOS and memory in five steps. The memory number leads on to the models.
 3. **Models**: what the app suggests, and ten models to compare. **Will it run?** calculates what fits.
-4. **Downloads**: the warning comes first, then name, size and checksum, then the button.
+4. **Downloads**: the warning comes first, then name, size and checksum, then the button. Windows has the same order in its own box.
 5. **Help**: for the moment when something doesn’t work.
 
 ## Rules
 
 - **Statements.** A page may only claim what stands in `data/claims.json`, with its state: *available*, *preview* or *planned*. Work that is only on unreleased branches is *planned*. `tools/claims.mjs` compares each statement with the tagged source of the app.
 - **Models.** Numbers come from `data/models.json`, each entry with a link to the exact version of its public page. A model is called *tested* only if the app’s own records name it. Everything nobody verified is shown as “not known”, never left out. The page can search and filter the list with `assets/models.js`; without scripts all models are shown.
-- **Downloads.** Only files of public releases of `OpenIteration/DENBOX-AI`, only after a review in `data/approved-releases.json`, and only if tag, name, size and checksum match. Otherwise there is no button, just the way to the official release page. A version that was replaced because of a security problem (`data/notices.json`) is never offered, and three pages tell people who still have it what to do.
-- **Windows.** There is no version to download. The pages say no more than that, because no public source does.
+- **Downloads.** Only files of public releases of `OpenIteration/DENBOX-AI` and, for Windows, of `OpenIteration/DENBOX-AI-for-Windows`, only after a review in `data/approved-releases.json`, and only if tag, name, size and checksum match. Otherwise there is no button, just the way to the official release page. A version that was replaced because of a security problem (`data/notices.json`) is never offered, and three pages tell people who still have it what to do.
+- **Windows.** An early preview from `OpenIteration/DENBOX-AI-for-Windows`, never mixed with the Mac: own repository, own list of reviews, own saved copy, own box after the one for the Mac, own steps. The pages say no more than the notes of its release. Before its files stand: early preview, not signed, Smart App Control blocks it and stays on, tested on no real PC, which PCs, the terms for Microsoft’s code, and the link to what is missing. Every page that speaks of it leads there, and `tools/check.mjs` refuses a page without that. No script looks at which system a visitor has: both are on one page, named in every button.
 - **With or without the mascot.** One switch, `mascot.shown` in `data/site.json`. Both versions have the same pages, words and links. In the texts a line that begins with `?mascot` stands only with him, one with `!mascot` only without him. In `assets/site.css` the rules between “only with the mascot” and “until here” are left out without him.
 - **The tour’s guide.** Three chapters with the mascot’s three fins, or three plain signs, the same ones as on the home page. Back, Next and the list are plain links to the chapters, and pose and caption stand at the chapter, so every way there shows the same. No script, no movement, no change to scrolling. The 3D view of the mascot is an extra behind a button and changes none of this, see `docs/MEDIA.md`. Captions are written once, in the `:::guide` block of `content/tour.md`.
 - **Film, sound, 3D and pictures of the app.** Their places exist and are empty. An empty place leaves nothing on a page. `docs/MEDIA.md` says what each needs.

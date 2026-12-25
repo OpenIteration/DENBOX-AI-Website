@@ -1,5 +1,5 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.17.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.17.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
     {
       "tag": "v0.17.1",
@@ -12,6 +12,18 @@
       "minimumMacOS": "14",
       "testedOn": "M4 Max with 48 GB of memory, macOS 27",
       "reviewed": "2026-12-24"
+    }
+  ],
+  "windows": [
+    {
+      "tag": "v0.1.0",
+      "commit": "7450b8f6b0051e1b7583808129e726a6691c38f2",
+      "files": {
+        "setup": { "sha256": "71857f68fa9458e386820e6afb286175a8582dce677bc98e46038304bc787049", "size": 19370456 },
+        "zip": { "sha256": "f0174fcf9aa856e9dd19ca2cb79ac56125d3e3b1baf31733f2eb16d93f5fd80b", "size": 30429106 }
+      },
+      "signed": false,
+      "reviewed": "2026-12-25"
     }
   ]
 }

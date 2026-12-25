@@ -42,8 +42,17 @@ jobs:
           path: build/app
           persist-credentials: false
 
-      - name: Statements match that source
-        run: node tools/claims.mjs build/app && node tools/labels.mjs build/app && node tools/example.mjs build/app
+      # The same for the statements about the Windows app: the commit under "windows" in data/claims.json.
+      - name: Source of the Windows app at the described release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenIteration/DENBOX-AI-for-Windows
+          ref: 7450b8f6b0051e1b7583808129e726a6691c38f2
+          path: build/windows
+          persist-credentials: false
+
+      - name: Statements match these sources
+        run: node tools/claims.mjs build/app build/windows && node tools/labels.mjs build/app && node tools/example.mjs build/app
 
       - name: The memory estimate gives the same figures as that source
         run: node tools/fit.mjs build/app

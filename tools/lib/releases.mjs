@@ -1,4 +1,4 @@
-// Which files may the website offer? Everything here is about one repository, OpenIteration/DENBOX-AI.
+// Which files for a Mac may the website offer? Everything here is about one repository, OpenIteration/DENBOX-AI. Windows has windows.mjs, which reads its own repository with the functions that take "repo".
 // Rule: a download button appears only if every check passes. Any doubt leaves the link to the official release page.
 import { cleanText } from './text.mjs';
 import { request, Unreachable } from './net.mjs';
@@ -8,26 +8,25 @@ export { Unreachable };
 export const REPO = 'OpenIteration/DENBOX-AI';
 export const FILE_HOSTS = ['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'];
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
-const API = `https://api.github.com/repos/${REPO}`;
 const HEX64 = /^[0-9a-f]{64}$/, HEX40 = /^[0-9a-f]{40}$/;
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*))?$/;
 const PER_PAGE = 100, PAGES = 5;
 
 // ---------- reading, without trusting ----------
 
-const pageOf = (tag) => `${RELEASES_PAGE}/tag/${tag}`;
-const fileOf = (tag, name) => `${RELEASES_PAGE}/download/${tag}/${name}`;
+const pageOf = (tag, repo) => `https://github.com/${repo}/releases/tag/${tag}`;
+const fileOf = (tag, name, repo) => `https://github.com/${repo}/releases/download/${tag}/${name}`;
 
 /** One release as GitHub describes it, reduced to the fields we use. Null for drafts and for anything unexpected. */
-export function readRelease(raw, now = Date.now()) {
+export function readRelease(raw, now = Date.now(), repo = REPO) {
   if (!raw || typeof raw !== 'object' || raw.draft !== false || typeof raw.prerelease !== 'boolean') return null;
   const tag = raw.tag_name;
-  if (typeof tag !== 'string' || tag.length > 60 || !TAG.test(tag) || raw.html_url !== pageOf(tag)) return null;
+  if (typeof tag !== 'string' || tag.length > 60 || !TAG.test(tag) || raw.html_url !== pageOf(tag, repo)) return null;
   const time = typeof raw.published_at === 'string' ? Date.parse(raw.published_at) : NaN;
   if (!Number.isFinite(time) || time > now + 864e5) return null;
   const assets = (Array.isArray(raw.assets) ? raw.assets : []).slice(0, 100).filter((a) => a && typeof a === 'object'
     && typeof a.name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(a.name) && a.state === 'uploaded'
-    && Number.isSafeInteger(a.size) && a.size > 0 && a.browser_download_url === fileOf(tag, a.name))
+    && Number.isSafeInteger(a.size) && a.size > 0 && a.browser_download_url === fileOf(tag, a.name, repo))
     .map((a) => ({ name: a.name, size: a.size, state: 'uploaded', browser_download_url: a.browser_download_url,
       digest: typeof a.digest === 'string' && /^sha256:[0-9a-f]{64}$/.test(a.digest) ? a.digest : null }));
   return { tag_name: tag, name: cleanText(raw.name, 120), draft: false, prerelease: raw.prerelease,
@@ -168,12 +167,12 @@ export function judgeApproved(data, approved, now = Date.now()) {
 
 // ---------- network ----------
 
-/** Asks GitHub for the published releases. Throws Unreachable if any needed answer is missing. */
-export async function fetchReleases({ fetch, token, now = Date.now() } = {}) {
+/** The published releases of one repository, newest version first, and the function that asked for them. Throws Unreachable if an answer is missing. */
+export async function listReleases({ fetch, token, now = Date.now(), repo = REPO } = {}) {
   // Only the API address gets the headers, and with them the token. A moved repository would redirect: not followed.
   const headers = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', ...(token ? { authorization: `Bearer ${token}` } : {}) };
   const api = async (path) => {
-    const r = await request(API + path, { fetch, hosts: ['api.github.com'], headers });
+    const r = await request(`https://api.github.com/repos/${repo}${path}`, { fetch, hosts: ['api.github.com'], headers });
     if (r.status === 404) return null;
     if (r.status !== 200) throw new Unreachable(`GitHub answered ${r.status}`);
     try { return JSON.parse(r.text); } catch { throw new Unreachable('GitHub sent something that is not JSON'); }
@@ -186,7 +185,12 @@ export async function fetchReleases({ fetch, token, now = Date.now() } = {}) {
     raw.push(...list);
     if (list.length < PER_PAGE) break;
   }
-  const releases = raw.map((r) => readRelease(r, now)).filter(Boolean).sort((a, b) => compareTags(b.tag_name, a.tag_name));
+  return { api, releases: raw.map((r) => readRelease(r, now, repo)).filter(Boolean).sort((a, b) => compareTags(b.tag_name, a.tag_name)) };
+}
+
+/** Asks GitHub for the published releases for the Mac. Throws Unreachable if any needed answer is missing. */
+export async function fetchReleases({ fetch, token, now = Date.now() } = {}) {
+  const { api, releases } = await listReleases({ fetch, token, now });
   const { stable, preview } = choose(releases);
   for (const rel of [stable, preview].filter(Boolean)) {
     const commit = await api(`/commits/${encodeURIComponent(rel.tag_name)}`);

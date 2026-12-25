@@ -7,6 +7,8 @@ claims: memory-estimate free-memory perflimiter
 
 ::lead You don’t need PerfLimiter to use DENBOX AI. This page is for you if you already use it, or if a large model should leave more memory for your other apps.
 
+::mac-note
+
 ## What PerfLimiter does
 
 PerfLimiter is a separate, free app for Macs. It comes from the same project as DENBOX AI. Among other things it can set how much memory the graphics part of your Mac, the GPU, may use. An AI model runs there, so this limit matters for large models.
