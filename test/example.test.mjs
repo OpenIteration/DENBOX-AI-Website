@@ -15,12 +15,13 @@ test('the example says what it is, and links each statement with its sentence bo
   example.answer.forEach((a, i) => { assert.ok(html.includes(`id="statement-${i + 1}"`) && html.includes(`href="#passage-${a.from}"`) && html.includes(`id="passage-${a.from}" href="#statement-${i + 1}"`)); });
   assert.match(html, /\[1\] brief\.pdf, page 3/); assert.ok(tour.includes(example.outdated.text.split('. ')[0]), 'the tour quotes the old date as it stands in the file');
 });
-test('the tour says what kind of model each example needs', () => {
-  for (const s of ['| Ask about a picture | A model on your Mac that reads text and pictures |', '| Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |', '| Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any, see below |', 'The app refuses cloud models here']) assert.ok(tour.includes(s), s);
+test('the page of the models says what kind of model each task needs, and the tour leads there', () => {
+  const models = readFileSync(new URL('../content/models.md', import.meta.url), 'utf8'); assert.match(tour, /page:models#which-model-each-task-needs/);
+  for (const s of ['| Ask about a picture | A model on your Mac that reads text and pictures |', '| Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |', '| Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any |', 'The app refuses cloud models here']) assert.ok(models.includes(s), s);
 });
 test('no page lets people expect tasks in Mac apps from the models that the app recommends', () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), failed = /failed our test[^.]* in all 25 rounds/;
-  for (const f of ['content/tour.md', 'content/models.md', 'data/claims.json', 'data/models.json']) assert.match(read(f), failed, f);
+  for (const f of ['content/models.md', 'data/claims.json', 'data/models.json']) assert.match(read(f), failed, f);
   for (const f of ['content/home.md', 'content/tour.md', 'content/help.md', 'content/permissions.md']) assert.match(read(f), /[Nn]one of (?:the models it|the models the app|those the app) recommends is known to manage/, f);
   // Where the memory for such tasks is given, it stands there that memory is not everything.
   for (const f of ['content/help.md', 'content/fit.md']) for (const l of read(f).split('\n').filter((x) => /tasks in Mac apps and legal cases/.test(x))) assert.match(l, /That is the memory only/, f);

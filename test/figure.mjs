@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { QUIET } from './engines.mjs';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 import { inputs, root, stage } from '../tools/stage.mjs';
@@ -16,7 +17,7 @@ const model = readFileSync(path.join(root, 'assets/media', media.figure.file)), 
 let passed = 0; const failed = [], is = (ok, name, extra = '') => { if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
 const DESK = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }, PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true };
 
-for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
+for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome', args: QUIET }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
   const browser = await type.launch(launch);
   const open = async (options, { before, route } = {}) => {
     const context = await browser.newContext(options), page = await context.newPage(), errors = [], asked = [];

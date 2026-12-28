@@ -26,6 +26,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { source } = JSON.parse(readFileSync(new URL('../data/claims.json', import.meta.url)));
   const git = (...a) => execFileSync('git', ['-C', folder, ...a], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const files = git('ls-tree', '--name-only', source.commit).split('\n').filter((f) => /\.(js|html|py)$/.test(f));
+  files.push('scene/ui.mjs'); // the words of the 3D workspace
   const app = files.map((f) => git('show', `${source.commit}:${f}`)).join('\n');
   const bad = PAGES.flatMap((p) => strangers(readFileSync(new URL(`../content/${p}.md`, import.meta.url), 'utf8'), app, { quotations: p === 'start' }).map((s) => `${p}: the app has no "${s}"`));
   console.log(bad.length ? bad.join('\n') : `OK: every label on ${PAGES.join(', ')} is in ${files.length} files of ${source.tag}, commit ${source.commit.slice(0, 7)}.`);

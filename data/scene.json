@@ -1,0 +1,153 @@
+{
+ "about": "The 3D engine in assets/scene, copied from the repository of the app by tools/scene.mjs. Do not edit it here. \"committed\" says whether the commit holds exactly these files.",
+ "repository": "OpenIteration/DENBOX-AI",
+ "folder": "scene",
+ "commit": "729c8338a1bdd32ae15833d214b6cec90986be24",
+ "committed": true,
+ "files": {
+  "anim.mjs": {
+   "bytes": 2089,
+   "sha256": "92f684ed15fcabaa5986fe3e3d93571a021a3c425c356ddc5a2ab87cb1a10998"
+  },
+  "bsp.mjs": {
+   "bytes": 32987,
+   "sha256": "41ff1c7a88f183dc4e93fb02f7543b47538624f74e391318320061926ca2f002"
+  },
+  "charts.mjs": {
+   "bytes": 48712,
+   "sha256": "46cbacf8447976b8e1ce8c9f3dccafa7353e9721fa816f09b8b3d4465bb46e33"
+  },
+  "codec.mjs": {
+   "bytes": 64823,
+   "sha256": "71b9e50edd81dc00d9f0d7193a7fb58f99e523d292a8d168dbb2dee8f9dc743c"
+  },
+  "cull.mjs": {
+   "bytes": 8714,
+   "sha256": "1086d6ee44a5bcaea0777317ea596dbd0dec8ce7c070b7e2c03f7458557b8e85"
+  },
+  "curve.mjs": {
+   "bytes": 14714,
+   "sha256": "1c30d011a289b6127063e1f33c290ede710edaa6343fefed5cb6bc12930e6ede"
+  },
+  "gl.mjs": {
+   "bytes": 137151,
+   "sha256": "ac58b362369516a5794ee35b98cb0ea3beba5ca8bce6b927caf451c2d8311d87"
+  },
+  "graph.mjs": {
+   "bytes": 7171,
+   "sha256": "d6b64ab6185928073b457f4ea6b5eee7b3d6f6abbdccf795a36ee756d3e63f8e"
+  },
+  "icons.mjs": {
+   "bytes": 19632,
+   "sha256": "8ee45df5f1d937f9a3554009f093d672d127662997911793bd465108c8d7a536"
+  },
+  "light.mjs": {
+   "bytes": 26542,
+   "sha256": "d72c20d32485bbdf3ce403e8fa480c6f6ea79380847f5aec28e3b37067b32aeb"
+  },
+  "looks.mjs": {
+   "bytes": 26578,
+   "sha256": "4cea6748f195ef5787e47ae82436d6c44c5ff10ec8517a158c658c6a62e1e13c"
+  },
+  "math.mjs": {
+   "bytes": 9827,
+   "sha256": "aeb9b22846510ca5fcb502b6b6723f12efc5f665c988fc22c23a1675f854b88d"
+  },
+  "mesh.mjs": {
+   "bytes": 33181,
+   "sha256": "5820813ae061734cf08abe68b5f7f747adabfb44aa7d69cc43f732feb32fb0bb"
+  },
+  "model.mjs": {
+   "bytes": 125886,
+   "sha256": "6b59e8442472ef2c7514a5904a292fa02dd1005c3b6f1256fe6b1a9396a39729"
+  },
+  "motion.mjs": {
+   "bytes": 42525,
+   "sha256": "3553d0a9e1c7faa97e825b2ae8df2bcc80be6e5ffdb0757049e79214137a4690"
+  },
+  "paper.mjs": {
+   "bytes": 41626,
+   "sha256": "cfafcbc81f1c780b88ca44e3324f9f7e2ac13d83d84589811f95f428b5918c60"
+  },
+  "points.mjs": {
+   "bytes": 11217,
+   "sha256": "f9c87e52a00d9ac5396c03b7bb8423302497bc52b0410d78dde805e2277bade6"
+  },
+  "post.mjs": {
+   "bytes": 28455,
+   "sha256": "ea447bbe852aa80140242dee3b5f57e42798ceda5e83bbf5d07771d89aec4740"
+  },
+  "shelf.mjs": {
+   "bytes": 1532,
+   "sha256": "aa536b245f453b33ab3272abaf5ef615438b5e0757efadcc9020c1be934466de"
+  },
+  "start_bridge.mjs": {
+   "bytes": 25524,
+   "sha256": "c391b8c52b75eeb8a2d56d19ba3607fb9071ee64fea3c31dbe329dade4e2acc2"
+  },
+  "start_camera.mjs": {
+   "bytes": 24861,
+   "sha256": "2c0b0119b6b30f50f9781e1adeb74fd160c5769ff5e10e031af1d027c6e3c34b"
+  },
+  "start_clock.mjs": {
+   "bytes": 24097,
+   "sha256": "b78df7844ffb311d948b059cebc901470976455d2a49faf08e22b7133b1d2ed1"
+  },
+  "start_garden.mjs": {
+   "bytes": 27789,
+   "sha256": "8ae842650ce4513991b4cf73d0109f813d3c9080c6988d5293c5b1e8a30659d4"
+  },
+  "start_gears.mjs": {
+   "bytes": 20298,
+   "sha256": "63270027b33d771cfcd8abba24e56dc74ba67374d9ed653b180a69530bb8d356"
+  },
+  "start_house.mjs": {
+   "bytes": 27300,
+   "sha256": "465f2520ae9166eb062c01ed9c85599f99b02bc48b58448c59db26d892e6fffd"
+  },
+  "start_molecule.mjs": {
+   "bytes": 8472,
+   "sha256": "48f167d40e90178c98c81c5e7118572dfbd9fb94ab7ef778c0edcc91b83648c1"
+  },
+  "start_room.mjs": {
+   "bytes": 22588,
+   "sha256": "d3a755813c740b839a7fb53ef05c8182f15cff7ef6209d5b907fb45e99db7edb"
+  },
+  "start_stage.mjs": {
+   "bytes": 12752,
+   "sha256": "8830398b49ff3ebc312622a3035d3b59d7e0fe6a432f6ea66bec48682371a2f3"
+  },
+  "start_terrain.mjs": {
+   "bytes": 34099,
+   "sha256": "32e795a874edadc8f3bae89838e2822dc4b6bd8831047ba67db3ffe3899508c4"
+  },
+  "starts.mjs": {
+   "bytes": 52346,
+   "sha256": "013c14fc59ce96656a091b28d3f91784005594c133ba85edc49b15995786b037"
+  },
+  "story.mjs": {
+   "bytes": 9749,
+   "sha256": "7d427c855336deb83e1896e8066b15ffdf399286010a7e45b68a3115fdaf84f9"
+  },
+  "tale.mjs": {
+   "bytes": 79784,
+   "sha256": "f90d703ce06607c5b7cd9ca921c1a8dcc16d6719e8a2d32b5a401cd4f7b71e45"
+  },
+  "tour.mjs": {
+   "bytes": 40038,
+   "sha256": "4fcb74be35465b6bfc114cb83ed6f34e7740fbb13208377af846b7df1af45d1a"
+  },
+  "trace.mjs": {
+   "bytes": 49848,
+   "sha256": "b3338bfd72f3b6b0f232e031b20c124ba5700042aa9f52508702163ea2606cdf"
+  },
+  "ui.mjs": {
+   "bytes": 224601,
+   "sha256": "bedd9538b63baf86a6f9f2253fe8bf5269fbcc414faf8dc41295c715b437697f"
+  },
+  "view.mjs": {
+   "bytes": 62166,
+   "sha256": "e021a112fd717908e19ed171d73c238d960787b9305e8adaa57b1d211285e11a"
+  }
+ }
+}

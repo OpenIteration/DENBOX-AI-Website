@@ -21,7 +21,8 @@ for (const [engine, type, launch] of engines(playwright, process.env.BROWSER_CHA
   const browser = await type.launch(launch);
   const open = async (options) => {
     const context = await browser.newContext(options), page = await context.newPage(), wrong = [];
-    page.setDefaultTimeout(10_000); page.on('pageerror', (e) => wrong.push(String(e)));
+    page.setDefaultTimeout(10_000); // Who goes on before a page has faded in ends the fading. Chrome reports that as an error, although nothing else happens.
+    page.on('pageerror', (e) => { if (!/^InvalidStateError: Transition was aborted because of invalid state/.test(String(e))) wrong.push(String(e)); });
     page.on('response', (r) => { if (r.status() >= 400) wrong.push(`${r.status()} ${r.url()}`); }); page.on('request', (r) => { if (!r.url().startsWith(origin)) wrong.push(`asks ${r.url()}`); });
     await page.goto(home); return { context, page, wrong };
   };
@@ -41,11 +42,11 @@ for (const [engine, type, launch] of engines(playwright, process.env.BROWSER_CHA
     await skip(); await next('Get DENBOX AI'); await next('Check your Mac first'); await enter('compatibility/');
     await skip(); await next('see which models fit', 12); await enter('fit/');
     await skip(); await next('memory'); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('36 GB');
-    await next('ceiling'); await next('model'); await page.keyboard.type('Llama'); const verdict = (s) => page.waitForFunction((v) => document.querySelector('.verdict').textContent === v, s).then(() => true, () => false);
+    await next('usual'); await next('model'); await page.keyboard.type('Llama'); const verdict = (s) => page.waitForFunction((v) => document.querySelector('.verdict').textContent === v, s).then(() => true, () => false);
     is(await verdict('Doesn’t fit'), `${engine} keyboard: a large model doesn’t fit`, await page.innerText('.verdict'));
-    await next('bits'); await next('context'); await next('Use Qwen3 8B'); await page.keyboard.press('Space');
+    await next('Use Qwen3 8B'); await page.keyboard.press('Space');
     is(await verdict('Fits') && await at() === 'model', `${engine} keyboard: the suggestion fits, and the focus is on the changed field`, await at());
-    await next('bits'); await next('context'); await next('Get DENBOX AI'); await enter('downloads/');
+    await next('Get DENBOX AI'); await enter('downloads/');
     await skip(); await next('Developer preview for Mac'); await page.keyboard.press('Enter'); await page.waitForURL(/#/);
     is(await until(`Download the preview for Mac (${megabytes(size)})`, 3), `${engine} keyboard: Tab reaches the download`, await at());
     await download(page, 'keyboard'); is(!wrong.length, `${engine} keyboard: no error, nothing missing, no other website`, wrong.join(' | ').slice(0, 300)); await context.close();

@@ -4,9 +4,10 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { QUIET } from '../test/engines.mjs';
 
 const { chromium } = createRequire(path.join(process.env.WEB_TOOLS ?? '.', 'x.js'))('playwright');
-const browser = await chromium.launch({ channel: 'chrome' }), page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+const browser = await chromium.launch({ channel: 'chrome', args: QUIET }), page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const font = readFileSync(process.env.FONT).toString('base64');
 await page.setContent(`<style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,${font});font-weight:100 900}body{margin:0}svg{display:block}</style>${readFileSync(new URL('../design/share.svg', import.meta.url), 'utf8')}`);
 if (!await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 36px Inter') && [...document.fonts].some((f) => f.status === 'loaded'); })) throw new Error('the font did not load');

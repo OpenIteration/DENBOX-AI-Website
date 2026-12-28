@@ -7,10 +7,12 @@ import { judgeMarkup } from './lib/markup.mjs';
 import { EMPTY, allScripts, mediaFiles, scriptFiles, policy as rules } from './lib/media.mjs';
 import { judgeKinds, judgeModels } from './lib/models.mjs';
 import { judgeAbsolutes } from './lib/absolutes.mjs';
-import { RELEASES_PAGE, judgeApproved, judgeFixed, judgeNumbers, judgeWording } from './lib/releases.mjs';
-import { scriptTag } from './lib/site.mjs';
+import { judgeEngine } from './lib/engine.mjs';
+import { differs, sums } from './scene.mjs';
+import { RELEASES_PAGE, collect, judgeApproved, judgeButtons, judgeFixed, judgeLinks, judgeNumbers, judgeWording } from './lib/releases.mjs';
+import { scriptTag, waitsFor } from './lib/site.mjs';
 import { grouped } from './lib/text.mjs';
-import { WINDOWS_PAGE, judgeWindows, windowsNames } from './lib/windows.mjs';
+import { WINDOWS_PAGE, judgeWindows, savedWindows, windowsNames } from './lib/windows.mjs';
 import { inputs } from './stage.mjs';
 
 /** Every file that may be published, and nothing else. */
@@ -59,7 +61,7 @@ export function judgeSite({ files, site, claims, approved, windows = { approved:
     // A page may load the script that data/site.json names for it and those of its filled places. Only a page with a named script may have fields. Never a form, never a script in the page.
     const page = site.pages.find((p) => `${p.path}index.html` === f), script = page?.script, scripts = allScripts(site, media, page);
     let rest = html;
-    for (const s of scripts) { const tag = scriptTag(base, s, page.early && s === script); need(rest.includes(tag), `${f}: its script is missing`); rest = rest.replace(tag, ''); }
+    for (const s of scripts) { const tag = scriptTag(base, s, waitsFor(page, s)); need(rest.includes(tag), `${f}: its script is missing`); rest = rest.replace(tag, ''); }
     // One film and one sound, only where data/media.json fills a place. They never start or load by themselves, and a film starts silent.
     const alive = tags.filter((t) => t.name === 'canvas' || t.class === 'says'), film = tags.filter((t) => t.name === 'video'), sound = tags.filter((t) => t.name === 'audio'), allowed = rules(site, media, page).includes('media-src');
     need(allowed || !(film.length + sound.length), `${f}: film or sound without a place for it`); need(film.length <= 1 && sound.length <= 1, `${f}: more than one film or sound`);
@@ -141,14 +143,19 @@ export function judgeSite({ files, site, claims, approved, windows = { approved:
   // Pictures, film and models are looked through as well. Only the e-mail rule is left out there: chance bytes look like one.
   for (const f of have.filter((x) => !words.includes(x))) { const text = Buffer.from(files[f], 'latin1').toString('latin1'); for (const [r, what] of [PRIVATE[0], PRIVATE[2]]) need(!r.test(text), `${f}: contains ${what}`); }
   for (const f of words) for (const [r, what] of PRIVATE) need(!r.test(files[f]), `${f}: contains ${what}: ${r.exec(files[f])?.[0].slice(0, 40)}`);
-  for (const f of have.filter((x) => /\.m?js$/.test(x))) {
+  // The 3D engine has rules of its own, see tools/lib/engine.mjs: it may do less than a script of ours, and it draws on a canvas of its own.
+  const SCENE = 'assets/scene/', isEngine = (f) => f.startsWith(SCENE) && f.endsWith('.mjs');
+  bad.push(...judgeEngine(Object.fromEntries(have.filter(isEngine).map((f) => [f.slice(SCENE.length), files[f]]))).map((m) => `assets/${m}`));
+  for (const f of have.filter((x) => /\.m?js$/.test(x) && !isEngine(x))) {
     // alive.mjs may load two scripts of ours later: one so that the first view stays light, and the sounds after a press.
     const ALIVE = 'assets/alive.mjs', later = "import('./living.mjs')", heard = "import('./sounds.mjs')";
+    // lamp.mjs loads the stage for the 3D example after a press, and with it the engine.
+    const LAMP = 'assets/lamp.mjs', stage = "import('./lampstage.mjs')";
     // The first lines of a script may take functions from other files of ours. Nothing else can be loaded, and nothing further down.
-    const LINE = /import \{[\w, ]+\} from '\.\/([a-z]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/[a-z]+\.mjs';\n)*/.exec(text)[0], known = (list, name) => { if (!list.has(name) && have.includes(name)) { list.add(name); for (const m of first(files[name]).matchAll(LINE)) known(list, `assets/${m[1]}`); if (name === ALIVE && files[name].includes(later)) known(list, 'assets/living.mjs'); if (name === ALIVE && files[name].includes(heard)) known(list, 'assets/sounds.mjs'); } return list; };
+    const LINE = /import \{[\w, ]+\} from '\.\/((?:scene\/)?[a-z_]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/(?:scene\/)?[a-z_]+\.mjs';\n)*/.exec(text)[0], known = (list, name) => { if (!list.has(name) && have.includes(name)) { list.add(name); for (const m of first(files[name]).matchAll(LINE)) known(list, `assets/${m[1]}`); if (name === ALIVE && files[name].includes(later)) known(list, 'assets/living.mjs'); if (name === ALIVE && files[name].includes(heard)) known(list, 'assets/sounds.mjs'); if (name === LAMP && files[name].includes(stage)) known(list, 'assets/lampstage.mjs'); } return list; };
     need(site.pages.some((p) => allScripts(site, media, p).some((s) => known(new Set(), `assets/${s}`).has(f))), `${f}: a script that no page names`);
     // The 3D figure and the living mascot may load their model, and he his sounds: these calls and no others, and the page's own rules allow only this website.
-    const model = (from, what = 'model') => `fetch(${from}.dataset.${what}, { credentials: 'omit', redirect: 'error' })`, may = { 'assets/figure.mjs': [model('slot'), "document.createElement('canvas')"], [ALIVE]: [model('canvas'), "document.createElement('canvas')", later, model('canvas', 'sounds'), heard] }[f] ?? [], figure = may.reduce((text, call) => text.replace(call, ''), files[f]);
+    const model = (from, what = 'model') => `fetch(${from}.dataset.${what}, { credentials: 'omit', redirect: 'error' })`, may = { 'assets/figure.mjs': [model('slot'), "document.createElement('canvas')"], [ALIVE]: [model('canvas'), "document.createElement('canvas')", later, model('canvas', 'sounds'), heard], [LAMP]: [stage], 'assets/lampstage.mjs': ["document.createElement('canvas')"] }[f] ?? [], figure = may.reduce((text, call) => text.replace(call, ''), files[f]);
     const own = first(figure), rest = own.replace(LINE, (l, name) => (have.includes(`assets/${name}`) ? '' : l)) + figure.slice(own.length);
     const code = rest.replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '');
     need(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import|eval|Function|localStorage|sessionStorage|indexedDB|cookie|innerHTML|outerHTML|insertAdjacentHTML|write|open|location)\b|https?:/.test(code), `${f}: may send, store or load something`);
@@ -170,9 +177,9 @@ export function readFolder(folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), at = args.indexOf('--media'), from = at < 0 ? undefined : args.splice(at, 2)[1];
-  const { site, claims, approved, windows, snapshot, models, media, notices, rewrite, sources, absolutes, scripts } = inputs({ media: from });
+  const { site, claims, approved, windows, snapshot, models, media, notices, rewrite, sources, absolutes, scripts, engine } = inputs({ media: from });
   const folder = path.join(args[0] ?? 'build/site', site.base), files = readFolder(folder);
-  const bad = [...judgeNumbers({ approved, claims, notices }), ...judgeWording({ files: { ...Object.fromEntries(Object.entries(sources).map(([id, text]) => [`content/${id}.md`, text])), 'data/claims.json': JSON.stringify(claims.claims, null, 1) }, rewrite, claims, notices }), ...judgeAbsolutes({ sources, claims, absolutes }), ...judgeFixed(scripts), ...judgeSite({ files, site, claims, approved, windows, media }), ...judgeModels(models, claims), ...judgeKinds(models), ...judgeApproved(snapshot, approved), ...judgeWindows({ windows, claims })];
+  const bad = [...judgeNumbers({ approved, claims, notices, engine: engine.list }), ...judgeWording({ files: { ...Object.fromEntries(Object.entries(sources).map(([id, text]) => [`content/${id}.md`, text])), 'data/claims.json': JSON.stringify(claims.claims, null, 1) }, rewrite, claims, notices }), ...judgeLinks({ sources, claims, notices }), ...judgeButtons({ ...await collect({ snapshot, approved }), windows: savedWindows(windows) }, claims.source.tag), ...judgeAbsolutes({ sources, claims, absolutes }), ...judgeFixed(scripts), ...differs(engine.list.files, sums(engine.files), 'in assets/scene: node tools/scene.mjs copies it from the app'), ...judgeSite({ files, site, claims, approved, windows, media }), ...judgeModels(models, claims), ...judgeKinds(models), ...judgeApproved(snapshot, approved), ...judgeWindows({ windows, claims })];
   const size = Object.keys(files).reduce((n, f) => n + statSync(path.join(folder, f)).size, 0);
   console.log(bad.length ? bad.join('\n') : `OK: ${Object.keys(files).length} files, ${Math.round(size / 1000)} kB. Links, places, structure, download address, release data and private data checked. ${models.models.length} models in the catalog.`);
   process.exitCode = bad.length ? 1 : 0;

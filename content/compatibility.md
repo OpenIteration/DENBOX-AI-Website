@@ -8,6 +8,13 @@ toc: yes
 
 ::lead You need a Mac with Apple silicon and macOS 14 or later. Macs with an Intel processor can’t run it. It also doesn’t run on iPhone, iPad or Android. For PCs there is an [early preview](#windows).
 
+:::sides
+Mac with Apple silicon | Yes, with macOS 14 or later | [Which models fit](page:fit)
+Mac with an Intel processor | No
+PC with Windows 11, Intel or AMD | [Early preview](#windows), does much less
+iPhone, iPad, Android | No
+:::
+
 ## Find out which Mac you have
 
 1. Open the Apple menu in the top left corner of the screen.
@@ -26,28 +33,37 @@ toc: yes
 | Free disk space | About 1.1 GB for the app | A model takes {models} more, and its download has to leave 6 GB free |
 | Internet | To download the app and a model | Not needed for chatting after that |
 
-**How much memory is enough?** Before every answer the app works out what the chosen model needs, and that much has to be free. For a chat of normal length that is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A long chat needs more. With 8 GB in all, macOS may not leave enough free even for the smallest one. [Work it out for your Mac](page:fit)
+[See which models fit](page:fit), or [get the Mac app](page:downloads).
+
+### How much memory is enough?
+
+Before every answer the app works out what the chosen model needs, and that much has to be free. For a chat of normal length that is:
+
+- about 4 GB with Qwen3 1.7B
+- about 6 GB with Qwen3-VL 4B
+- about 8 GB with Qwen3 8B
+
+A long chat needs more. With 8 GB in all, macOS may not leave enough free even for the smallest one.
 
 ## What has been tested
 
-All tests were made on one Mac: an M4 Max with 48 GB of memory and macOS 27.
-
-These have **not** been tested yet:
-
-- macOS 14 and 26. On macOS 15 an automatic check started the app and asked its engine for GGUF models a few easy questions. Nobody has used the app there
-- Macs with 8, 16, 24 or 32 GB of memory
-- Any other Apple chip
-- A Mac that was set up for a new user
+:::sides
+Used by us | One Mac: M4 Max, 48 GB of memory, macOS 27
+Automatic check only | macOS 15: it started the app and asked its engine for GGUF models a few easy questions. Nobody has used the app there
+Not tested | macOS 14 and 26 | Macs with 8, 16, 24 or 32 GB of memory | Any other Apple chip | A Mac that was set up for a new user
+:::
 
 The app is built to work there, but nobody has confirmed it. If you try it, [your report helps](page:help#report-a-problem).
 
 ## AI models
 
+**Preview** means that it is in the download, but only partly tested, or that it needs something the download does not contain.
+
 | Kind | Works? | Remark |
 | --- | --- | --- |
 | MLX models with safetensors files | Yes, most | The app checks each model before the download |
 | Models that need their own program code | No | The app refuses to run it, for your safety |
-| Models with an approval form on Hugging Face | Not from the app | Its publisher has to give you access first |
+| Models with an approval form on Hugging Face | No, not from the app | Its publisher has to give you access first |
 | GGUF models | Preview | On our own Mac tried with one very small model only |
 | Models running in Ollama or LM Studio | Preview | Off until you connect the program. Never tried with the real ones |
 | Cloud models from Hugging Face | Preview | Off at first. The app asks before each answer. Not tried from start to finish |
@@ -59,7 +75,7 @@ The app is built to work there, but nobody has confirmed it. If you try it, [you
 | PDF, Word, Excel, PowerPoint, text | Yes | Up to 18,000 characters of each document |
 | Scanned PDF | Preview | Text is recognized, in a chat on up to 20 scanned pages of a file, in Knowledge and legal cases on up to 60. Single letters and digits can be wrong |
 | Pictures | Yes | The model must be able to read pictures |
-| Sound and video | Not in this download | It has no decoder and no engine for them |
+| Sound and video | No, not in this download | It has no decoder and no engine for them |
 | Files with a password | No | The app tells you right away |
 
 ## Windows

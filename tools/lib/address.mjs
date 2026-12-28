@@ -16,7 +16,7 @@ export function outside(target, hosts) {
   return u.protocol === 'https:' && hosts.includes(u.hostname) && !u.username && !u.password && !u.port && [u.href, u.href.replace(/\/$/, '')].includes(target) && !/[\u0000-\u0020"'<>\\^`{|}\u007f-\uffff]/.test(target) ? target : null;
 }
 /** Files and the script that only the mascot needs. */
-const HIS = (name) => /^mascot-/.test(name) || ['unfold.mjs', 'motion.mjs'].includes(name);
+const HIS = (name) => /^mascot-/.test(name) || name === 'unfold.mjs';
 /** One word with a capital letter. No name, or a stand-in such as "NAME", and nothing is built or published. */
 const NAME = /^\p{Lu}\p{Ll}{2,}$/u;
 /**

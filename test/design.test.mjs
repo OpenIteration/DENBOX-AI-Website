@@ -27,7 +27,7 @@ test('every slider has our own handle and track: those of the browser are too pa
   const styles = files['assets/site.css'], sliders = Object.values(files).filter((f) => typeof f === 'string').flatMap((f) => [...f.matchAll(/<input[^>]*type="range"/g)]);
   assert.ok(sliders.length, 'the calculator has a slider');
   assert.match(files['fit/index.html'], /class="fields"[^]*?type="range"/);
-  for (const part of ['', '::-webkit-slider-runnable-track', '::-webkit-slider-thumb', '::-moz-range-track', '::-moz-range-thumb']) assert.ok(styles.includes(`:is(.knobs input, .fields [type="range"])${part} {`), part || 'the slider');
+  for (const part of ['', '::-webkit-slider-runnable-track', '::-webkit-slider-thumb', '::-moz-range-track', '::-moz-range-thumb']) assert.ok(styles.includes(`:is(.knobs input, .fields [type="range"], .lamp [type="range"])${part} {`), part || 'the slider');
   assert.doesNotMatch(styles, /\[type="range"\][^{]*\{[^}]*accent-color/);
 });
 test('at most one yellow action on a page', async () => {
@@ -69,6 +69,6 @@ test('the guide of the tour: one caption for every way to a chapter, each with i
     const less = outlines(half); assert.ok(less.length < all.length && less.every((d) => all.includes(d)), 'chapter 2: the same drawing, arms still folded away');
     for (const [n, svg] of [half, whole].entries()) { const pale = [...svg.matchAll(/<g( opacity="\.22")?[^>]*><path d="[^"]+" fill="#6B717B"/g)].map((m) => Boolean(m[1])).slice(0, 3).reverse(); assert.deepEqual(pale, [0, 1, 2].map((i) => i !== n + 1), `chapter ${n + 2}: its own fin in full colour`); }
   }
-  // The way through the chapters needs no script. The only one on the page belongs to the 3D figure.
-  assert.deepEqual([...html.matchAll(/<script[^>]*src="[^"]*\/([^"]+)"/g)].map((m) => m[1]), given.site.mascot.shown ? ['figure.mjs'] : []);
+  // The way through the chapters needs no script. Those on the page belong to the 3D figure and the 3D example.
+  assert.deepEqual([...html.matchAll(/<script[^>]*src="[^"]*\/([^"]+)"/g)].map((m) => m[1]), [...given.site.mascot.shown ? ['figure.mjs'] : [], 'lamp.mjs']);
 });

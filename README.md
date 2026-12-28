@@ -48,7 +48,7 @@ node tools/development.mjs ../DENBOX-AI            # the changes in data/develop
 node tools/privacy.mjs ../DENBOX-AI                # every server named in the app's code is on its privacy page
 node test/places.mjs                                # film, sound, 3D and pictures with made-up files. Needs WEB_TOOLS as below
 node test/figure.mjs                                # the real 3D figure on the tour: loading, slider, keyboard, everything that can go wrong. Needs WEB_TOOLS as below
-node test/alive.mjs                                 # the living mascot at the top: when he starts, Pause, Stop talking, his words cover nothing, when he doesn't come. --media test/media takes a stand-in. Needs WEB_TOOLS as below
+node test/alive.mjs                                 # the living mascot on the home page: that he waits until somebody wakes him, Pause, Stop talking, his words cover nothing, when he doesn't come. --media test/media takes a stand-in. Needs WEB_TOOLS as below
 node test/intrusion.mjs                            # hostile text and real intrusions in Chrome and WebKit. Needs WEB_TOOLS as below
 node test/journey.mjs                              # from the home page to the download, by keyboard and by touch. Needs WEB_TOOLS
 node test/audit.mjs                                # every page: Tab key, focus ring, 200% and 400% zoom, large letters, announcements. Needs WEB_TOOLS
@@ -77,10 +77,11 @@ There the browsers come from `WEB_TOOLS`. Set `BROWSER_CHANNEL=chrome` to use th
 1. `node tools/releases.mjs` shows what GitHub offers and what differs from the saved copy.
 2. Read the release and its `BUILD_VERIFICATION.md`. Put the tag, commit, size, checksum and signature first in `data/approved-releases.json`, then run `node tools/enter.mjs`: it writes the commit to `data/claims.json`, `data/models.json` and the workflow of the checks. The pages can be prepared before the image is built. Until every number is there, `tools/check.mjs` names what is missing and fails.
 3. `node tools/releases.mjs --write` saves the new copy. Write down in `data/notices.json` what the version brought, if its release notes have no part “What is new”. Does it replace a version that nobody should use any more? Take that one off the list of approved releases and name it there under `replaced`, with the public notices, its day in `published` and an entry in `news`: the Versions page then no longer needs its release page, which may be gone. It is then never offered again, and the pages tell people who still have it.
-4. Go through `data/claims.json` and `data/models.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches.
-5. Run the checks and commit. `tools/check.mjs` refuses pages that describe a version which `data/releases.json` does not have, so they can't go online before the release.
+4. `node tools/scene.mjs ../DENBOX-AI`, with the clone at the tag of the release, copies the 3D engine and writes down the commit it comes from. `tools/check.mjs` compares it with the commit of the release.
+5. Go through `data/claims.json` and `data/models.json`: new tag and commit, new states. `tools/claims.mjs` names every sentence that no longer matches. The pages write `{mac}` and `{windows}` for the numbers of the versions, also in links. A link to an older version is refused everywhere but on the Versions page.
+6. Run the checks and commit. `tools/check.mjs` refuses pages that describe a version which `data/releases.json` does not have, so they can't go online before the release.
 
-The website is only built again when somebody publishes it. If that happens after a new preview came out and before these steps are done, there is no download button at all, also none for the release before.
+The website is only built again when somebody publishes it. If that happens after a new preview came out and before these steps are done, there would be no download button at all, also none for the release before. So `node tools/stage.mjs --live` ends with an error then, for the Mac and for Windows, and nothing is published. It does the same while the release that the pages describe is still a draft. `tools/check.mjs` says the same of the saved copy.
 
 ### For Windows
 
@@ -93,7 +94,7 @@ The Windows app is a repository of its own, with its own numbers. `tools/lib/win
 
 ## With or without the mascot
 
-The mascot is Denbo, the DENBOX robot. He is a character, never the name of a product or a download. `"mascot"` in `data/site.json` is the only place for his name on the pages, and `"shown"` there is the one switch. With `true` the website shows his drawings. With `false` the same pages come without any trace of him: a drawing of a page stands at the top, plain signs mark the tasks and chapters, and the icon is a neutral one. The words and links are the same, a test compares them. To try the other version without changing the file, put `MASCOT=on` or `MASCOT=off` before a command:
+The mascot is Denbo, the DENBOX robot. He is a character, never the name of a product or a download. `"mascot"` in `data/site.json` is the only place for his name on the pages, and `"shown"` there is the one switch. With `true` the website shows his drawings. With `false` the same pages come without any trace of him: a drawing of a page stands in his place, plain signs mark the tasks and chapters, and the icon is a neutral one. The words and links are the same, a test compares them. To try the other version without changing the file, put `MASCOT=on` or `MASCOT=off` before a command:
 
 ```sh
 MASCOT=off node tools/stage.mjs                              # builds the version without him

@@ -74,7 +74,8 @@ test('the download page: warning, name, size and checksum before the button', as
   for (const s of ['No Apple Developer ID signature, not notarized', '<dt>Channel</dt><dd>Developer preview</dd>', 'Apple silicon (M1 or later). It doesn’t run on Macs with an Intel processor', 'macOS 14 or later', 'not notarized by Apple', `Version ${tag.slice(1)}`, `${grouped(size)} bytes`, sha256]) assert.ok(at(s) < button, s);
   assert.match(html, /There is no stable version yet\./);   // The box for the Mac has nothing of Windows, and the one for Windows nothing of the Mac. test/windows.test.mjs looks at Windows. The steps name the size and the list with the same checksum.
   const box = (id) => html.slice(html.indexOf(`aria-labelledby="${id}"`)).split('</section>')[0]; assert.doesNotMatch(box('dl-preview'), /Windows|\.exe|\.zip/); assert.doesNotMatch(box('dl-windows'), new RegExp(`\\.dmg|${sha256}|DENBOX-AI/releases`));
-  assert.match(html, /<th scope="row">Windows, early preview<\/th><td>Version 0\.1\.0<\/td><td>Intel or AMD, 64 bit\. Not ARM<\/td><td>19 MB, as a ZIP 30 MB<\/td><td>Not signed<\/td>/); assert.match(html, /<th scope="row">Mac, stable<\/th><td>Nothing yet<\/td><td>–/);
+  const twin = (name) => html.slice(html.indexOf(`<p class="twin-name">${name}</p>`)).split('</div>')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(twin('Mac'), new RegExp(`Version ${tag.slice(1).replaceAll('.', '\\.')} .*Developer preview.*Apple silicon \\(M1 or later\\), macOS 14 or later.*Not signed or notarized by Apple.*${megabytes(size)}.*Get the Mac app`)); const [pc] = given.windows.approved; assert.match(twin('Windows'), new RegExp(`Version ${pc.tag.slice(1).replaceAll('.', '\\.')} .*does much less.*Intel or AMD, 64 bit.*Not signed.*${megabytes(pc.files.setup.size)}, as a ZIP ${megabytes(pc.files.zip.size)}.*Get the preview for Windows`)); assert.match(html, /There is no stable version yet/);
   assert.ok(html.includes(`The size must be ${grouped(size)} bytes`)); assert.ok(html.includes(`<code>SHA256SUMS.txt</code> on <a href="https://github.com/OpenIteration/DENBOX-AI/releases/tag/${tag}">`));
   assert.match(html, /last checked against GitHub on \d+ \w+ 20\d\d/);
 });
@@ -91,7 +92,7 @@ test('no match, no download button: every page keeps the way to the official pag
     assert.deepEqual([...new Set(Object.values(await build(c)).join().match(/https:[^"]*\/releases\/download\/[^"]*/g))].map((a) => a.replace(/^.*OpenIteration\/([^/]*)\/.*\.(\w+)$/, '$1 $2')), ['DENBOX-AI-for-Windows exe', 'DENBOX-AI-for-Windows zip']);
     const files = await build({ ...c, windows: undefined }), html = files['downloads/index.html'];
     assert.doesNotMatch(Object.values(files).join(), /releases\/download\/|class="button" href="https:/);
-    assert.match(html, /https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases/); assert.doesNotMatch(html, /<th scope="row">Mac[^<]*<\/th><td>[^<]*<\/td><td>[^–]/, 'the table names no chip, size or signature');
+    assert.match(html, /https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases/); assert.match(html, /<p class="twin-name">Mac<\/p><p>(?:<strong>[^<]*<\/strong>(?:, no verified file)?)<\/p><p class="alone"><a /, 'the card names no chip, size or signature');
     assert.deepEqual(judge(files), []);
   }
 });

@@ -12,16 +12,19 @@ const drawn = existsSync(path.join(root, 'design/mascot-awake.svg')), make = asy
 const judge = ({ given, files }) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }), text = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const plain = await make(false), full = drawn ? await make(true) : null, fixture = path.join(root, 'test/media');
 
+/** A page without the 3D example, which has its own script and controls. */
+const bare = (html) => html.replace(/<section class="lamp"[^]*?<\/section>/, '').replace(/<script[^>]*lamp\.mjs"[^>]*><\/script>/, '');
 test('without the mascot: whole, and nothing speaks of him or of something missing', async () => {
   assert.deepEqual(judge(plain), []);
   for (const v of [plain, await make(false, fixture)]) for (const [f, content] of Object.entries(v.files)) {
     assert.doesNotMatch(f, /mascot|unfold/i); const words = Buffer.from(content).toString('latin1').replace('<meta name="robots"', '');
-    assert.doesNotMatch(words, /denbo(?!x)|mascot|robot|\bfins?\b|unfold/i, f); if (f.endsWith('.html')) assert.doesNotMatch(text(words), /coming soon|placeholder|not available yet|no (?:film|picture|screenshot)s? yet/i, f);
+    assert.doesNotMatch(words, f.startsWith('assets/scene/') ? /denbo(?!x)|mascot|robot/i : /denbo(?!x)|mascot|robot|\bfins?\b|unfold/i, f);   // in the 3D engine a mesh has fins and paper unfolds 
+    if (f.endsWith('.html')) assert.doesNotMatch(text(words), /coming soon|placeholder|not available yet|no (?:film|picture|screenshot)s? yet/i, f);
   }
 });
 test('without the mascot: no empty place, and the page needs nothing of his', () => {
-  const home = plain.files['index.html']; assert.equal((home.match(/<section class="scene/g) ?? []).length, 2); assert.doesNotMatch(home, /<picture|<script|<button(?! type="button" class="menu-button")/); assert.match(home, /<svg class="sheet"[^>]* role="img" aria-label="[^"]+"/);
-  assert.equal((home.match(/<svg class="fan"/g) ?? []).length, 3); assert.equal((plain.files['tour/index.html'].match(/<div class="pose"><svg/g) ?? []).length, 3);
+  const home = bare(plain.files['index.html']); assert.equal((home.match(/<section class="scene/g) ?? []).length, 2); assert.doesNotMatch(home, /<picture|<script|<button(?! type="button" class="menu-button")/); assert.match(home, /<svg class="sheet"[^>]* role="img" aria-label="[^"]+"/);
+  assert.equal((home.match(/<svg class="sketch"/g) ?? []).length, 3); assert.equal((plain.files['tour/index.html'].match(/<div class="pose"><svg/g) ?? []).length, 3);
   assert.doesNotMatch(plain.files['style/index.html'], /<ul class="poses"><\/ul>/);
 });
 test('film and pictures of the app also fit without him, sound and figure belong to him', async () => {
@@ -30,13 +33,13 @@ test('film and pictures of the app also fit without him, sound and figure belong
 test('both versions have the same pages, words and links apart from his own', { skip: !drawn && 'his drawings are not in this copy' }, () => {
   assert.deepEqual(judge(full), []); const pages = (v) => Object.keys(v.files).filter((f) => f.endsWith('.html')).sort(); assert.deepEqual(pages(plain), pages(full));
   // His section on the tour, with its entry in the list and its evidence, and the sentence on the home page that leads there.
-  const own = (html) => html.replace(/<h2 id="chat-with-a-companion">[^]*?(?=<h2 )/, '').replace(/<li[^>]*><a href="#chat-with-a-companion">[^<]*<\/a><\/li>/, '')
-    .replace(/<p class="fine">This is Denbo, the DENBOX robot\.[^]*?<\/p>/, '').replace(/<li>The DENBOX robot can answer in a chat[^]*?<\/li>/, '');
+  const own = (html) => html.replace(/<h2 id="chat-with-a-companion">[^]*?(?=<h2 )/, '').replace(/<li[^>]*><a href="#chat-with-a-companion">[^<]*<\/a><\/li>/g, '')
+    .replace(/<h3 id="the-moving-robot">[^]*?<\/dl>/, '').replace(/<p class="fine">This is Denbo, the DENBOX robot\.[^]*?<\/p>/, '').replace(/<li>The DENBOX robot can answer in a chat[^]*?<\/li>/, '');
   // The sentences of the news that data/notices.json marks as his.
   const marked = Object.values(full.given.notices.news).flat().flatMap((p) => p.changes).filter((c) => c.mascot).map((c) => c.text);
   for (const f of pages(full).filter((x) => x !== 'style/index.html')) {
     const [a, b] = [full, plain].map((v) => own(/<body[^]*/.exec(v.files[f])[0]).split(/<[^>]*>/).map((t) => t.trim()).filter(Boolean));
-    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'index.html' && ['Pause', 'Stop talking', 'Sounds on', 'Still pictures only'].includes(s)) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s)) || (f === 'versions/index.html' && marked.includes(s))), `${f}: ${only.join(' | ')}`);
+    const only = a.filter((s) => !b.includes(s)); assert.ok(only.every((s) => /Denbo\b/.test(s) || (f === 'index.html' && ['Stop talking', 'Sounds on', 'Still pictures only'].includes(s)) || (f === 'tour/index.html' && ['Show in 3D', 'Fold and unfold', 'Turn'].includes(s)) || (f === 'versions/index.html' && marked.includes(s))), `${f}: ${only.join(' | ')}`);
     const links = (v) => [...own(v.files[f]).matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]); assert.deepEqual(links(plain), links(full), f);
   }
 });

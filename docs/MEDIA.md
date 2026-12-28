@@ -35,12 +35,12 @@ The build stops if a file is missing, too large, of another kind, or carries not
 
 ## How it behaves
 
-- One thing starts by itself: the living mascot. Everything else waits for a press. Only the poster and the captions come with the page.
-- The living mascot starts when the page has loaded and at least half of his picture is in view. Before that none of his files is loaded. He never comes with Reduce Motion, when data should be saved, or without WebGL 2. The still picture is there from the first moment and stays if he can't come. He fades in over it in 0.4 seconds and only then begins to move.
+- Nothing starts by itself, the living mascot neither. Everything waits for a press. Only the poster and the captions come with the page.
+- The living mascot starts when somebody presses "Wake Denbo", and moves while at least half of his picture is in view. Before the press none of his files is loaded. He never comes with Reduce Motion, when data should be saved, or without WebGL 2. The still picture is there from the first moment and stays if he can't come. He fades in over it in 0.3 seconds and only then begins to move.
 - He follows the pointer, notices clicks, scrolling and keys, and says something when nobody does anything. `assets/living.mjs` tells him that a key was pressed, never which one. The space bar scrolls the page as always and he hops; only after a click on him, with the pointer still there, it is for him alone.
 - On a weak device the still picture stays: with less than 4 GB of memory or fewer than 4 processor cores, as far as the browser says so. And after his first 3 seconds the page counts: if he drew less than 15 pictures a second, he goes and the still picture comes back.
 - "Sounds on" stands beside the other buttons, if `alive` names a file with sounds. They are loaded by that press and never before. Only what a person causes makes a sound.
-- "Pause" and "Stop talking" stand below the picture from the start. Pause holds him and draws nothing more. Both last until the page is left, because nothing is stored.
+- After the press the same button says "Pause", and "Stop talking" stands beside it. Pause holds him and draws nothing more. Both last until the page is left, because nothing is stored.
 - His sentences have a place of their own, two rows high and higher with larger letters, where neither text nor buttons are. They are hidden from screen readers, like the drawing, because a sentence that comes by itself would interrupt people who listen to the page. The picture keeps its description.
 - "Watch Denbo unfold" lets him do it himself while he moves. If he is paused or not there, the rendered pictures play as before.
 - He rests when he is out of sight or the tab is in the background, and goes on afterwards unless somebody paused him. If the browser takes his drawing away meanwhile, the still picture is there at once, and he comes back when somebody looks. After the fifth time the still picture stays.

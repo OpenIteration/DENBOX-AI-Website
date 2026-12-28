@@ -126,11 +126,12 @@ export function offer(rel, approved) {
 export const missingNumbers = (approved) => approved.flatMap((a) => [[HEX40.test(a.commit ?? '') && !/^0+$/.test(a.commit), 'commit'], [HEX64.test(a.sha256 ?? ''), 'sha256'], [Number.isSafeInteger(a.size) && a.size > 1e6, 'size'], [/^\d{4}-\d{2}-\d{2}$/.test(a.reviewed ?? ''), 'reviewed']]
   .filter(([ok]) => !ok).map(([, k]) => `data/approved-releases.json: ${a.tag}: ${k} is empty or wrong`));
 /** The pages must describe the version they offer, and no sentence may stand without its source. */
-export function judgeNumbers({ approved, claims, notices }) {
+export function judgeNumbers({ approved, claims, notices, engine }) {
   const [newest] = approved, { tag, commit } = claims.source, bad = missingNumbers(approved);
   if (!newest) return ['data/approved-releases.json: no release'];
   if (newest.tag !== tag) bad.push(`data/claims.json: describes ${tag}, but ${newest.tag} is offered`);
   if (!HEX40.test(commit) || /^0+$/.test(commit) || newest.commit !== commit) bad.push('data/claims.json: not the commit of the offered version, see tools/enter.mjs');
+  if (engine && engine.commit !== newest.commit) bad.push('data/scene.json: the 3D engine was not copied from the commit of the offered version, see tools/scene.mjs');
   for (const p of notices.news[tag] ?? []) for (const c of p.changes) if (!c.evidence?.length || c.evidence.some((e) => !e.file || !e.says)) bad.push(`data/notices.json: no source yet for "${c.text}"`);
   // The Versions page has nothing but this about a version that is no longer public.
   for (const [t, r] of Object.entries(notices.replaced ?? {})) if (!Number.isFinite(Date.parse(r.published)) || !notices.news[t]?.length) bad.push(`data/notices.json: ${t} was replaced and needs its day in "published" and an entry in "news"`);
@@ -147,10 +148,18 @@ export function judgeWording({ files, rewrite, claims, notices }) {
   return bad;
 }
 
+/** Links on the pages to an older version of the app or of its Windows edition. A page writes {mac} or {windows} instead of a number. The Versions page tells the history and may lead to old versions. */
+export function judgeLinks({ sources, claims, notices }) {
+  const LINK = /github\.com\/(OpenIteration\/DENBOX-AI(?:-for-Windows)?)\/(?:blob|tree|raw|releases\/(?:tag|download))\/(v\d[\w.-]*)/g, tags = { [claims.source.repository]: claims.source.tag, [claims.windows.repository]: claims.windows.tag };
+  // The reasons why a version was replaced stand on the Downloads page too.
+  const texts = { ...Object.fromEntries(Object.entries(sources).filter(([id]) => id !== 'versions').map(([id, text]) => [`content/${id}.md`, text])), 'data/notices.json, replaced': JSON.stringify(notices.replaced) };
+  return Object.entries(texts).flatMap(([name, text]) => [...text.matchAll(LINK)].filter(([, repo, tag]) => tag !== tags[repo]).map((m) => `${name}: leads to ${m[2]}, but the website describes ${tags[m[1]]}: ${m[0]}`));
+}
+
 /** A version of the app that a script carries itself is forgotten at the next release. It takes the tag from data/claims.json instead. scripts: { name: text }. */
 export const judgeFixed = (scripts) => Object.entries(scripts).flatMap(([name, text]) => [...text.matchAll(/(?<![\d.])v?0\.\d+\.\d+(?![\d.]*\d)/g)].map((m) => `${name}: has the version ${m[0]} in it. Take claims.source.tag`));
 
-/** Every reviewed release has to match the saved copy. Otherwise its button would vanish without a word. A release that nobody has reviewed yet is no problem here. */
+/** Every reviewed release has to match the saved copy. Otherwise its button would vanish without a word. A release that nobody has reviewed yet is no problem here; judgeButtons looks at that. */
 export function judgeApproved(data, approved, now = Date.now()) {
   const saved = readSnapshot(data, now);
   if (!saved) return ['data/releases.json: the saved copy cannot be used'];
@@ -163,6 +172,15 @@ export function judgeApproved(data, approved, now = Date.now()) {
       : [file.digest !== null && file.digest !== `sha256:${review.sha256}` && 'the checksum differs from the reviewed one', file.size !== review.size && 'the size differs from the reviewed one'].filter(Boolean);
     return reasons.length ? [`data/releases.json: ${review.tag}: ${reasons.join('; ')}`] : [];
   });
+}
+
+/** A published release whose file cannot be offered. Its button would vanish without a word, so nothing is published then. The first argument is what collect() returns, with the answer for Windows under "windows". described: the tag of the Mac version that the texts are about. It must be public. */
+export function judgeButtons({ stable, preview, windows, history }, described) {
+  const bad = [], say = (name, r) => bad.push(`${name}: ${r.tag_name} is published, but there would be no download button: ${r.offer.reasons.join('; ')}`), mac = [stable, preview].filter(Boolean);
+  if (mac.length && !mac.some((r) => r.offer.ok)) say('Mac', mac[0]);
+  if (windows?.release && !windows.release.offer.ok) say('Windows', windows.release);
+  if (described && !history?.some((r) => r.tag_name === described)) bad.push(`Mac: the texts describe ${described}, but it is not among the published releases`);
+  return bad;
 }
 
 // ---------- network ----------

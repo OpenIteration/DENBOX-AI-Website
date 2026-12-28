@@ -36,15 +36,18 @@ export function markdown(source, options = {}) {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const out = [];
   let i = 0;
-  const starts = (s) => /^(#{1,6}\s|```|>\s?|[-*]\s+|\d+\.\s+|\|)/.test(s) || (block && /^:::?[a-z]/.test(s));
+  const starts = (s) => /^(#{1,6}\s|```|>\s?|[-*]\s+|\d+\.\s+|\|)/.test(s) || (block && /^::{1,3}[a-z]/.test(s));
+  // A cell of our own tables that begins with yes, no or preview gets a sign of its own form, so that it is found without reading and without colour.
+  const cell = (s) => (block ? line(s).replace(/^(Yes|No|Preview)(?=[,.]|$)/, (w) => `<span class="mark mark-${w.toLowerCase()}">${w}</span>`) : line(s));
   while (i < lines.length) {
     const l = lines[i];
     let m;
     if (!l.trim()) { i++; continue; }
-    if (block && (m = /^:::([a-z-]+)\s*(.*)$/.exec(l))) {
-      const inner = [];
-      for (i++; i < lines.length && lines[i].trim() !== ':::'; i++) inner.push(lines[i]);
-      if (i === lines.length) throw new Error(`:::${m[1]} is never closed`);
+    // A block with four colons can hold blocks with three.
+    if (block && (m = /^(::::?)([a-z-]+)\s*(.*)$/.exec(l))) {
+      const inner = [], [, colons] = m; m = [m[0], m[2], m[3]];
+      for (i++; i < lines.length && lines[i].trim() !== colons; i++) inner.push(lines[i]);
+      if (i === lines.length) throw new Error(`${colons}${m[1]} is never closed`);
       i++; out.push(block(m[1], m[2].trim(), inner.join('\n'))); continue;
     }
     if (block && (m = /^::([a-z-]+)\s*(.*)$/.exec(l))) { out.push(block(m[1], m[2].trim())); i++; continue; }
@@ -71,8 +74,10 @@ export function markdown(source, options = {}) {
       if (rows.length > 1 && rows[1].every((c) => /^:?-+:?$/.test(c))) {
         const [head, , ...body] = rows;
         const label = escapeHtml(headings.at(-1)?.text.replace(/&[a-z#0-9]+;/g, '') || head.join(', '));
-        out.push(`<div class="table" role="region" aria-label="Table: ${label}" tabindex="0"><table><thead><tr>${head.map((c) => `<th scope="col">${line(c)}</th>`).join('')}</tr></thead><tbody>${
-          body.map((r) => `<tr>${head.map((_, k) => k ? `<td>${line(r[k] ?? '')}</td>` : `<th scope="row">${line(r[0] ?? '')}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+        // Three columns and more stand below each other on a phone (assets/site.css). Then the browser no longer knows that it is a table, so the roles say it, and each cell shows the name of its column.
+        const many = head.length > 2, role = (r) => (many ? ` role="${r}"` : ''), name = (k) => (many ? `<span class="col" aria-hidden="true">${line(head[k]).replace(/<\/?a\b[^>]*>/g, '')}</span>` : '');
+        out.push(`<div class="table${many ? ' many' : ''}" role="region" aria-label="Table: ${label}" tabindex="0"><table${role('table')}><thead${role('rowgroup')}><tr${role('row')}>${head.map((c) => `<th scope="col"${role('columnheader')}>${line(c)}</th>`).join('')}</tr></thead><tbody${role('rowgroup')}>${
+          body.map((r) => `<tr${role('row')}>${head.map((_, k) => k ? `<td${role('cell')}>${name(k)}${many ? `<span${/^<a [^>]*>(?:[^<]|<(?!\/a>))*<\/a>$/.test(cell(r[k] ?? '')) ? ' class="alone"' : ''}>` : ''}${cell(r[k] ?? '')}${many ? '</span>' : ''}</td>` : `<th scope="row"${role('rowheader')}>${line(r[0] ?? '')}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`);
       } else out.push(`<p>${rows.map((r) => line(r.join(' '))).join('<br>')}</p>`);
       continue;
     }

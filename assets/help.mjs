@@ -1,4 +1,4 @@
-import { find } from './search.mjs';
+import { find, words } from './search.mjs';
 // Search on the Help page. All answers are on the page already; this lists the ones that fit, best first.
 // It sends nothing, stores nothing and hides no answer.
 const panel = document.getElementById('help-search'), field = panel.querySelector('input'), count = panel.querySelector('.count'), status = panel.querySelector('[role="status"]');
@@ -12,15 +12,19 @@ const answers = [...document.querySelectorAll('main h3[id]')].map((h) => {
   return { id: h.id, title: h.textContent, also, text, group };
 });
 
+/** Who writes Windows means the Windows app: its answers come first. */
+const windows = (id) => answers.find((a) => a.id === id).group === 'Windows';
+const sorted = (asked, ids) => (words(asked).includes('windows') ? [...ids].sort((a, b) => windows(b) - windows(a)) : ids);
+
 let waiting;
 function show(event) {
-  const asked = field.value.trim(), ids = asked ? find(asked, answers) : [];
+  const asked = field.value.trim(), ids = asked ? sorted(asked, find(asked, answers)) : [];
   list.replaceChildren(...ids.map((id) => {
     const a = answers.find((x) => x.id === id), item = document.createElement('li'), link = document.createElement('a'), where = document.createElement('span');
-    link.href = `#${id}`; link.textContent = a.title; where.textContent = a.group; item.append(link, where);
+    link.href = `#${id}`; link.textContent = a.title; where.textContent = windows(id) ? 'Windows app' : `Mac app, ${a.group}`; item.append(link, where);
     return item;
   }));
-  count.textContent = !asked ? '' : !ids.length ? 'No answer has these words. Try a single word, such as “download”.' : ids.length === 1 ? '1 answer' : `${ids.length} answers, the best first`;
+  count.textContent = !asked ? '' : !ids.length ? 'No answer has these words. Try a single word, such as “download”, or go to “Report a problem” or “Windows” at the end of this page.' : ids.length === 1 ? '1 answer' : `${ids.length} answers, the best first`;
   // Screen readers hear the number when somebody has stopped typing, not after every letter.
   clearTimeout(waiting); if (event?.type === 'input') waiting = setTimeout(() => { status.textContent = count.textContent; }, 600);
   clear.hidden = !asked;

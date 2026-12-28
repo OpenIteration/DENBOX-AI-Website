@@ -1,9 +1,10 @@
 {
-  "about": "The experiments on the Notebook page. The result and its limits are the statement named in \"claim\" (data/claims.json). Here stand the date, the version, the method, and where the public record is. tools/claims.mjs checks every quotation in the tagged source.",
+  "about": "The experiments on the Notebook page. The result and its limits are the statement named in \"claim\" (data/claims.json). show holds the large figures of a result, and tools/lib/site.mjs refuses one that the statement does not contain. Here stand the date, the version, the method, and where the public record is. tools/claims.mjs checks every quotation in the tagged source.",
   "mac": "One Mac: M4 Max, 48 GB of memory, macOS 27.2.1",
   "experiments": {
     "models": {
       "claim": "speed-models", "date": "2026-12-14", "version": "0.10.0",
+      "show": {"bars": true, "figures": [["326", "tokens a second", "Qwen3 1.7B"], ["162", "tokens a second", "Qwen3-VL 4B"]]},
       "method": "Each model was downloaded with the app and wrote an answer of at least 218 tokens. The speed was noted. A token is a piece of a word.",
       "also": "The public record also names 3.3 GB and 1.2 GB of memory. That is only what the model library counts for itself. The whole app needs more, so don’t plan with these numbers.",
       "evidence": [
@@ -13,12 +14,14 @@
     },
     "start": {
       "claim": "speed-start", "date": "2026-12-15", "version": "0.11.0",
+      "show": {"figures": [["0.61", "seconds", "The middle one of 20 starts"], ["2.8", "seconds", "The very first start"]]},
       "method": "The packaged app was opened 20 times. We measured the time until its window was on the screen.",
       "also": "Only the summary is public. The file with the single measurements is not, so you can’t check them one by one.",
       "evidence": [{ "file": "docs/BENCHMARKS.md", "says": "Packaged 0.11.0, no model, 200 made-up chats" }]
     },
     "idle": {
       "claim": "issue-idle", "date": "2026-12-15", "version": "0.10.8 and 0.11.0",
+      "show": {"bars": true, "figures": [["4.4", "% of one core", "First test, at most"], ["1.5", "% of one core", "Second test, without helper programs"], ["2", "% of one core", "The aim"]], "note": "The two tests did not count the same: the second left out helper programs of macOS. So don’t read the difference as progress."},
       "method": "The app stood open with its window on the screen, without a model and without a task. We noted how much of the processor it used.",
       "also": "Helper programs of macOS that draw the window were not counted in the second test. Here too, only the summary is public.",
       "evidence": [
@@ -28,6 +31,7 @@
     },
     "stop": {
       "claim": "speed-stop", "date": "2026-12-15", "version": "0.11.0",
+      "show": {"bars": true, "figures": [["97", "milliseconds", "The middle one of 30 stops"], ["209", "milliseconds", "The slowest"]]},
       "method": "The app worked in a made-up test app. We gave the stop signal 30 times while a step was under way, and measured the time until the step was given up.",
       "evidence": [
         { "file": "docs/COMPUTER_AGENT.md", "says": "Measured on this Mac (M4 Max, macOS 27.2.1) | median | 95% | worst" },
@@ -36,6 +40,7 @@
     },
     "knowledge": {
       "claim": "speed-knowledge", "date": "2026-12-15", "version": "0.13.0",
+      "show": {"bars": true, "figures": [["133", "seconds to add the PDF", "The version before"], ["37", "seconds to add the PDF", "Version 0.13.0"]]},
       "method": "A made-up PDF with 200 pages was added and searched. Apart from that, 18 questions with a known answer were asked about a few small made-up files.",
       "also": "For all 18 questions the right passage was among the ones found, for 16 it was the first. In the version before, adding the PDF took 133 seconds.",
       "evidence": [

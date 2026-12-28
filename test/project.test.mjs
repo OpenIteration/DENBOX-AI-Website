@@ -8,7 +8,7 @@ import { inputs } from '../tools/stage.mjs';
 
 const given = inputs(), releases = await collect({ snapshot: given.snapshot, approved: given.approved }), APP = 'OpenIteration/DENBOX-AI', WEB = `${APP}-Website`;
 const build = (change = () => {}) => { const project = structuredClone(given.project); change(project.repositories); return buildSite({ ...given, project, releases }); };
-const part = (files, id) => files['project/index.html'].split(`<h2 id="${id}">`)[1].split('<h2')[0];
+const part = (files, id) => files['project/index.html'].split(`<h2 id="${id}">`)[1].split('<h2')[0].split('<h3')[0];
 
 test('security: first the warning, then only a way that exists', () => {
   const now = part(build(), 'report-a-security-problem');
@@ -20,8 +20,9 @@ test('security: first the warning, then only a way that exists', () => {
   assert.throws(() => build((r) => { r[APP].files['SECURITY.md'] = false; }), /no SECURITY\.md/);
 });
 test('a missing guide is named as missing and never linked', () => {
-  assert.match(part(build(), 'take-part'), /There is no written guide for contributors yet/); assert.doesNotMatch(Object.values(build()).join(), /CONTRIBUTING\.md|SUPPORT\.md|CODE_OF_CONDUCT/);
+  assert.match(part(build(), 'take-part'), /The Mac app has no written guide for contributors yet/); assert.match(part(build(), 'take-part'), /href="https:\/\/github\.com\/OpenIteration\/DENBOX-AI-for-Windows\/blob\/main\/CONTRIBUTING\.md"/); assert.doesNotMatch(Object.values(build()).join(), /DENBOX-AI\/blob\/main\/CONTRIBUTING\.md|SUPPORT\.md|CODE_OF_CONDUCT/);
   const later = build((r) => { r[APP].files['CONTRIBUTING.md'] = true; }); assert.match(part(later, 'take-part'), /DENBOX-AI\/blob\/main\/CONTRIBUTING\.md/); assert.doesNotMatch(part(later, 'take-part'), /no written guide/);
+  assert.match(part(build((r) => { r[`${APP}-for-Windows`].files['CONTRIBUTING.md'] = false; }), 'take-part'), /The Windows app has no written guide/);
   assert.deepEqual(judgeSite({ files: later, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media: given.media }), []);
 });
 test('every page leads to the source, the license and the private way', () => {

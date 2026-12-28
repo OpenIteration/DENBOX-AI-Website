@@ -13,7 +13,7 @@ claims: free-memory memory-estimate perflimiter
 
 ## Usual cases
 
-The first number is what a model needs at least, the second is what the app plans with. The Mac below it is the smallest one on which the app offers the model and at least 8 GB stay for macOS and your other apps. Those 8 GB are our own choice, because nobody has tried a Mac with less than 48 GB.
+The first number is what a model needs at least, the second is what the app plans with. “16 GB+” below it is the memory of the smallest Mac on which the app offers the model and at least 8 GB stay for macOS and your other apps. Those 8 GB are our own choice, because nobody has tried a Mac with less than 48 GB.
 
 ::cases
 
@@ -34,19 +34,20 @@ The app estimates the memory like this:
 
 If the result is more than 80% of your Mac’s memory, the app doesn’t offer the model for download. The rest is needed by macOS and your other apps.
 
-**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A task that DENBOX does alone needs about 5 GB with Qwen3 1.7B, 8 GB with Qwen3-VL 4B and 9 GB with Qwen3 8B. A very long chat, voice chat, tasks in Mac apps and legal cases need about 6, 9 and 11 GB. A picture in your message adds to that. That is the memory only: [none of these models is known to manage tasks in Mac apps](page:tour#choose-a-model). If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
-
-**With 8 GB in all, don’t count on answers.** macOS may not leave 4 GB free. The need was measured on one Mac with 48 GB only.
-
-This careful result is the upper end. The lower end leaves out the 8% and counts only 0.2 GB for the work. Most answers need more than that. The app shows the same range as this page, under **Preferences**, then **Models**. After its test on your Mac it knows more and uses what it measured there.
-
-**GGUF models are counted a little differently.** The app adds 15% to the files instead of 8%, and 1.5 GB for the work. It also sets the space for the whole conversation aside at once, usually 32,768 tokens. If that much isn’t free, it takes what the answer needs.
-
 **An example with round numbers.** A model has 4 GB of files, and the conversation needs 1 GB. It reads only text. That makes 4.32 + 1 + 1.75 = 7.07 GB. A Mac with 16 GB allows 12.8 GB, so it fits. A Mac with 8 GB allows 6.4 GB, so it doesn’t.
 
 :::note
 **This is an estimate, not a promise.** If many other apps are open, a model that fits on paper can still be slow. Close what you don’t need, or choose a smaller model.
 :::
+
+**Before every answer it counts again,** this time with the length of your chat. That much memory has to be free. For a chat of normal length it is about 4 GB with Qwen3 1.7B, about 6 GB with Qwen3-VL 4B and about 8 GB with Qwen3 8B. A task that DENBOX does alone needs about 5 GB with Qwen3 1.7B, 8 GB with Qwen3-VL 4B and 9 GB with Qwen3 8B. A very long chat, voice chat, tasks in Mac apps and legal cases need about 6, 9 and 11 GB. A picture in your message adds to that. That is the memory only: [none of these models is known to manage tasks in Mac apps](page:models#which-model-each-task-needs). If less is free, the app doesn’t answer. It says how much it needs, how much is free and what helps.
+
+**With 8 GB in all, don’t count on answers.** macOS may not leave 4 GB free. The need was measured on one Mac with 48 GB only.
+
+::::more Finer points: the range, GGUF, PerfLimiter, pictures and experts
+This careful result is the upper end. The lower end leaves out the 8% and counts only 0.2 GB for the work. Most answers need more than that. The app shows the same range as this page, under **Preferences**, then **Models**. After its test on your Mac it knows more and uses what it measured there.
+
+**GGUF models are counted a little differently.** The app adds 15% to the files instead of 8%, and 1.5 GB for the work. It also sets the space for the whole conversation aside at once, usually 32,768 tokens. If that much isn’t free, it takes what the answer needs.
 
 **Two ways to count a gigabyte.** For memory, 1 GB is 1,073,741,824 bytes. For downloads and storage it is 1,000,000,000 bytes, in the app and in macOS too. That is why a download of 4.6 GB counts as 4.3 GB of memory here.
 
@@ -55,5 +56,6 @@ This careful result is the upper end. The lower end leaves out the 8% and counts
 **What is counted differently:** each further picture in a message needs as much again, which the numbers here leave out. If the publisher of a model does not state its details, nobody can work out what it needs. The app then plans with at least 25 GB.
 
 **Experts make no difference.** A “mixture of experts” model uses only a part of itself for each word, but all of it has to be in memory.
+::::
 
 ::claims memory-estimate

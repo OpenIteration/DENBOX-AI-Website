@@ -6,9 +6,11 @@ toc: yes
 ---
 # Get started
 
-::lead DENBOX AI is open. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version 0.18.1.
+::lead DENBOX AI is open. This page takes you from there to your first answer. The words in bold are the ones you see in the app, version {mac}.
 
-::actions [Just write](#just-write) | [Use a model folder you have](#use-a-model-folder-you-already-have)
+::fine Not installed yet? [Download the Mac preview](page:downloads#dl-preview). It is not signed or notarized by Apple, so read the warning there first.
+
+::actions [Your first message](#just-write) | [Use a model folder you have](#use-a-model-folder-you-already-have)
 
 ::mac-note
 
@@ -22,7 +24,15 @@ toc: yes
 
 ## Just write
 
-The app needs an AI model for its answers, and none is included. You don’t have to look for one.
+The app needs an AI model for its answers, and none is included. You don’t have to look for one: just write.
+
+:::flow A drawing of the way, not a picture of the app
+The line above the message box | Names the model, its size and where it comes from
+Your message | You type and press **Send**
+Download | Begins when you send
+Check | Checksums, then a test answer
+Answer | Written on your Mac
+:::
 
 1. Look at the line above the message box. It says which model a message would download, how large it is, and that it comes from Hugging Face. The app chose it by the memory, the graphics chip and the free storage of your Mac.
 2. Type a question, for example: “Explain in three sentences what a tide is.” Opening the app and typing download nothing.
@@ -43,7 +53,8 @@ The model is free, and you need no account. Nothing of your question goes to Hug
 The line above the message box then says why. This is so:
 
 - over a phone’s hotspot or another connection that macOS calls expensive, and in Low Data Mode
-- with too little free storage or memory
+- with too little free memory
+- with too little free storage. Your question waits, and the download starts as soon as there is room
 - in a temporary chat
 - in safe mode
 - after you pressed **Cancel**, discarded the download or deleted your only model

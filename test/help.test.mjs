@@ -48,8 +48,16 @@ test('Help and the news name what version 0.18.1 corrected, and what an update l
   for (const where of [text(list), of('What was corrected')]) assert.match(where, /What was sent can’t be called back/);
   for (const where of [answers.find((a) => a.id === 'how-do-i-update-the-app').text, of('What to know before you update')]) for (const s of ['are not read again', 'adding the same file again changes nothing', 'remove them and add them again', 'Saved case analyses are not made again']) assert.ok(where.includes(s), s);
 });
+test('Help knows both new features, and whoever updates reads about the cloud model and the backup', () => {
+  for (const [q, id] of [['invitation', 'make-an-invitation-a-budget-and-slides-from-my-files'], ['budget from my files', 'make-an-invitation-a-budget-and-slides-from-my-files'], ['3d scene', 'open-and-change-a-3d-scene'], ['desk lamp 3d', 'open-and-change-a-3d-scene']]) assert.equal(find(q, answers)[0], id, `${q}: ${find(q, answers)}`);
+  const update = answers.find((a) => a.id === 'how-do-i-update-the-app').text, news = given.notices.news['v0.19.0'].find((p) => p.title === 'What to know before you update').changes.map((c) => c.text).join('\n');
+  for (const where of [update, news]) { assert.match(where, /cloud model\? Choose it again once/); assert.match(where, /older version[^]*?projects[^]*?out of the backups it makes/); assert.match(where, /[Mm]ake your backup with (?:the new|this) version first/); }
+  assert.match(answers.find((a) => a.id === 'i-still-have-an-older-version').text, /You have 0\.18\.1\?/);
+  assert.ok(files['privacy/index.html'].includes('A 3D scene keeps its earlier states and the files you added to it'));
+});
 test('everything can be read without the script', () => {
-  assert.ok(answers.length >= 24); assert.doesNotMatch(page, /<details(?! class="sources")/);
+  assert.ok(answers.length >= 24); // Folded are the sources and the questions about each older version, and a folded part opens without a script.
+  assert.deepEqual([...page.matchAll(/<details(?! class="(?:sources|toc-small)")[^>]*><summary>([^<]*)/g)].map((m) => m[1]), ['Questions to go through, for each version']);
   for (const a of answers) { assert.ok(a.also, `${a.id}: no other words`); assert.ok(a.text.trim().length > 40, a.id); assert.doesNotMatch(a.html.replace(/<span hidden data-also="[^"]*"><\/span>/, ''), / hidden/, a.id); }
   assert.match(page, /id="help-search"[^>]* hidden>/);
   const often = /<nav class="often"[^]*?<\/nav>/.exec(page)[0], links = [...often.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);

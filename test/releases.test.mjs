@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved, judgeNumbers, judgeWording, missingNumbers } from '../tools/lib/releases.mjs';
+import { choose, collect, compareTags, fetchReleases, offer, readChecksums, readNotes, readRelease, readSnapshot, summary, judgeApproved, judgeButtons, judgeLinks, judgeNumbers, judgeWording, REPO, missingNumbers } from '../tools/lib/releases.mjs';
 import { enter } from '../tools/enter.mjs';
 import { answer, github, release, review, COMMIT, HASH, NOW, OTHER, SIZE } from './github.mjs';
 
@@ -198,8 +198,30 @@ test('a version whose numbers are still missing is never published', () => {
   for (const k of ['commit', 'sha256', 'size', 'reviewed']) for (const v of ['', undefined, 0, null]) assert.match(bad({ [k]: v }), new RegExp(`v0\\.16\\.4: ${k} is empty or wrong`));
   assert.match(bad({ commit: '0'.repeat(40) }), /commit is empty/); assert.match(bad({ tag: 'v0.16.3' }), /describes v0\.16\.4, but v0\.16\.3 is offered/); assert.match(bad({ commit: 'd'.repeat(40) }), /not the commit of the offered version/);
   assert.match(bad({}, { notices: { ...notices, news: { 'v0.16.4': [{ changes: [{ text: 'x', evidence: [{ file: 'a.md', says: '' }] }] }] } } }), /no source yet/); assert.match(bad({}, { notices: { ...notices, fix: { by: 'v0.16.3' } } }), /belongs to/); assert.match(judgeNumbers({ approved: [], claims, notices }).join(), /no release/);
+  assert.match(bad({}, { engine: { commit: 'd'.repeat(40) } }), /scene\.json: the 3D engine was not copied/); assert.equal(bad({}, { engine: { commit: COMMIT } }), '');
   // tools/enter.mjs writes the commit to three files, and to nothing else in them.
   const text = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), files = Object.fromEntries(['data/claims.json', 'data/models.json', '.github/workflows/checks.yml'].map((n) => [n, text(n)])), next = '1234567890'.repeat(4), after = enter(files, next);
   for (const [n, t] of Object.entries(files)) { const at = after[n].indexOf(next); assert.ok(at > 0 && after[n].split(next).length === 2, n); assert.equal(after[n].slice(0, at) + t.slice(at, at + 40) + after[n].slice(at + 40), t, n); }
   assert.throws(() => enter({ ...files, 'data/models.json': '{}' }, next), /models\.json/);
+});
+test('a release without its download button stops the publication, for the Mac and for Windows', async () => {
+  const on = (list, given_ = approved, options) => live(list, options, given_), none = { release: null }, windows = (ok) => ({ release: { tag_name: 'v0.2.0', offer: ok ? { ok: true, reasons: [] } : { ok: false, reasons: ['not reviewed for this website yet'] } } });
+  assert.deepEqual(judgeButtons(await on([release('v0.16.0')])), []);
+  // Nobody has entered the newest one yet, or its file changed. An older reviewed one does not help: it is not offered either.
+  assert.match(judgeButtons({ ...await on([release('v0.18.1'), release('v0.16.0')]), windows: none }).join('\n'), /^Mac: v0\.18\.1 is published, but there would be no download button: .*not reviewed/);
+  assert.match(judgeButtons(await on([release('v0.16.0', { digest: `sha256:${OTHER}` })])).join(), /^Mac: v0\.16\.0 .*differs/);
+  // One of the two buttons for the Mac is enough. Windows is judged by itself.
+  assert.deepEqual(judgeButtons({ ...await on([release('v1.0.0', { prerelease: false }), release('v1.1.0-beta.1')]), windows: windows(true) }), []);
+  const other = judgeButtons({ ...await on([release('v0.16.0')]), windows: windows(false) }); assert.equal(other.length, 1); assert.match(other[0], /^Windows: v0\.2\.0 is published, but there would be no download button/);
+  // The texts are about a version that is still a draft on GitHub.
+  assert.match(judgeButtons(await on([release('v0.16.0')]), 'v0.17.0').join(), /the texts describe v0\.17\.0, but it is not among the published releases/); assert.deepEqual(judgeButtons(await on([release('v0.16.0')]), 'v0.16.0'), []);
+});
+test('a link to an older version is found on every page but the Versions page', () => {
+  const claims = { source: { repository: REPO, tag: 'v0.17.0' }, windows: { repository: `${REPO}-for-Windows`, tag: 'v0.2.0' } }, at = `https://github.com/${REPO}`;
+  const judge = (text, id = 'help', replaced = {}) => judgeLinks({ sources: { [id]: text }, claims, notices: { replaced } });
+  for (const old of [`${at}/blob/v0.16.0/docs/INSTALL.md`, `${at}/tree/v0.16.0`, `${at}/releases/tag/v0.16.0`, `${at}/releases/download/v0.16.0/x.dmg`, `${at}-for-Windows/blob/v0.1.0/SECURITY.md`, `${at}-for-Windows/releases/tag/v0.1.0`, `${at}-for-Windows/blob/v0.17.0/README.md`]) {
+    assert.equal(judge(`See [this](${old}).`).length, 1, old); assert.deepEqual(judge(`See [this](${old}).`, 'versions'), [], old);
+  }
+  for (const good of [`${at}/blob/v0.17.0/docs/INSTALL.md`, `${at}/blob/v{mac}/docs/INSTALL.md`, `${at}/blob/main/LICENSE`, `${at}/releases`, `${at}-for-Windows/blob/v0.2.0/SECURITY.md`, `${at}-for-Windows/releases/tag/v{windows}`]) assert.deepEqual(judge(`See [this](${good}).`), [], good);
+  assert.match(judge('', 'home', { 'v0.15.0': { why: [{ text: 'x', url: `${at}/blob/v0.16.0/docs/A.md` }] } }).join(), /data\/notices\.json, replaced: leads to v0\.16\.0, but the website describes v0\.17\.0/);
 });

@@ -8,15 +8,22 @@ toc: yes
 
 ::lead Anyone can read, use and change the source code. Questions and ideas go to GitHub, where everyone can read them. Details of a security problem don’t belong there.
 
+:::tiles
+[Get help](#get-help) | Questions and mistakes
+[Report a security problem](#report-a-security-problem) | In private, not in an issue
+[Take part](#take-part) | Ideas, changes, tests
+:::
+
 ## Source code and license
 
-| What | Mac app | This website |
+| What | Source code | License |
 | --- | --- | --- |
-| Source code | [DENBOX-AI](https://github.com/OpenIteration/DENBOX-AI) | [DENBOX-AI-Website](https://github.com/OpenIteration/DENBOX-AI-Website) |
-?mascot | License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) for code and text, not for {name}, the DENBOX robot |
-!mascot | License | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) |
+| Mac app | [DENBOX-AI](https://github.com/OpenIteration/DENBOX-AI) | [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/main/LICENSE) |
+| Preview for Windows | [DENBOX-AI-for-Windows](https://github.com/OpenIteration/DENBOX-AI-for-Windows) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/main/LICENSE). It contains code of Microsoft under [terms of its own](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v{windows}/installer/TERMS.txt), and [work by others](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/main/THIRD_PARTY_NOTICES.md) |
+?mascot | This website | [DENBOX-AI-Website](https://github.com/OpenIteration/DENBOX-AI-Website) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) for code and text, not for {name}, the DENBOX robot |
+!mascot | This website | [DENBOX-AI-Website](https://github.com/OpenIteration/DENBOX-AI-Website) | [MIT License](https://github.com/OpenIteration/DENBOX-AI-Website/blob/main/LICENSE) |
 
-The [preview for Windows](page:downloads#dl-windows) is [a repository of its own](https://github.com/OpenIteration/DENBOX-AI-for-Windows). Its code is under the [MIT License](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/main/LICENSE) too. It contains code of Microsoft under [terms of its own](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v0.1.0/installer/TERMS.txt), and [work by others](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/main/THIRD_PARTY_NOTICES.md).
+[Get the preview for Windows, after its warnings](page:downloads#dl-windows)
 
 The Mac app also contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/main/THIRD_PARTY_NOTICES.md), which keeps its own licenses. [Where the license texts are](page:downloads#what-you-get-on-a-mac). AI models are not part of the app. [Every model has a license of its own](page:models#licenses).
 
@@ -25,22 +32,22 @@ The Mac app also contains [work by others](https://github.com/OpenIteration/DENB
 ## Get help
 
 1. Look for your question on the [Help](page:help) page.
-2. Look at the [open issues](https://github.com/OpenIteration/DENBOX-AI/issues). Perhaps somebody has asked already.
+2. Look at the open issues [of the Mac app](https://github.com/OpenIteration/DENBOX-AI/issues) or [of the Windows app](https://github.com/OpenIteration/DENBOX-AI-for-Windows/issues). Perhaps somebody has asked already.
 3. If not, open a new issue there. [What to write](page:help#report-a-problem)
 
 You need a free GitHub account to write. Issues are public, so leave out chats, documents, passwords and tokens. There is no other address for support, and we can’t promise how fast an answer comes.
 
 ## Report a security problem
 
-::fine The next note is about the Mac app. The Windows app has version numbers of its own.
-
-::outdated short
-
 ::security
 
-## A security problem in the Windows app
+### A security problem in the Windows app
 
 ::security windows
+
+### Do you have an older version of the Mac app?
+
+::outdated short
 
 ## Take part
 

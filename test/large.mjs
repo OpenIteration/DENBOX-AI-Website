@@ -32,7 +32,9 @@ async function look(page, at) {
   await page.evaluate(() => { for (const b of document.querySelectorAll('.scene-awake .play button')) b.hidden = true; }); const before = await high(); await page.evaluate(() => { for (const b of document.querySelectorAll('.scene-awake .play button')) b.hidden = false; });
   is(before === shown, `${at}: the place of the buttons is there before them`, `${before} ${shown}`);
   await page.evaluate(() => document.querySelector('.scene-awake picture').scrollIntoView({ block: 'center' }));
+  await page.focus('#alive'); await page.keyboard.press('Enter'); // he waits until somebody wakes him
   await page.waitForFunction(() => { const c = document.querySelector('.scene picture canvas.alive'); return c && !c.hidden && getComputedStyle(c).opacity === '1'; }, null, { timeout: 15_000 });
+  const awake = await high(); is(awake === shown, `${at}: waking him makes nothing taller`, `${shown} ${awake}`);
   // Paused, he says nothing of his own while his sentences are tried one after the other.
   await page.focus('#alive'); await page.keyboard.press('Enter'); await page.waitForFunction(() => document.querySelector('#alive').textContent === 'Continue');
   const bad = await page.evaluate(COVERED, said); is(!bad.length, `${at}: picture, words and buttons keep apart`, bad.join(' | '));

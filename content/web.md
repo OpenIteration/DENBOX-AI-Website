@@ -5,20 +5,28 @@ toc: yes
 ---
 # Privacy on this website
 
-::lead We set no cookies and count no visitors. But the website is made to be delivered by GitHub, and GitHub does record something. This page explains both. [The app has its own page](page:privacy).
+::lead We set no cookies and count no visitors. GitHub delivers the pages and logs your internet address. Looking for the app? [Read App privacy](page:privacy).
+
+:::flow Who is involved when you open a page
+Your browser | Asks for a page, with your internet address
+GitHub Pages | Logs the address, sends the files
+This page | Loads nothing from anybody else
+:::
 
 ## What your browser loads
+
+There is no advertising, no tracking and no measuring of visits.
 
 ?mascot Only files from this website: the page, its style sheets, icons, pictures of {name}, the DENBOX robot, on some pages, and a small script of our own on the pages that need one. Nothing comes from other companies, not even a font. Each page also tells your browser not to load anything from elsewhere.
 !mascot Only files from this website: the page, its style sheets, an icon, and a small script of our own on the pages that need one. Nothing comes from other companies, not even a font. Each page also tells your browser not to load anything from elsewhere.
 
 ::media-loads
 
-There is no advertising, no tracking and no measuring of visits.
+The [3D example](page:scene) is on three pages. Its engine comes from this website too, after you press **Try it in 3D**. It draws on your device and sends no picture and no reading of your graphics chip anywhere.
 
 ## What you type
 
-You can type on three pages: to filter the [list of models](page:models#compare-models), in the [memory calculator](page:fit), and in the search on the [Help](page:help) page. All three work inside your browser. What you type is not sent, and we store it nowhere.
+You can type in five places: to filter the [list of models](page:models#compare-models), in the [memory calculator](page:fit), in the search on the [Help](page:help) page, in the number of guests of the [3D example](page:scene), and in the guest number of the [Moonrise example](page:moonrise). All five work inside your browser. What you type is not sent, and we store it nowhere.
 
 There is no form, no account and no newsletter. The website doesn’t ask for your location, your camera or any other permission.
 

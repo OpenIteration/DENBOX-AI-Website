@@ -48,6 +48,8 @@ for (const [engine, type, launch] of engines(playwright)) {
   // The button that puts the suggestion into the fields disappears: the new result is heard, and the focus is on the field that changed
   await page.keyboard.press('Meta+a'); await page.keyboard.type('36 GB'); await page.focus('[name=model]'); await page.keyboard.type('Llama'); await page.waitForTimeout(1300); await page.evaluate(() => window.said.splice(0)); await page.focus('#change button'); await page.keyboard.press('Space'); await said('the result of a suggestion', /^Fits/);
   is(await page.evaluate(() => document.activeElement.name === 'model'), `${engine}: the focus is on the field that a suggestion changed`);
+  await page.goto(`${base}moonrise/`); is(await watch() === 1, `${engine}: Moonrise has one live region`); await page.fill('[name=guests]', '24'); await page.press('[name=guests]', 'Enter'); await said('the changes to review', /^Review 3 changes/);
+  await page.focus('#moon-do-apply'); await page.keyboard.press('Enter'); await said('the applied change', /^Applied: 24 guests/);
   await context.close(); await browser.close();
 }
 server.close(); server.closeAllConnections(); console.log(failed ? `${failed} failed, ${passed} passed` : `all ${passed} checks passed`); process.exit(failed ? 1 : 0);
