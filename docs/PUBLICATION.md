@@ -20,6 +20,7 @@ Add a line for each one. The rollback target is the commit that was live before.
 | 25 December 2026 | `5de58fc` | Website for 0.18.1 (pull request 16) | 51794713635 | `8e70bad` |
 | 28 December 2026 | `72c43ce` | Website for 0.19.0 and Windows 0.2.0 (pull request 17) | 52413421377 | `5de58fc` |
 | 28 December 2026 | `b299e13` | The 3D lamp stands on one table again (pull request 18) | 52419646427 | `72c43ce` |
+| 29 December 2026 | `554c16a` | The home page is one 3D world (pull request 19) | 52464394921 | `b299e13` |
 
 Going back from `e300427` to `a9865fe` takes the download off the website: that version doesn’t know 0.17.1. Before all of these, `0f428f9` (pull request 11, run 51523295032) was live. It is the version that says the downloads are paused and offers none.
 
