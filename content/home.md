@@ -33,9 +33,9 @@ Cloud models are off until you turn them on. Before each of their answers the ap
 ?mascot :::part robot
 ?mascot ## {name}, the DENBOX robot
 ?mascot
-?mascot Made of thousands of grains here. In the Mac app you can chat with him.
+?mascot A box of stone at first. He unfolds, shakes off the dust and stands up. In the Mac app you can chat with him.
 ?mascot
-?mascot [Meet him in color](page:robot)
+?mascot [Meet him up close](page:robot)
 ?mascot :::
 ::::
 

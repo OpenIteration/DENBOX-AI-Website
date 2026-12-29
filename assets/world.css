@@ -134,6 +134,12 @@ html:has(.moving) { scroll-padding-top: 5rem; }
     .moving:not(.past) .top nav ul { display: grid; }
   }
 }
+/* A window that is not very wide: the two buttons stand below each other, so that they stay clear of the doors. */
+@media (min-width: 48rem) and (max-width: 82rem) and (min-height: 33.01rem) {
+  .moving .world-tools { flex-direction: column; align-items: flex-start; } .moving .doors ul { width: 8.25rem; } .moving .doors li[data-at="-1"] { transform: translateX(-98%); } .moving .doors li[data-at="1"] { transform: translateX(98%); }
+}
+/* A tablet held upright: the doors stand a line higher than the end of the menu. */
+@media (min-width: 48rem) and (max-width: 54rem) and (min-height: 33.01rem) { .moving .doors ul { translate: -50% calc(-50% - 2rem); } }
 /* A phone on its side: one row at the bottom, and the doors above it. */
 @media (max-height: 33rem) and (min-width: 48rem) {
   .moving .part picture::after { background: #262833a6; }
