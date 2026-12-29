@@ -22,11 +22,11 @@ There is no advertising, no tracking and no measuring of visits.
 
 ::media-loads
 
-The [3D example](page:scene) is on three pages. Its engine comes from this website too, after you press **Try it in 3D**. It draws on your device and sends no picture and no reading of your graphics chip anywhere.
+The [3D example](page:scene) is on two pages. Its engine comes from this website too, after you press **Try it in 3D**. It draws on your device and sends no picture and no reading of your graphics chip anywhere.
 
 ## What you type
 
-You can type in five places: to filter the [list of models](page:models#compare-models), in the [memory calculator](page:fit), in the search on the [Help](page:help) page, in the number of guests of the [3D example](page:scene), and in the guest number of the [Moonrise example](page:moonrise). All five work inside your browser. What you type is not sent, and we store it nowhere.
+You can type in five places: to filter the [list of models](page:models#compare-models), in the [memory calculator](page:fit), in the search on the [Help](page:help) page, in the number of guests of the [3D example](page:scene), and in the guest number of the [Moonrise example](page:moonrise). All five work inside your browser. What you type is not sent, and it is stored nowhere.
 
 There is no form, no account and no newsletter. The website doesn’t ask for your location, your camera or any other permission.
 

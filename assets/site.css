@@ -212,23 +212,11 @@ main > .claims { margin-top: var(--s5); }
 .page-home .top { border-color: transparent; }
 .page-home .top .wrap { max-width: calc(92rem + 2 * var(--gap)); }
 .page-home main { padding-block: 0; }
-.page-home main > :not(.scene, .opening) { max-width: var(--page-width); margin-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
+.page-home main > :not(.world) { max-width: var(--page-width); margin-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
 .page-home main > h2 { margin-top: clamp(5rem, 10vw, 9rem); }
 .page-home main h2 { max-width: 18em; font-size: var(--size-part); font-weight: 680; letter-spacing: -.035em; line-height: 1.04; }
-.page-home main > p:not(.scene) { max-width: var(--text-width); }
+.page-home main > p { max-width: var(--text-width); }
 .page-home main > :last-child { margin-bottom: var(--s8); }
-main > .opening { max-width: none; }
-.opening { display: grid; gap: var(--s4); padding: var(--s5) var(--gap) var(--s6); }
-.opening > * { min-width: 0; margin: 0; }
-.opening > .lead { color: var(--text); max-width: 36rem; }
-.opening > .actions { margin-block: var(--s2) var(--s3); }
-.opening > .lamp { margin-inline: calc(var(--s4) - var(--gap)); }
-@media (min-width: 64rem) {
-  .opening { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: clamp(0rem, 7vh, 5rem) repeat(5, auto) 1fr; column-gap: clamp(2rem, 4vw, 4.5rem); padding: var(--s4) max(var(--gap), (100% - 92rem) / 2) var(--s7); }
-  .opening > * { grid-column: 1; }
-  .opening > h1 { grid-row: 2; } .opening > .lead { grid-row: 3; } .opening > .actions { grid-row: 4; } .opening > .fine { grid-row: 5; } .opening > .fine ~ .fine { grid-row: 6; }
-  .opening > .lamp { grid-area: 1 / 2 / span 7; margin: 0; }
-}
 main > .scene { max-width: none; margin: 0; }
 main > * + .scene { margin-top: clamp(5rem, 10vw, 9rem); }
 .scene { position: relative; background: var(--stage); overflow: hidden; }
@@ -260,7 +248,7 @@ main > * + .scene { margin-top: clamp(5rem, 10vw, 9rem); }
 @media (max-width: 47.99rem) { .play .button { padding-inline: var(--s3); } }
 /* With the living mascot there are more buttons, and room for his words above them. Two rows of buttons, three for five of them on a phone, one where they fit. */
 .scene:has(#alive) { --words: 4.25rem; --strip: calc(var(--words) + 2 * var(--row) + var(--s3) + 2 * var(--s4)); }
-#alive { min-width: 7.25rem; }
+#alive { min-width: 8rem; }
 #talk { min-width: 8.75rem; }
 #sounds { min-width: 7.75rem; }
 @media (max-width: 31.99rem) { .scene:has(#sounds):has(#unfold-sound) { --strip: calc(var(--words) + 3 * var(--row) + 2 * var(--s3) + 2 * var(--s4)); } }
@@ -280,7 +268,6 @@ main > * + .scene { margin-top: clamp(5rem, 10vw, 9rem); }
 @media (max-width: 63.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) { .play:has(#unfold[hidden]) > .button[hidden] { display: inline-flex !important; visibility: hidden; } }
 @media (max-width: 22rem) { .scene > .play { gap: var(--s2); } .play .button { padding-inline: var(--s2); } #sounds { min-width: 6rem; } }
 /* until here */
-.page-home h1 { font-size: var(--size-hero); line-height: .96; letter-spacing: -.045em; }
 /* only with the mascot */
 @media (min-width: 40rem) and (max-width: 63.99rem) { .scene :is(img, canvas) { aspect-ratio: 4 / 3; } }
 /* A phone on its side: the picture is only as large as the screen is high, so that the mascot and his button are seen together.
@@ -311,23 +298,9 @@ main > * + .scene { margin-top: clamp(5rem, 10vw, 9rem); }
   .scene-folded { min-height: 32rem; }
 }
 /* until here */
-/* Without the mascot: the text, and beside it a drawing of a page. */
-.plain { display: grid; align-items: center; padding-inline: max(var(--gap), (100% - var(--page-width)) / 2); }
-.plain .scene-text { max-width: 40rem; padding: var(--s7) 0; }
-.sheet { width: min(11rem, 60%); height: auto; margin: 0 auto var(--s7); fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; }
-.sheet .paper { fill: var(--card); }
-.sheet .mark { fill: var(--control); stroke: none; }
-.sheet .lines { stroke: var(--line); stroke-width: 12; }
-.sheet .words { stroke: var(--on-control); stroke-width: 12; }
-.sheet .dot { fill: var(--text); }
-.sheet .one { stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; }
-@media (min-width: 48rem) {
-  .plain:has(.sheet) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s8); }
-  .sheet { width: clamp(13rem, 26vw, 23rem); margin-block: var(--s7); }
-}
 
 /* ---------- the story: one fact, three documents ---------- */
-.page-home main > .tale { margin-top: var(--s6); }
+main > .tale { margin-top: var(--s6); }
 .tale-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding: clamp(var(--s5), 4vw, var(--s7)); background: var(--side); border-radius: calc(var(--radius) + 6px); }
 .tale-fact { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s5); min-width: 0; font: 680 min(clamp(3.5rem, 2rem + 9vw, 10rem), 26vw)/1 var(--font-large); letter-spacing: -.05em; }
 .tale-rule { min-width: 0; max-width: 24rem; font-size: var(--size-lead); line-height: 1.45; }
@@ -620,7 +593,6 @@ main > * + .sources { margin-top: var(--s8); }
 
 /* ---------- the 3D example with the lamp ---------- */
 main > .lamp { max-width: none; margin-top: var(--s5); }
-.page-home main > .lamp { margin-top: var(--s5); }
 .lamp { container-type: inline-size; min-width: 0; }
 .lamp-box { display: grid; min-width: 0; overflow: clip; background-color: var(--card); border: 1px solid var(--line); border-radius: calc(var(--radius) + 6px); box-shadow: var(--shadow); }
 .lamp-box > *, .lamp-panel > * { min-width: 0; margin: 0; }

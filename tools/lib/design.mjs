@@ -54,10 +54,6 @@ const SIGNS = [
   ['', 'M18.5 4A16.5 16.5 0 1 1 18.49 4Z', 'M11 21L16.5 26.5L26 15.5'],
 ];
 const sign = (n) => { const [line, on, slot] = SIGNS[n]; return `<svg class="fan" viewBox="0 0 58 41" aria-hidden="true">${line ? `<path d="${line}"/>` : ''}<path class="on" d="${on}"/>${slot ? `<path class="slot" d="${slot}"/>` : ''}</svg>`; };
-/** The drawing at the top of the home page without the mascot: a page with one marked sentence and its number, as in the picture for shared links. */
-export const SHEET = `<svg class="sheet" viewBox="0 0 400 448" role="img" aria-label="A drawing of a page. One sentence is marked and has a number.">${[
-  ['paper', 'M19 3H317A16 16 0 0 1 333 19V429A16 16 0 0 1 317 445H19A16 16 0 0 1 3 429V19A16 16 0 0 1 19 3Z'], ['mark', 'M41 209H295A8 8 0 0 1 303 217V269A8 8 0 0 1 295 277H41A8 8 0 0 1 33 269V217A8 8 0 0 1 41 209Z'],
-  ['lines', 'M55 65H209M53 115H283M53 147H267M53 179H283M53 307H283M53 339H239M53 371H267'], ['words', 'M53 231H283M53 255H191'], ['way', 'M303 243H345'], ['dot', 'M371 217A26 26 0 1 1 370.99 217Z'], ['one', 'M365 237L372 232V254']].map(([k, d]) => `<path class="${k}" d="${d}"/>`).join('')}</svg>`;
 /** The sign of a task or chapter: the mascot's three fins with one of them filled in, or a plain sign. */
 export const fan = (n, drawings) => drawings === null ? sign(n) : `<svg class="fan" viewBox="28 1 58 41" aria-hidden="true">${drawings.fins.map(([blade, slot], i) => `<path${i === n ? ' class="on"' : ''} d="${blade}"/>${i === n ? `<path class="slot" d="${slot}"/>` : ''}`).join('')}</svg>`;
 

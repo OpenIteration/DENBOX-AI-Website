@@ -64,8 +64,8 @@ for (const [engine, type, launch] of engines(playwright)) {
   for (const [width, scale] of [[390, 3], [1440, 2], [1920, 2]]) for (const colorScheme of ['light', 'dark']) { // Weight of the first view
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, colorScheme }), page = await context.newPage(), got = [];
     page.on('response', (r) => got.push(r)); await page.goto(base, { waitUntil: 'load' });
-    // The living mascot comes after the page has loaded. test/weight.mjs counts him.
-    let bytes = 0; for (const r of got) if (!HIS.has(r.url().split('/').at(-1))) bytes += (await r.body().catch(() => '')).length;
+    // The 3D world and the living mascot come after the page has loaded. test/weight.mjs counts them.
+    let bytes = 0; for (const r of got) if (!HIS.has(r.url().split('/').at(-1)) && !r.url().includes('/assets/world/')) bytes += (await r.body().catch(() => '')).length;
     is(bytes > 20_000 && bytes < 250_000, `${engine} ${width}@${scale} ${colorScheme}: first view of the home page under 250 kB`, `${bytes}`);
     console.log(`  ${engine} ${width}@${scale} ${colorScheme}: ${Math.round(bytes / 1000)} kB, ${got.length} files, uncompressed`);
     await context.close();
@@ -91,7 +91,7 @@ for (const [engine, type, launch] of engines(playwright)) {
     is(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.width > 50 && r.height > 20; }), `${engine}: skip link can be seen`);
     const order = [];
     for (let i = 0; i < 6; i++) { await page.keyboard.press(tab); order.push(await at()); }
-    is(order.join() === 'DENBOX AI,Tour,Models,Downloads,Help,Get DENBOX AI', `${engine}: order of the first stops`, order.join());
+    is(order.join() === 'DENBOX AI,Tour,Models,Downloads,Help,Check your Mac first', `${engine}: order of the first stops`, order.join());
     await page.focus('.skip'); await page.keyboard.press('Enter');
     is(await page.evaluate(() => location.hash === '#content' && document.activeElement.id === 'content'), `${engine}: skip link moves the focus`);
     await context.close();
@@ -106,7 +106,7 @@ for (const [engine, type, launch] of engines(playwright)) {
       is(await at() === 'Menu' && !(await menu.isVisible()), `${engine} ${name}: the third stop is the closed menu`, await at());
       await page.keyboard.press('Enter'); is(await menu.isVisible(), `${engine} ${name}: Return opens the menu`);
       const stops = []; for (let i = 0; i < shown.length; i++) { await page.keyboard.press(tab); stops.push(await at()); }
-      is(stops.join() === shown.map((p) => p.menu).join(), `${engine} ${name}: every page is in the menu, in order`, stops.join());
+      is(stops.join() === shown.map((p) => (name === 'home' && p.id === 'compatibility' ? 'Check your Mac first' : p.menu)).join(), `${engine} ${name}: every page is in the menu, in order`, stops.join());
       await page.keyboard.press('Escape'); is(!(await menu.isVisible()) && await at() === 'Menu', `${engine} ${name}: Escape closes it and the focus is back`, await at());
       const marked = await page.$$eval('#main-menu a[aria-current="page"], footer a[aria-current="page"]', (a) => a.map((e) => e.textContent)), own = shown.find((p) => p.id === name);
       is(marked.join() === (own ? `${own.menu},${own.menu}` : ''), `${engine} ${name}: the current page is marked at the top and at the bottom`, marked.join());
@@ -252,14 +252,14 @@ for (const [engine, type, launch] of engines(playwright)) {
     await context.close();
   }
   if (site.mascot.shown) { // "Still pictures only": on this page and in its address, and nothing is stored
-    const { page, context, errors } = await open({ viewport: { width: 390, height: 844 } }, ''), button = page.locator('#stills');
+    const { page, context, errors } = await open({ viewport: { width: 390, height: 844 } }, 'robot/'), button = page.locator('#stills');
     await button.click();
-    is(await button.innerText() === 'Allow movement' && !(await page.isVisible('#unfold')) && page.url() === `${base}?still`, `${engine}: still pictures only, on this page and in its address`, page.url());
+    is(await button.innerText() === 'Allow movement' && !(await page.isVisible('#unfold')) && page.url() === `${base}robot/?still`, `${engine}: still pictures only, on this page and in its address`, page.url());
     await page.reload(); is(await button.innerText() === 'Allow movement' && !(await page.isVisible('#unfold')), `${engine}: a reload keeps it`);
     is(await page.evaluate(() => [document.cookie, localStorage.length, sessionStorage.length].join('|')) === '|0|0', `${engine}: nothing is stored for it`);
-    await button.click(); await page.waitForSelector('#unfold'); is(await button.innerText() === 'Still pictures only' && page.url() === base && !errors.length, `${engine}: and movement can be allowed again`, `${page.url()} ${errors}`);
+    await button.click(); await page.waitForSelector('#unfold'); is(await button.innerText() === 'Still pictures only' && page.url() === `${base}robot/` && !errors.length, `${engine}: and movement can be allowed again`, `${page.url()} ${errors}`);
     await context.close();
-    for (const more of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) { const calm = await open({ viewport: { width: 390, height: 844 }, ...more }, ''); is(!(await calm.page.isVisible('#stills')), `${engine}: no button where nothing moves anyway ${JSON.stringify(more)}`); await calm.context.close(); }
+    for (const more of [{ reducedMotion: 'reduce' }, { javaScriptEnabled: false }]) { const calm = await open({ viewport: { width: 390, height: 844 }, ...more }, 'robot/'); is(!(await calm.page.isVisible('#stills')), `${engine}: no button where nothing moves anyway ${JSON.stringify(more)}`); await calm.context.close(); }
   }
   { // The worked example: from a statement to its sentence in the passage and back, by keyboard and without a script
     const { page, context } = await open({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }, 'tour/');
@@ -311,7 +311,7 @@ for (const [engine, type, launch] of engines(playwright)) {
     }, [a, b].map((s) => s.toString('base64'))); await page.close(); return far;
   };
   if (site.mascot.shown) for (const [width, height] of [[375, 812], [1440, 900]]) for (const colorScheme of ['light', 'dark']) { // The mascot unfolds: only after a click, and only as an extra
-    const at = `${engine} ${width} ${colorScheme} motion`, { page, context, errors } = await open({ viewport: { width, height }, colorScheme }, ''), asked = [];
+    const at = `${engine} ${width} ${colorScheme} motion`, { page, context, errors } = await open({ viewport: { width, height }, colorScheme }, 'robot/'), asked = [];
     page.on('request', (r) => asked.push(r.url())); await page.waitForLoadState('networkidle');
     await page.evaluate(() => { window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: 'layout-shift', buffered: true }); }).catch(() => {});
     const boxes = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('.scene-awake, .scene-awake img, .scene-awake .button:not([hidden]), .glance, h2')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y + scrollY, b.width, b.height].map(Math.round); })));
@@ -332,20 +332,19 @@ for (const [engine, type, launch] of engines(playwright)) {
     is(await page.evaluate(() => window.moved) === 0, `${at}: no layout shift`); await context.close();
   }
   if (site.mascot.shown) { // Without screenshots, because taking one puts a style into the page, which WebKit reports
-    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, ''); await page.click('#unfold'); await page.waitForSelector('canvas:not(.alive)'); await page.waitForSelector('canvas:not(.alive)', { state: 'detached' });
+    const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'robot/'); await page.click('#unfold'); await page.waitForSelector('canvas:not(.alive)'); await page.waitForSelector('canvas:not(.alive)', { state: 'detached' });
     is(!errors.length, `${engine}: the motion runs without an error`, errors.join()); await context.close();
   }
-  if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him: a drawing of a page beside the text, the same for everyone
-    const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}, without the mascot`, box = async (s) => page.locator(s).boundingBox();
-    const [text, sheet, scene] = [await box('.scene-awake .scene-text'), await box('.sheet'), await box('.scene-awake')]; is(sheet.width > 120 && sheet.y >= scene.y && sheet.y + sheet.height <= scene.y + scene.height + 1 && (width < 768 ? sheet.y >= text.y + text.height - 1 : sheet.x >= text.x + text.width), `${at}: the drawing stands in its place and covers no text`, JSON.stringify([text, sheet]));
-    is(!(await page.evaluate(() => [...document.querySelectorAll('main button, canvas, main img')].filter((e) => !e.closest('.lamp')).length)) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: no button without a use`, errors.join()); await context.close();
+  if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him nothing moves: the four parts stand below each other with their pictures, the same for everyone
+    const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}, without the mascot`;
+    is(await page.locator('.world .part:visible').count() === 4 && await page.locator('.world .part img').count() === 4 && !(await page.locator('main button:visible, canvas').count()) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: four pictures, no button without a use`, errors.join()); await context.close();
   }
   if (site.mascot.shown) { // With Reduce Motion, and when the file does not come
-    const { page, context } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, '');
+    const { page, context } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, 'robot/');
     is(!(await page.isVisible('#unfold')) && await page.isVisible('.scene-awake img'), `${engine}: with Reduce Motion there is only the still picture`); await context.close();
-    const none = await open({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, '');
-    is(!(await none.page.isVisible('#unfold')) && await none.page.isVisible('.scene-awake img') && await none.page.isVisible('text=Get DENBOX AI'), `${engine}: without scripts there is only the still picture`); await none.context.close();
-    const lost = await open({ viewport: { width: 1440, height: 900 } }, ''); await lost.page.route('**/mascot-unfold-*', (r) => r.abort());
+    const none = await open({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, 'robot/');
+    is(!(await none.page.isVisible('#unfold')) && await none.page.isVisible('.scene-awake img') && await none.page.isVisible('text=Chat with him in the app'), `${engine}: without scripts there is only the still picture`); await none.context.close();
+    const lost = await open({ viewport: { width: 1440, height: 900 } }, 'robot/'); await lost.page.route('**/mascot-unfold-*', (r) => r.abort());
     await lost.page.click('#unfold'); await lost.page.waitForSelector('text=Try again');
     is(!(await lost.page.locator('canvas:not(.alive)').count()) && await lost.page.isVisible('.scene-awake img'), `${engine}: if the file does not load, the still picture stays and the button says so`); await lost.context.close();
   }
@@ -368,7 +367,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   }
   { // A first visit without JavaScript: home, compatibility, download
     const { page, context } = await open({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }, '');
-    await page.click('text=Check your Mac first'); is(page.url() === base + 'compatibility/', `${engine}: home leads to compatibility`);
+    await page.click('main >> text=Check your Mac first'); is(page.url() === base + 'compatibility/', `${engine}: home leads to compatibility`);
     await page.click('main a[href$="fit/"]'); is(page.url() === base + 'fit/' && !(await page.isVisible('#calculator')) && (await page.innerText('main')).includes('needs JavaScript') && /16.GB\+/.test(await page.innerText('.cases')), `${engine}: compatibility leads to the usual cases, which answer without scripts`);
     await page.click('.menu-button'); await page.click('header a[href$="models/"]'); is(page.url() === base + 'models/', `${engine}: the phone menu leads to the models`);
     is(await page.locator('.model').count() === await page.locator('.model:visible').count() && !(await page.locator('#model-filter').isVisible()), `${engine}: without scripts all models are there and no filter`);

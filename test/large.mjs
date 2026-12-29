@@ -46,7 +46,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   const browser = await type.launch(launch);
   for (const [width, height] of [[320, 844], [360, 844], [390, 844], [700, 844], [568, 320], [844, 390], [932, 430]]) for (const size of [16, 20, 24, 32]) {
     const context = await browser.newContext({ viewport: { width, height }, bypassCSP: true }), page = await context.newPage();
-    await page.goto(base); await page.addStyleTag({ content: `html{font-size:${size}px!important}` }); is(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize) === `${size}px`, `${engine} ${width} x ${height}, ${size}: the letters are as large as they should be`);
+    await page.goto(`${base}robot/`); await page.addStyleTag({ content: `html{font-size:${size}px!important}` }); is(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize) === `${size}px`, `${engine} ${width} x ${height}, ${size}: the letters are as large as they should be`);
     await look(page, `${engine} ${width} x ${height}, ${size} px`); await context.close();
   }
   await browser.close();
@@ -54,7 +54,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   for (const [width, height] of [[360, 844], [390, 844], [700, 844], [932, 430]]) for (const size of [20, 24, 32]) {
     const profile = mkdtempSync(path.join(tmpdir(), 'large-')); mkdirSync(path.join(profile, 'Default')); writeFileSync(path.join(profile, 'Default/Preferences'), JSON.stringify({ webkit: { webprefs: { default_font_size: size } } }));
     try {
-      const context = await type.launchPersistentContext(profile, { ...launch, headless: true, viewport: { width, height } }), page = await context.newPage(); await page.goto(base);
+      const context = await type.launchPersistentContext(profile, { ...launch, headless: true, viewport: { width, height } }), page = await context.newPage(); await page.goto(`${base}robot/`);
       is(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize) === `${size}px`, `${engine} ${width} x ${height}, ${size}: the setting of the browser counts`); await look(page, `${engine} setting ${width} x ${height}, ${size} px`); await context.close();
     } finally { rmSync(profile, { recursive: true, force: true }); }
   }

@@ -12,9 +12,9 @@ import { serve } from '../tools/preview.mjs';
 const { chromium } = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url)('playwright');
 /** The same for every measurement: the slow 4G of Lighthouse, and a processor at a quarter of its speed. */
 export const PROFILE = { width: 390, height: 844, density: 3, cpu: 4, latency: 562.5, down: 1474.56, up: 675 };
-/** The first view: kB that travel, milliseconds to the largest thing on the screen, layout shift also while scrolling to the end, milliseconds of blocked input. laterKB: everything that comes after the first view while somebody reads to the end, the living mascot for the most part. */
+/** The first view: kB that travel, milliseconds to the largest thing on the screen, layout shift also while scrolling to the end, milliseconds of blocked input. laterKB: everything that comes after the first view while somebody reads to the end, the 3D world and the living mascot for the most part. */
 export const LIMITS = { kB: 100, laterKB: 700, largest: 2500, shift: 0.01, blocked: 200 };
-const { alive } = JSON.parse(readFileSync(new URL('../data/media.json', import.meta.url))), HIS = new Set(alive ? [alive.file, 'living.mjs', ...alive.scripts] : []);
+const { alive } = JSON.parse(readFileSync(new URL('../data/media.json', import.meta.url))), HIS = new Set(alive ? [alive.file, 'living.mjs', ...alive.scripts] : []), later = (u) => u.includes('/assets/world/') || HIS.has(u.split('/').at(-1)); // the 3D world of the home page comes after the first view, like him
 const given = process.argv.slice(2), option = (n, or) => given.includes(n) ? given[given.indexOf(n) + 1] : or, runs = Number(option('--runs', 5)), folder = given[0]?.startsWith('--') || !given[0] ? 'build/site' : given[0];
 const site = readSite(), server = await serve(folder, { gzip: true }), base = `http://127.0.0.1:${server.address().port}${site.base}`, middle = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 const WATCH = () => { window.seen = { largest: 0, what: '', shift: 0, moved: [], blocked: 0 }; const watch = (type, f) => new PerformanceObserver((l) => l.getEntries().forEach(f)).observe({ type, buffered: true });
@@ -29,15 +29,17 @@ for (const p of site.pages.filter((x) => !x.hidden)) {
     const context = await browser.newContext({ viewport: { width: PROFILE.width, height: PROFILE.height }, deviceScaleFactor: PROFILE.density, isMobile: true, hasTouch: true }), page = await context.newPage(), cdp = await context.newCDPSession(page);
     const asked = new Map(); let bytes = 0, his = 0; // his: the living mascot, who comes only after the page has loaded
     await cdp.send('Network.enable'); await cdp.send('Performance.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-    cdp.on('Network.requestWillBeSent', (e) => asked.set(e.requestId, e.request.url)); cdp.on('Network.loadingFinished', (e) => { if (asked.get(e.requestId)?.startsWith('http')) { bytes += e.encodedDataLength; if (HIS.has(new URL(asked.get(e.requestId)).pathname.split('/').at(-1))) his += e.encodedDataLength; } });
+    cdp.on('Network.requestWillBeSent', (e) => asked.set(e.requestId, e.request.url)); cdp.on('Network.loadingFinished', (e) => { if (asked.get(e.requestId)?.startsWith('http')) { bytes += e.encodedDataLength; if (later(new URL(asked.get(e.requestId)).pathname)) his += e.encodedDataLength; } });
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: PROFILE.latency, downloadThroughput: PROFILE.down * 125, uploadThroughput: PROFILE.up * 125 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: PROFILE.cpu });
     await page.addInitScript(WATCH); await page.goto(base + p.path, { waitUntil: 'load' }); await page.waitForTimeout(700);
-    const files = [...asked.values()].filter((u) => u.startsWith('http') && !HIS.has(u.split('/').at(-1))).length, first = bytes - his, seen = await page.evaluate(() => ({ ...window.seen, first: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0 }));
+    const files = [...asked.values()].filter((u) => u.startsWith('http') && !later(u)).length, first = bytes - his, seen = await page.evaluate(() => ({ ...window.seen, first: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0 }));
     const cost = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
     // Read on to the end as a person does: pictures further down must have their place already.
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } });
     // The living mascot starts when somebody wakes him. Do that and wait until everything of him is there.
     if (await page.locator('canvas.alive').count()) { await page.locator('.scene-awake picture').scrollIntoViewIfNeeded(); await page.locator('#alive').click(); await page.locator('canvas.alive').waitFor({ timeout: 30_000 }); }
+    // The world comes by itself. Wait for the picture and for the model of the robot, which is the largest part of it.
+    if (await page.locator('#world[data-model]').count()) { await page.locator('.world-view.here').waitFor({ timeout: 30_000 }); for (let n = 0; n < 60 && ![...asked.values()].some((u) => u.endsWith('.glb')); n++) await page.waitForTimeout(100); await page.waitForLoadState('networkidle'); }
     await page.waitForTimeout(900);
     const end = await page.evaluate(() => ({ shift: window.seen.shift, moved: window.seen.moved, blocked: window.seen.blocked }));
     all.push({ files, kB: first / 1000, wholePageKB: bytes / 1000, laterKB: (bytes - first) / 1000, first: seen.first, largest: seen.largest, what: seen.what, shift: end.shift, moved: [...new Set(end.moved)], blocked: end.blocked, script: cost.ScriptDuration * 1000, layout: cost.LayoutDuration * 1000, style: cost.RecalcStyleDuration * 1000, nodes: cost.Nodes });

@@ -16,8 +16,8 @@ test('the copy of the engine is the one in the list', () => {
   assert.deepEqual(Object.keys(list).map((n) => path.basename(n)).sort(), names);
   for (const [n, { sha256, bytes }] of Object.entries(list)) { const b = readFileSync(path.join(at, path.basename(n))); assert.equal(createHash('sha256').update(b).digest('hex'), sha256, n); assert.equal(b.length, bytes, n); }
 });
-test('three pages have the example, each with its label, a picture and no script but the small one', () => {
-  for (const f of ['index.html', 'tour/index.html', 'scene/index.html']) {
+test('two pages have the example, each with its label, a picture and no script but the small one', () => {
+  for (const f of ['tour/index.html', 'scene/index.html']) {
     const html = files[f]; assert.equal(html.match(/<section class="lamp"/g)?.length, 1, f); assert.match(html, /A sample, not the app\.<\/strong> The 3D workspace is in the preview for Mac\./); assert.match(html, /<img src="[^"]*lamp-light-800\.webp"[^>]*alt="A desk lamp/); assert.match(html, /<noscript>/);
     assert.match(html, /id="lamp-start" hidden/); assert.doesNotMatch(html, /assets\/scene\/|lampstage\.mjs/); assert.deepEqual([...html.matchAll(/rel="modulepreload" href="[^"]*\/([^"/]+)"/g)].map((m) => m[1]), ['motion.mjs'], f);
   }

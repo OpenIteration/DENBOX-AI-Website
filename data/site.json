@@ -7,10 +7,11 @@
   "linkHosts": ["github.com", "support.apple.com", "docs.github.com", "openiteration.github.io", "huggingface.co"],
   "mascot": { "shown": true, "name": "Denbo" },
   "pages": [
-    { "id": "home", "path": "", "menu": "Home", "script": "unfold.mjs", "lamp": true },
+    { "id": "home", "path": "", "menu": "Home", "script": "world.mjs", "early": true, "style": "world.css" },
     { "id": "tour", "path": "tour/", "menu": "Tour", "main": true, "lamp": true },
     { "id": "scene", "path": "scene/", "menu": "3D example", "lamp": true },
     { "id": "moonrise", "path": "moonrise/", "menu": "Example: Moonrise", "script": "moonrise.mjs", "early": true },
+    { "id": "robot", "path": "robot/", "menu": "The robot", "script": "unfold.mjs", "his": true },
     { "id": "start", "path": "start/", "menu": "Get started" },
     { "id": "models", "path": "models/", "menu": "Models", "main": true, "script": "models.js", "early": true },
     { "id": "fit", "path": "fit/", "menu": "Will it run?", "script": "calculator.mjs", "early": true },
@@ -26,7 +27,8 @@
     { "id": "project", "path": "project/", "menu": "Open source and contact" },
     { "id": "style", "path": "style/", "menu": "Style sheet", "hidden": true }
   ],
-  "assets": ["tokens.css", "site.css", "icon.svg", "share.png", "mascot-icon-32.png", "mascot-icon-180.png", "mascot-icon-144.webp", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs", "lamp.mjs", "lampstage.mjs", "supper.mjs", "moonrise.mjs", "moonmath.mjs",
+  "assets": ["tokens.css", "site.css", "world.css", "world.mjs", "icon.svg", "share.png", "mascot-icon-32.png", "mascot-icon-180.png", "mascot-icon-144.webp", "models.js", "unfold.mjs", "motion.mjs", "help.mjs", "search.mjs", "calculator.mjs", "fit.mjs", "lamp.mjs", "lampstage.mjs", "supper.mjs", "moonrise.mjs", "moonmath.mjs",
+    "world-mountains-wide.webp", "world-mountains-tall.webp", "world-chat-wide.webp", "world-chat-tall.webp", "world-documents-wide.webp", "world-documents-tall.webp", "world-rings-wide.webp", "world-rings-tall.webp", "mascot-world-wide.webp", "mascot-world-tall.webp",
     "lamp-light-800.webp", "lamp-light-1600.webp", "lamp-dark-800.webp", "lamp-dark-1600.webp",
     "mascot-awake-light-800.webp", "mascot-awake-light-1600.webp", "mascot-awake-dark-800.webp", "mascot-awake-dark-1600.webp",
     "mascot-folded-light-800.webp", "mascot-folded-light-1600.webp", "mascot-folded-dark-800.webp", "mascot-folded-dark-1600.webp",

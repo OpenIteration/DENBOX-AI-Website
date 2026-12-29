@@ -1,4 +1,4 @@
-// The living mascot on the home page, in Google Chrome and WebKit: with --media test/media a stand-in that keeps a list of what the page asks of him, without it the real one.
+// The living mascot on his own page, in Google Chrome and WebKit: with --media test/media a stand-in that keeps a list of what the page asks of him, without it the real one.
 // His rule: he does nothing and loads nothing until somebody presses “Wake”. Then he moves while half of him is in view. "Pause" and "Stop talking" are always there, and his words cover nothing.
 //   WEB_TOOLS=<folder with playwright and axe-core> node test/alive.mjs [folder for pictures] [--media <folder with media.json>]
 import { createRequire } from 'node:module';
@@ -12,10 +12,11 @@ import { root, stage } from '../tools/stage.mjs';
 const args = process.argv.slice(2), k = args.indexOf('--media'), media = k < 0 ? undefined : path.resolve(args.splice(k, 2)[1]), [pictures] = args, site = readSite(), list = JSON.parse(readFileSync(media ? path.join(media, 'media.json') : path.join(root, 'data/media.json'))), entry = list.alive, name = site.mascot.name;
 if (!site.mascot.shown || !entry) { console.log('all 0 checks passed: he is not alive here'); process.exit(0); }
 const req = createRequire(process.env.WEB_TOOLS ? path.join(process.env.WEB_TOOLS, 'x.js') : import.meta.url), { chromium, webkit } = req('playwright'), axe = readFileSync(req.resolve('axe-core/axe.min.js'), 'utf8'); if (pictures) mkdirSync(pictures, { recursive: true });
-const out = path.join(root, 'build/alive'); await stage({ out, media, log: () => {} });
+// Each kind of run has a folder of its own, so that they can take place beside each other.
+const out = path.join(root, `build/alive${media ? '-stand-in' : ''}${process.env.ONLY ? `-${process.env.ONLY}` : ''}`); await stage({ out, media, log: () => {} });
 // WebKit draws the icons of its own film player from blob addresses that it makes itself. They are not requests.
 const ours = (u) => u.startsWith(base) || u.startsWith(`blob:${new URL(base).origin}/`);
-const server = await serve(out), base = `http://127.0.0.1:${server.address().port}${site.base}`, HIS = new RegExp(`/(?:living\\.mjs|${[entry.file, ...entry.scripts].map((n) => n.replaceAll('.', '\\.')).join('|')})$`);
+const server = await serve(out), base = `http://127.0.0.1:${server.address().port}${site.base}`, HERE = `${base}robot/`, HIS = new RegExp(`/(?:living\\.mjs|${[entry.file, ...entry.scripts].map((n) => n.replaceAll('.', '\\.')).join('|')})$`);
 const NOISE = /\/(?:sounds\.mjs|[\w-]+\.m4a)$/;
 let passed = 0; const failed = [], is = (ok, what, extra = '') => { if (ok) passed++; else { failed.push(what); console.log(`  FAIL ${what} ${extra}`); } };
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true }, WORDS = 'This is a made-up sentence, as long as one of his can ever be.';
@@ -26,7 +27,7 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
     const context = await browser.newContext(options), page = await context.newPage(), errors = [], asked = []; page.on('request', (r) => asked.push(r.url())); page.on('pageerror', (e) => errors.push(e.message));
     // Counts what is drawn, for the stand-in and for the real one, and when the page was ready.
     await page.addInitScript(() => { window.drawn = 0; for (const [kind, what] of [['WebGL2RenderingContext', ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']], ['CanvasRenderingContext2D', ['fillRect']]]) { const own = window[kind]?.prototype; for (const n of what) { const real = own?.[n]; if (real) own[n] = function (...a) { if (this.canvas.className?.startsWith('alive')) window.drawn++; return real.apply(this, a); }; } } });
-    if (before) await page.addInitScript(before); if (route) await page.route(HIS, route); await page.goto(base); await page.waitForLoadState('networkidle');
+    if (before) await page.addInitScript(before); if (route) await page.route(HIS, route); await page.goto(HERE); await page.waitForLoadState('networkidle');
     const look = () => page.evaluate(() => { const c = document.querySelector('canvas.alive'), s = document.querySelector('.says'); return { shown: !c.hidden, clear: Number(getComputedStyle(c).opacity), hold: document.querySelector('#alive').textContent, talk: document.querySelector('#talk').textContent, words: s.hidden ? '' : s.textContent }; });
     const drawing = async (ms = 500) => { const a = await page.evaluate(() => window.drawn); await page.waitForTimeout(ms); return await page.evaluate(() => window.drawn) - a; };
     const into = () => page.evaluate(() => { const r = document.querySelector('.scene-awake picture').getBoundingClientRect(); scrollBy(0, r.top + r.height / 2 - innerHeight / 2); });
@@ -72,12 +73,12 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
   }
   { // "Still pictures only": he goes at once, and on an address that keeps the choice nothing of him is loaded
     const v = await open(DESK), { page } = v; await v.lives(); await page.waitForTimeout(100); await page.click('#stills'); await page.waitForTimeout(100);
-    is(!(await v.look()).shown && await v.drawing() === 0 && !(await page.isVisible('#alive')) && !(await page.isVisible('#talk')) && !(await page.isVisible('#unfold')) && await page.isVisible('.scene-awake img') && page.url() === `${base}?still`, `${engine}: Still pictures only ends it at once`, page.url());
-    await page.click('#stills'); await v.lives(); await page.waitForTimeout(200); is(await v.drawing() > 5 && page.url() === base && await page.isVisible('#alive') && await page.isVisible('#unfold') && !v.errors.length, `${engine}: Allow movement brings him back`, v.errors.join());
+    is(!(await v.look()).shown && await v.drawing() === 0 && !(await page.isVisible('#alive')) && !(await page.isVisible('#talk')) && !(await page.isVisible('#unfold')) && await page.isVisible('.scene-awake img') && page.url() === `${HERE}?still`, `${engine}: Still pictures only ends it at once`, page.url());
+    await page.click('#stills'); await v.lives(); await page.waitForTimeout(200); is(await v.drawing() > 5 && page.url() === HERE && await page.isVisible('#alive') && await page.isVisible('#unfold') && !v.errors.length, `${engine}: Allow movement brings him back`, v.errors.join());
     is(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length) === 0 && !(await v.context.cookies()).length, `${engine}: nothing is stored for the choice`); await v.context.close();
-    const context = await browser.newContext(DESK), kept = await context.newPage(), asked = []; kept.on('request', (r) => asked.push(r.url())); await kept.goto(`${base}?still`); await kept.waitForLoadState('networkidle'); await kept.waitForTimeout(600);
+    const context = await browser.newContext(DESK), kept = await context.newPage(), asked = []; kept.on('request', (r) => asked.push(r.url())); await kept.goto(`${HERE}?still`); await kept.waitForLoadState('networkidle'); await kept.waitForTimeout(600);
     is(!asked.some((u) => HIS.test(u) || NOISE.test(u)) && !(await kept.isVisible('canvas.alive')) && !(await kept.isVisible('#alive')) && await kept.isVisible('#stills') && await kept.isVisible('.scene-awake img'), `${engine}: opened with ?still, nothing of him is loaded`, asked.filter((u) => HIS.test(u)).join()); await context.close();
-    let come; const wait = new Promise((ok) => { come = ok; }), slow = await browser.newContext(DESK), late = await slow.newPage(); await late.route(HIS, async (r) => { await wait; await r.continue().catch(() => {}); }); await late.goto(base); await late.click('#alive'); await late.waitForTimeout(600); await late.click('#stills'); come(); await late.waitForTimeout(700);
+    let come; const wait = new Promise((ok) => { come = ok; }), slow = await browser.newContext(DESK), late = await slow.newPage(); await late.route(HIS, async (r) => { await wait; await r.continue().catch(() => {}); }); await late.goto(HERE); await late.click('#alive'); await late.waitForTimeout(600); await late.click('#stills'); come(); await late.waitForTimeout(700);
     is(!(await late.isVisible('canvas.alive')) && !(await late.isVisible('#alive')), `${engine}, slow line: pressed while he was on the way, he doesn't come`); await slow.close();
   }
   if (list.madeUp) { // How he appears, and what he hears of the pointer. The stand-in keeps the list.
@@ -111,7 +112,7 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
     await page.focus('#talk'); await page.keyboard.press('q'); await page.keyboard.press('Space'); is((await keys()).split(' ').length === 3 && (await v.look()).talk === 'Let him talk', `${engine}: on a button the keys belong to the button`, await keys());
     await page.evaluate(() => document.activeElement.blur()); const box = await page.locator('canvas.alive').boundingBox(), mid = [box.x + box.width / 2, box.y + box.height / 2]; await page.waitForTimeout(400); const from = await page.evaluate(() => scrollY); await page.mouse.click(...mid); await page.keyboard.press('Space'); await page.waitForTimeout(500);
     is(await page.evaluate(() => scrollY) === from && (await keys()).endsWith('space,false'), `${engine}: after a click on him the space bar is for him`, `${await page.evaluate(() => scrollY)} ${await keys()}`);
-    await page.mouse.click(box.x / 2 + 20, 500); await page.keyboard.press('Space'); await page.waitForTimeout(700); is(await page.evaluate(() => scrollY) > from + 200 && (await keys()).split('space').length === 3, `${engine}: otherwise it scrolls the page as always, and he hops`, String(await page.evaluate(() => scrollY)));
+    is(await page.evaluate(() => !document.elementFromPoint(12, 500).closest('a, button, input, canvas')), `${engine}: beside the page there is nothing to press`); await page.mouse.click(12, 500); await page.keyboard.press('Space'); await page.waitForTimeout(700); await page.waitForFunction((y) => scrollY > y, from + 200, { timeout: 3000 }).catch(() => {}); is(await page.evaluate(() => scrollY) > from + 200 && (await keys()).split('space').length === 3, `${engine}: otherwise it scrolls the page as always, and he hops`, String(await page.evaluate(() => scrollY)));
     is(!v.errors.length, `${engine}: no errors with keys`, v.errors.join()); await v.context.close();
   }
   if (entry.sounds) { // His sounds: a press loads them, another one ends them, and only a person causes one
@@ -149,7 +150,7 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
   }
   { // Files that do not come, and a slow line
     const v = await open(DESK, { route: (r) => r.fulfill({ status: 404, body: '' }) }); await v.wake(); await v.page.waitForTimeout(500); is(!(await v.look()).shown && !(await v.page.isVisible('#alive')) && await v.page.isVisible('#unfold') && !v.errors.length, `${engine}, no file: the still picture, and his buttons go`, v.errors.join()); await v.context.close();
-    let come; const wait = new Promise((ok) => { come = ok; }), context = await browser.newContext(DESK), page = await context.newPage(); await page.route(HIS, async (r) => { await wait; await r.continue().catch(() => {}); }); await page.goto(base); await page.waitForLoadState('load'); await page.click('#alive'); await page.waitForTimeout(600); is(await page.isVisible('.scene-awake img') && await page.innerText('#alive') === 'Pause', `${engine}, slow line: the still picture until he is there, with Pause`);
+    let come; const wait = new Promise((ok) => { come = ok; }), context = await browser.newContext(DESK), page = await context.newPage(); await page.route(HIS, async (r) => { await wait; await r.continue().catch(() => {}); }); await page.goto(HERE); await page.waitForLoadState('load'); await page.click('#alive'); await page.waitForTimeout(600); is(await page.isVisible('.scene-awake img') && await page.innerText('#alive') === 'Pause', `${engine}, slow line: the still picture until he is there, with Pause`);
     await page.click('#alive'); come(); await page.waitForTimeout(700); is(!(await page.isVisible('canvas.alive')) && await page.innerText('#alive') === 'Continue', `${engine}, slow line: paused in time, he doesn't start late`); await page.click('#alive'); await page.waitForTimeout(700); is(await page.isVisible('canvas.alive'), `${engine}, slow line: Continue lets him come`); await context.close();
   }
   // Every width: the strip has room for the buttons and his words.

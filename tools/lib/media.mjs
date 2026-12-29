@@ -4,7 +4,7 @@ import { finOf, read } from '../../assets/glb.mjs';
 import { escapeHtml } from './text.mjs';
 
 /** Which page a place is on. */
-export const PLACES = { film: 'home', alive: 'home', sound: 'home', figure: 'tour', screenshots: { models: 'models', answer: 'tour', approval: 'tour' } };
+export const PLACES = { film: 'home', alive: 'robot', sound: 'robot', world: 'home', figure: 'tour', screenshots: { models: 'models', answer: 'tour', approval: 'tour' } };
 export const EMPTY = { film: null, alive: null, sound: null, figure: null, screenshots: {} };
 
 /** Bytes. The sounds of the living mascot are one file with all of them, and it is loaded only after a press. */
@@ -20,11 +20,11 @@ export const mediaFiles = (media) => [...new Set(readList(media).filter((n) => !
 /** Scripts that a page needs because one of its places is filled. */
 export const extraScripts = (media, id) => [media.alive && PLACES.alive === id && 'alive.mjs', media.film && PLACES.film === id && 'film.mjs', media.figure && PLACES.figure === id && 'figure.mjs'].filter(Boolean);
 /** Their files, with the arithmetic that figure.mjs takes from glb.mjs, and with what alive.mjs loads later. */
-export const scriptFiles = (media) => [...media.film || media.alive || media.figure ? ['motion.mjs'] : [], ...media.alive ? ['alive.mjs', 'living.mjs', ...media.alive.scripts ?? [], ...media.alive.sounds ? ['sounds.mjs'] : []] : [], ...media.film ? ['film.mjs'] : [], ...media.figure ? ['figure.mjs', 'glb.mjs'] : []];
+export const scriptFiles = (media) => [...new Set([...media.film || media.alive || media.figure ? ['motion.mjs'] : [], ...media.alive ? ['alive.mjs', 'living.mjs', ...media.alive.scripts ?? [], 'model.mjs', ...media.alive.sounds ? ['sounds.mjs'] : []] : [], ...media.film ? ['film.mjs'] : [], ...media.figure ? ['figure.mjs', 'glb.mjs'] : []])];
 export const allScripts = (site, media, page) => [page?.script, ...extraScripts(media, page?.id), page?.lamp && 'lamp.mjs'].filter(Boolean);
 const plays = (media, id) => (media.film && PLACES.film === id) || (media.sound && PLACES.sound === id);
 /** The page's own rules: what it may load. Every permission is there only if this page needs it. */
-export const policy = (site, media, page) => `default-src 'none'; ${allScripts(site, media, page).length ? "script-src 'self'; " : ''}style-src 'self'; img-src 'self'; ${plays(media, page?.id) ? "media-src 'self'; " : ''}${['figure', 'alive'].some((k) => media[k] && PLACES[k] === page?.id) ? "connect-src 'self'; " : ''}base-uri 'none'; form-action 'none'`;
+export const policy = (site, media, page) => `default-src 'none'; ${allScripts(site, media, page).length ? "script-src 'self'; " : ''}style-src 'self'; img-src 'self'; ${plays(media, page?.id) ? "media-src 'self'; " : ''}${(media.figure && PLACES.figure === page?.id) || (media.alive && [PLACES.alive, PLACES.world].includes(page?.id)) ? "connect-src 'self'; " : ''}base-uri 'none'; form-action 'none'`;
 
 /** files: { name: Buffer }. An entry is complete or it is refused. */
 export function judgeMedia(media, files, tag) {
@@ -87,12 +87,16 @@ export function screenshot(id, { media, base, page }) {
 /** What belongs to the drawing at a chapter: a button beside it, and below it the stage for the 3D view. The button is there but not seen until the script knows that 3D works, so nothing shifts. The stage takes no room until it opens. */
 export const figureParts = ({ media, base }, n) => (media.figure ? { slot: ` data-model="${base}assets/media/${media.figure.file}" data-fin="${n}"`, controls: '<div class="turn"><button type="button" class="button button-quiet waiting">Show in 3D</button></div>',
   view: '<div class="view" hidden><div><div class="look"></div><div class="knobs"><label>Fold and unfold <input type="range" min="0" max="100" value="100"></label><label>Turn <input type="range" min="-180" max="180" step="5" value="0"></label></div></div></div>' } : { slot: '', controls: '', view: '' });
-/** One sentence for the page about the privacy of this website. */
-export function loads(media, name) {
-  const what = [media.film && 'a film', media.sound && 'a sound'].filter(Boolean);
-  const his = media.alive && [['When it loads', 'His 3D model and the scripts for it come from this website too, and only after you press “Wake ' + escapeHtml(name) + '”. The button is not there if your device asks for less motion or your browser asks for less data.'],
+/** What the page about the privacy of this website says about everything that moves. weight: bytes of the world on the home page, with his model. */
+export function loads(media, name, weight) {
+  const what = [media.film && 'a film', media.sound && 'a sound'].filter(Boolean), him = escapeHtml(name), list = (id, title, rows) => `<h3 id="${id}">${title}</h3><dl class="facts notes-list">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const world = media.alive && [['When it loads', `The home page draws a 3D world on your device. Its scripts and the 3D model of ${him}, the DENBOX robot, come from this website, about ${bytes(weight)}, and they load by themselves when you open the page. If your device asks for less motion or your browser asks for less data, they don’t load, and the page has still pictures instead.`],
+    ['What it notices', `How far you scroll, where your pointer is, and at the end of the way the arrow keys and swipes. The picture is drawn on your device. No picture and no reading of your graphics chip goes anywhere.`],
+    ['Its sound', 'It is off until you turn it on. Your browser makes it itself, so no sound file is loaded, and no microphone is used.'],
+    ['What is kept', 'If you turn the sound on or off, your browser keeps that one word on your device, under the name denbox-sound, for your next visit. It is not sent to us. It goes when you delete the data of this website in your browser. “Still pictures only” adds ?still to the address of the page, so that a reload or a bookmark of that address stays still too.']];
+  const his = media.alive && [['When it loads', `The same 3D model, and other scripts for it, come from this website too, and only after you press “Wake ${him}”. The button is not there if your device asks for less motion or your browser asks for less data.`],
     ['What he notices', 'He looks where your pointer is and notices clicks and key presses. He can tell the space bar, Return and Delete from other keys, but not which letter or digit it was. Nothing about that leaves your browser.'],
     ...media.alive.sounds ? [['His sounds', 'They are off, and they are loaded only when you turn them on.']] : [],
-    ['What is kept', 'Nothing is stored on your device. What you press for him lasts until you leave the page. “Still pictures only” adds ?still to the address of the page, so that a reload or a bookmark of that address stays still too.']];
-  return `${his ? `<h3 id="the-moving-robot">${escapeHtml(name)} on the home page</h3><dl class="facts notes-list">${his.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${media.figure ? `<p>The tour can show ${escapeHtml(name)} in 3D. The model for it comes from this website too, and only when you press the button for it.</p>` : ''}${what.length ? `<p>The home page also has ${new Intl.ListFormat('en').format(what)}. ${what.length > 1 ? 'They come' : 'It comes'} from this website too, and only when you press the button for it.</p>` : ''}`;
+    ['What is kept', 'Nothing is stored on your device by this page. What you press for him lasts until you leave it.']];
+  return `${world ? list('the-3d-world', 'The 3D world on the home page', world) + list('the-moving-robot', `${him} on his own page`, his) : ''}${media.figure ? `<p>The tour can show ${him} in 3D. The model for it comes from this website too, and only when you press the button for it.</p>` : ''}${media.film && media.sound ? '<p>The home page also has a film, and the page of the robot a sound. They come from this website too, and only when you press the button for them.</p>' : what.length ? `<p>${media.film ? 'The home page' : 'The page of the robot'} also has ${what[0]}. It comes from this website too, and only when you press the button for it.</p>` : ''}`;
 }
