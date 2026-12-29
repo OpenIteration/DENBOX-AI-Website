@@ -48,12 +48,31 @@ function tabletop(R, thick, soft, segs = 160) {
 }
 // The view of the papers, and how long a move of the view takes, in milliseconds (--move in tokens.css).
 const PAPERS = { eye: [.17, .44, .45], target: [.13, 0, -.015], up: [0, 1, 0], fov: 31 }, MOVE = 300;
-const TABLE = [.02, 0, .01], VIEW = { eye: [.33, .5, .94], target: [.022, .178, 0], fov: 31 };
+const TABLE = [.02, 0, .01], VIEW = { eye: [.298, .38, .785], target: [.045, .132, 0], fov: 31 };
 
-/** The scene of the engine from our own place, without its endless desk. */
-function placed(scene) {
-  const desk = Object.values(scene.objects).find((o) => o.source.shape === 'plane');
-  return apply(scene, [...desk ? [{ op: 'set', id: desk.id, path: 'visible', value: false }] : [], ...Object.entries(VIEW).map(([path, value]) => ({ op: 'set', id: 'camera', path, value }))]).scene;
+/** The scene of the engine from our own place, without its desk: the round table takes its place, and two tops at one height would flicker through each other. */
+export function placed(scene) {
+  const desk = Object.values(scene.objects).filter((o) => o.kind === 'mesh' && !o.parent);
+  if (!desk.length) throw new Error('The lamp scene has no desk of its own to leave out.');
+  return apply(scene, [...desk.map((o) => ({ op: 'set', id: o.id, path: 'visible', value: false })), { op: 'set', id: Object.values(scene.objects).find((o) => o.kind === 'curve').parent, path: 'transform.r', value: [0, 0, 0] }, ...Object.entries(VIEW).map(([path, value]) => ({ op: 'set', id: 'camera', path, value }))]).scene;
+}
+
+/** The cord of the lamp is longer than the table is wide. Past the edge it bends down and hangs. */
+const draped = new WeakMap(), EDGE = .55, BEND = .02;
+export function drape(item) {
+  if (item.name !== 'Foot') return item;
+  let mesh = draped.get(item.mesh);
+  if (!mesh) {
+    const m = item.matrix, pos = item.mesh.pos.slice(), nor = item.mesh.nor.slice();
+    for (let i = 0; i < pos.length; i += 3) {
+      const [x, y, z] = moved(m, pos.subarray(i, i + 3)), dx = x - TABLE[0], dz = z - TABLE[2], away = Math.hypot(dx, dz), past = away - EDGE; if (past <= 0) continue;
+      const a = Math.min(past / BEND, Math.PI / 2), sin = Math.sin(a), cos = Math.cos(a), out = [dx / away, dz / away], r = EDGE + (BEND + y) * sin, n = nor.subarray(i, i + 3), side = n[0] * out[0] + n[2] * out[1], more = side * cos + n[1] * sin - side;
+      const to = [TABLE[0] + out[0] * r, (BEND + y) * cos - BEND - Math.max(0, past - BEND * Math.PI / 2), TABLE[2] + out[1] * r]; for (let k = 0; k < 3; k++) pos[i + k] += to[k] - [x, y, z][k];
+      nor.set([n[0] + out[0] * more, n[1] * cos - side * sin, n[2] + out[1] * more], i);
+    }
+    draped.set(item.mesh, mesh = { ...item.mesh, pos, nor });
+  }
+  return { ...item, mesh };
 }
 
 /** start(section, {say, ended}) builds the stage in its place and gives back {pause, change, focus, stop}. */
@@ -119,7 +138,7 @@ export async function start(root, { say, ended }) {
     const { sky, intensity, sun, lamp: lit, exposure, wood, rough } = look(); built = builder.build(scene, time); const materials = { ...built.materials };
     for (const kind of ['invitation', 'budget']) { const id = paperIn[kind]; if (id && textures[`paper-${kind}`]) materials[id] = { ...materials[id], map: `paper-${kind}`, color: [1, 1, 1] }; }
     materials[arms] = { ...materials[arms], ...GRAPHITE }; materials.table = { color: wood, metal: 0, rough, map: 'wood' }; textures.wood ||= texture('wood', 1024, 7);
-    const items = [...built.items, { id: 'table', name: 'Table', mesh: top, matrix: translate(TABLE), mat: 'table', mats: ['table'] }], lights = built.lights.map((l) => ({ ...l, intensity: l.intensity * (l.type === 'sun' ? sun : lit) }));
+    const items = [...built.items.map(drape), { id: 'table', name: 'Table', mesh: top, matrix: translate(TABLE), mat: 'table', mats: ['table'] }], lights = built.lights.map((l) => ({ ...l, intensity: l.intensity * (l.type === 'sun' ? sun : lit) }));
     gl.setScene(items, materials, textures, { lights, cube: skies[sky] ||= environment(sky, 128), intensity, exposure }); stale = false;
   }
   const options = (more) => ({ background: null, aa: quality < .7 ? 'off' : 'msaa', target: '16f', post: { bloom: { strength: .07, threshold: 1, knee: .5, spread: .62 }, grain: 0, tone: 'filmic' }, ...more });

@@ -13,10 +13,10 @@ const hash = (b) => createHash('sha256').update(b).digest('hex');
 /** Somebody looked at these: he is not in them. With their checksums, so that a new picture under an old name is looked at again. */
 const WITHOUT_HIM = {
   'assets/icon-plain.svg': 'a334e3abf867222f881579d22e1b6acab41ed6c1caa815e879148e51e432001f',
-  'assets/lamp-dark-1600.webp': '4b92e68d2c6abe69bc0114ddc7c2146c8606bf1532e2d6f9643b6920793eb04a',
-  'assets/lamp-dark-800.webp': '1b13e9f03285b8f0c8f4a379bbd9a60fcf40945c6e726d430ffbc43519c516cd',
-  'assets/lamp-light-1600.webp': 'fe974aef17953961dfd2dd78d3ec0ed42118ee1fb9a9028e2ebae15f04b85388',
-  'assets/lamp-light-800.webp': 'b19b3f092d2a0fcdff127f871ea77fe74981c5e16f0c24554af74de84f02e281',
+  'assets/lamp-dark-1600.webp': 'd6dc62b73ea4dfc36f08bec27fe71d3bf6609d383e23f48fc93f824a678d673e',
+  'assets/lamp-dark-800.webp': '285b51d945f594e68c3e841f912d5f96196c1a40898c5f77e23c4a3352b163f1',
+  'assets/lamp-light-1600.webp': '25b1e099a3e193096eeb8299d186d88d655654df8c4713ed06e586dc0bd193a7',
+  'assets/lamp-light-800.webp': '7ae3849817eb2ea0a1e9b7f41c8501c3e59bb54e97f7e9a32130c7f3bfecc226',
   'assets/share.png': '4018f0717ea3448225efb9501e213bad0b882e55622b700b1c5176d575f44919',
   'design/share.svg': '2fdab9fad7af4d00dade161111bfccd8e1eea3e22b8b7ec865b9d568f74b716c',
   'test/media/film.mp4': 'd2876717bb726610467934e54d80e8b6143f0226cb0aa8a9989f21d5f4f12fc7',
