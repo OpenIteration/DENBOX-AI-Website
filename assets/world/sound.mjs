@@ -23,7 +23,7 @@ export function createSound() {
       for (const h of hum) to(h.out.gain, h.much * (1 - top) * (0.8 + 0.2 * gust), 1.2);
       if (time > next) { if (next && p > 0.02) ice(Math.random(), 0.5 + 0.5 * Math.random()); next = time + 2.6 + Math.random() * 5; }
     },
-    async turn(want) { on = want; if (want) await c.resume(); to(all.gain, want ? 0.55 : 0, want ? 0.5 : 0.12); if (!want) setTimeout(() => { if (!on) c.suspend(); }, 700); return !want || c.state === 'running'; },
+    async turn(want) { on = want; if (want) await Promise.race([c.resume(), new Promise((go) => setTimeout(go, 1500))]); if (on !== want) return false; to(all.gain, want ? 0.55 : 0, want ? 0.5 : 0.12); if (!want) setTimeout(() => { if (!on) c.suspend(); }, 700); return !want || c.state === 'running'; },
     hold(quiet) { if (quiet) c.suspend(); else if (on) c.resume(); },
     end() { on = false; c.close(); },
   };
