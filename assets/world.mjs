@@ -6,7 +6,7 @@ const find = (s, from = world) => from.querySelector(s), brand = find('.brand', 
 // Where on the way the words of a part can be read: from, to, and the best place for a link that leads there.
 const PARTS = [['mountains', -1, 0.125, 0], ['chat', 0.272, 0.342, 0.302], ['documents', 0.372, 0.422, 0.392], ['rings', 0.495, 0.635, 0.555], ['robot', 0.852, 2, 0.95]].map(([id, from, to, at]) => { const el = document.getElementById(`part-${id}`); return { id, from, to, at, el, words: find('.part-words', el), shown: false }; });
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), toward = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt)), KEEP = 'denbox-sound';
-let on = null, tries = 0; // what runs now, or null while the still pictures are shown
+let on = null, tries = 0, said = null; // what runs now, or null while the still pictures are shown
 
 /** How far the scroll bar can go, and where the way begins. Measured again when the window or the page changes its size. */
 let measured = null; const way = () => measured ??= { top: world.offsetTop, long: Math.max(1, world.offsetHeight - stage.offsetHeight), high: stage.offsetHeight };
@@ -33,20 +33,20 @@ function begin() {
   listen(window, 'resize', () => { measured = null; fit(run); }); listen(document, 'visibilitychange', () => { run.last = null; run.sound?.hold(document.hidden); });
   run.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (on !== run) return; stop(); if (++tries < 4) setTimeout(() => { if (!on && !simple()) begin(); }, 900); });
   new IntersectionObserver((seen) => { const away = !seen.at(-1).isIntersecting; if (on !== run) return; run.away = away; run.last = null; run.sound?.hold(away || document.hidden); if (!away) next(run); }).observe(stage);
-  // The sound begins only after a press, also when it was on at the last visit.
-  noise.hidden = typeof AudioContext !== 'function'; let was = null; try { was = localStorage.getItem(KEEP); } catch { /* nothing is kept here */ }
-  if (was === 'on' && !noise.hidden) for (const kind of ['pointerup', 'keyup']) listen(window, kind, (e) => { if (!run.sound && !noise.contains(e.target)) loud(run, true); }, { once: true });
+  // The sound is on unless somebody has turned it off. Most browsers let it begin only with the first press or key, so it tries at once and then with each of them until it is heard.
+  noise.hidden = typeof AudioContext !== 'function'; let was = said; try { was ??= localStorage.getItem(KEEP); } catch { /* nothing is kept here */ }
+  label(was !== 'off'); if (was !== 'off' && !noise.hidden) { run.wish = true; for (const kind of ['pointerup', 'touchend', 'click', 'keyup']) listen(window, kind, (e) => { if (!tools.contains(e.target)) wished(run); }, { passive: true }); }
   listen(noise, 'click', () => loud(run, noise.getAttribute('aria-pressed') !== 'true', true));
   import('./world/start.mjs').then((kit) => { run.kit = kit; return kit.begin(run.canvas, { small, model: world.dataset.model, first: (w) => { if (on !== run) return; run.gl = w; fit(run); next(run); } }); }).then((made) => {
     if (on !== run) { made?.world.free(); return; } if (!made) throw new Error('no 3D here'); run.robot = made.robot; run.slow = []; run.calm = 40; ready(run);
   }).catch(() => { if (on === run) { stop(); tries = 9; } });
 }
 /** The first picture is there: it takes the place of the still one, and the words find their letters. */
-function ready(run) { run.canvas.classList.add('here'); body.classList.add('settled'); for (const x of PARTS) if (x.shown) speak(run, x); }
+function ready(run) { run.canvas.classList.add('here'); body.classList.add('settled'); for (const x of PARTS) if (x.shown) speak(run, x); wished(run); }
 
 function stop() {
   const run = on; if (!run) return; on = null; cancelAnimationFrame(run.frame); run.end.abort(); run.sound?.end(); run.gl?.free(); run.canvas.remove(); run.lines.svg.remove(); for (const t of run.lines.tags) t.remove();
-  body.classList.remove('moving', 'past', 'settled'); measured = null; for (const x of PARTS) x.el.classList.remove('shown'); for (const b of world.querySelectorAll('.doors button, .his button')) b.hidden = true; for (const li of world.querySelectorAll('.doors li')) delete li.dataset.at; noise.hidden = true; noise.setAttribute('aria-pressed', 'false'); noise.lastElementChild.textContent = 'Sound: Off';
+  body.classList.remove('moving', 'past', 'settled'); measured = null; for (const x of PARTS) x.el.classList.remove('shown'); for (const b of world.querySelectorAll('.doors button, .his button')) b.hidden = true; for (const li of world.querySelectorAll('.doors li')) delete li.dataset.at; noise.hidden = true; label(false);
   still.textContent = 'Allow movement'; still.hidden = asked() || !chosen();
 }
 function change() { if (simple()) stop(); else if (!on && tries < 9) begin(); if (!on) { still.textContent = 'Allow movement'; still.hidden = asked() || !chosen(); } }
@@ -134,9 +134,13 @@ function doors(run, listen) {
   listen(spread, 'click', () => { run.unfold = [run.time, 1]; run.pulse = [run.time + 0.6, 0.7]; run.sound?.ice(0.5, 1.2); });
 }
 
+function label(on) { noise.setAttribute('aria-pressed', String(on)); noise.lastElementChild.textContent = on ? 'Sound: On' : 'Sound: Off'; }
+/** The sound nobody asked for by its button. It waits while the world is out of sight. */
+function wished(run) { if (run.wish && !run.away && !document.hidden) loud(run, true); }
 async function loud(run, want, keep = false) {
-  if (!run.kit) return; if (keep) try { localStorage.setItem(KEEP, want ? 'on' : 'off'); } catch { /* then it lasts until the page is left */ }
-  run.sound ??= want ? run.kit.createSound() : null; const heard = run.sound ? await run.sound.turn(want).catch(() => false) : false, now = want && heard; if (on !== run) return; noise.setAttribute('aria-pressed', String(now)); noise.lastElementChild.textContent = now ? 'Sound: On' : 'Sound: Off';
+  if (keep) { run.wish = want; said = want ? 'on' : 'off'; label(want); try { localStorage.setItem(KEEP, want ? 'on' : 'off'); } catch { /* then it lasts until the page is left */ } }
+  if (!run.kit) return;
+  run.sound ??= want ? run.kit.createSound() : null; const heard = run.sound ? await run.sound.turn(want).catch(() => false) : false, now = want && heard; if (on !== run || (!keep && !run.wish)) return; if (now) run.wish = false; if (now || keep) label(now);
 }
 
 // Without his 3D model the page has no switches, and it stays with its still pictures.
