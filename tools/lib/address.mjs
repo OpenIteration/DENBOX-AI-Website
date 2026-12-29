@@ -15,8 +15,8 @@ export function outside(target, hosts) {
   let u; try { u = new URL(target); } catch { return null; }
   return u.protocol === 'https:' && hosts.includes(u.hostname) && !u.username && !u.password && !u.port && [u.href, u.href.replace(/\/$/, '')].includes(target) && !/[\u0000-\u0020"'<>\\^`{|}\u007f-\uffff]/.test(target) ? target : null;
 }
-/** Files and the script that only the mascot needs. */
-const HIS = (name) => /^mascot-/.test(name) || name === 'unfold.mjs';
+/** Files and the scripts that only the mascot needs. The 3D world of the home page ends at his feet, so without him it stays with its still pictures. His own page goes too. */
+const HIS = (name) => /^mascot-|^world\//.test(name) || name === 'unfold.mjs' || name === 'world.mjs';
 /** One word with a capital letter. No name, or a stand-in such as "NAME", and nothing is built or published. */
 const NAME = /^\p{Lu}\p{Ll}{2,}$/u;
 /**
@@ -27,6 +27,6 @@ export function readSite(file = new URL('../../data/site.json', import.meta.url)
   const site = JSON.parse(readFileSync(file)), shown = mascot ?? site.mascot?.shown, name = site.mascot?.name ?? '';
   if (typeof shown !== 'boolean') throw new Error('"mascot" in data/site.json needs "shown" with true or false, MASCOT must be on or off');
   if (shown && !NAME.test(name)) throw new Error(`"mascot" in data/site.json needs a "name", one word with a capital letter: ${name}`);
-  return { ...site, ...split(site.address), mascot: { shown, name }, ...shown ? {} : { assets: site.assets.filter((a) => !HIS(a)), pages: site.pages.map(({ script, ...p }) => (script && !HIS(script) ? { ...p, script } : p)) } };
+  return { ...site, ...split(site.address), mascot: { shown, name }, ...shown ? {} : { assets: site.assets.filter((a) => !HIS(a)), pages: site.pages.filter((p) => !p.his).map(({ script, ...p }) => (script && !HIS(script) ? { ...p, script } : p)) } };
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) console.log(`build/site${readSite(process.argv[2] ? pathToFileURL(process.argv[2]) : undefined).base}`);

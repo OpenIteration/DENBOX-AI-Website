@@ -11,7 +11,8 @@ import { approvals, trace } from './example.mjs';
 import { lamp, lampTable } from './lamp.mjs';
 import { story } from './story.mjs';
 import { EMPTY, allScripts, figureParts, filmBlock, aliveParts, judgeMedia, loads, mediaFiles, policy, screenshot, scriptFiles, soundCue } from './media.mjs';
-import { SHEET, fan, pointing, sketch, styleBlock } from './design.mjs';
+import { world, worldPart } from './world.mjs';
+import { fan, pointing, sketch, styleBlock } from './design.mjs';
 import { RELEASES_PAGE, compareTags, officialLink } from './releases.mjs';
 import { kindNames } from './models.mjs';
 import { WINDOWS_PAGE, savedWindows } from './windows.mjs';
@@ -37,6 +38,12 @@ export const alongside = (assets, page) => page?.early || page?.lamp ? [...(asse
 /** Style and script files without the comments on lines of their own and without indents. The full files are in the repository. */
 /** What stands between "only with the mascot" and "until here" in a style sheet stays away without him. */
 export function lean(name, text, mascot = true) {
+  // The tests build the website more than a thousand times with the same files.
+  const key = `${name} ${mascot}`, before = made.get(key); if (before?.text === text) return before.lean;
+  const lean = shorter(name, text, mascot); made.set(key, { text, lean }); return lean;
+}
+const made = new Map();
+function shorter(name, text, mascot) {
   if (!mascot && name.endsWith('.css')) text = text.replace(/\/\* only with the mascot[^]*?\/\* until here \*\//g, '');
   if (name.endsWith('.css')) return text.replace(/\/\*[^]*?\*\//g, '').replace(/^\s+|[ \t]+$/gm, '');
   if (/\.m?js$/.test(name)) return text.replace(/^[ \t]*\/\*[^]*?\*\/[ \t]*\n/gm, '').replace(/^[ \t]*\/\/.*\n/gm, '');
@@ -341,7 +348,7 @@ ${elsewhere}${checked(win, officialWindows)}</section>`;
         case 'claims': return claimList(list);
         case 'film': return filmBlock({ media, base, files: mediaContent, render, words: (s) => markdown(s, { link: () => null, top: 3 }).html });
         case 'screenshot': return screenshot(argument, { media, base, page: page.id });
-        case 'media-loads': return loads(media, site.mascot.name);
+        case 'media-loads': return loads(media, site.mascot.name, Object.entries(assets).filter(([n]) => /^world(?:\/|\.mjs)|^model\.mjs/.test(n)).reduce((n, [, b]) => n + Buffer.byteLength(b), 0) + (media.alive ? mediaContent[media.alive.file].length : 0));
         case 'security': return argument === 'windows' ? securityWindows(render) : security(render);
         case 'contributing': return contributing(render);
         case 'development': return underDevelopment();
@@ -391,13 +398,14 @@ ${elsewhere}${checked(win, officialWindows)}</section>`;
 <nav class="often" aria-label="Often asked"><p>Often asked</p><ul>${inner.trim().split('\n').map((l) => `<li>${inline(l, link)}</li>`).join('')}</ul></nav>`;
         case 'scene': {
           if (!SCENES[argument]) throw new Error(`${page.id}: unknown scene "${argument}"`);
-          if (!site.mascot.shown) return `<section class="scene scene-${argument} plain"><div class="scene-text">${render(inner)}</div>${argument === 'awake' ? SHEET : ''}</section>`;
+          if (!site.mascot.shown) throw new Error(`${page.id}: a scene shows the mascot, so its page needs "his": true in data/site.json`);
           const play = `<button type="button" class="button button-quiet" id="unfold" data-frames="${base}assets/mascot-unfold-" hidden>Watch ${escapeHtml(site.mascot.name)} unfold</button>`, alive = aliveParts({ media, base, name: site.mascot.name }), unfold = media.sound || media.alive ? `<div class="play">${alive.wake}${play}${alive.more}${soundCue({ media, base })}</div>${alive.drawing}` : play;
           const file = (theme) => [800, 1600].map((w) => `${base}assets/mascot-${argument}-${theme}-${w}.webp ${w}w`).join(', '), sizes = '(min-width: 64rem) 62vw, 130vw';
           return `<section class="scene scene-${argument}"><div class="scene-text">${render(inner)}</div><picture><source media="(prefers-color-scheme: dark)" srcset="${file('dark')}" sizes="${sizes}"><img src="${base}assets/mascot-${argument}-light-800.webp" srcset="${file('light')}" sizes="${sizes}" alt="${escapeHtml(SCENES[argument](site.mascot.name))}" width="1600" height="1200" loading="lazy"></picture>${argument === 'awake' ? unfold : ''}</section>`;
         }
-        // The opening of the home page: the words, and the 3D example that waits as a picture.
-        case 'opening': return `<div class="opening">${render(inner)}</div>`;
+        // The world on the home page: its parts one by one, and what lies over all of them.
+        case 'part': return worldPart(argument, { base, name: site.mascot.name, words: render(inner), first: argument === 'mountains', address: (to) => address(`page:${to}`, page.id) });
+        case 'world': return world(render(inner), { base, model: media.alive?.file, label: `Developer preview ${numbers.mac}`, address: (to) => address(`page:${to}`, page.id), below: argument });
         case 'story': return story();
         // Folded text. Its heading stays outside, so that every address of a section still leads to something visible.
         case 'more': return `<details class="more"><summary>${inline(argument, link)}</summary><div>${render(inner)}</div></details>`;
@@ -430,7 +438,7 @@ ${elsewhere}${checked(win, officialWindows)}</section>`;
     }).join('')}</ul></details>` : '';
 
     // The menu of a phone is a "popover": the browser itself opens it, closes it with Escape and gives the focus back. No script.
-    const menu = (label, main) => `<nav aria-label="${label}"${main ? ' id="main-menu" popover' : ''}><ul>${site.pages.filter((p) => !p.hidden).map((p) => `<li${main && !p.main ? ' class="more"' : ''}><a href="${base + p.path}"${p.id === page.id ? ' aria-current="page"' : ''}>${p.menu}</a></li>`).join('')}</ul></nav>`;
+    const menu = (label, main) => `<nav aria-label="${label}"${main ? ' id="main-menu" popover' : ''}><ul>${site.pages.filter((p) => !p.hidden).map((p) => { const early = main && page.id === 'home' && p.id === 'compatibility'; return `<li${main && !p.main && !early ? ' class="more"' : ''}><a href="${base + p.path}"${p.id === page.id ? ' aria-current="page"' : ''}>${early ? 'Check your Mac first' : p.menu}</a></li>`; }).join('')}</ul></nav>`;
     const own = site.origin + base + page.path, canonical = page.path === null || page.hidden ? '' : `<link rel="canonical" href="${own}">\n`;
     // What other websites show next to a link to this page.
     const card = canonical && Object.entries({ 'og:type': 'website', 'og:site_name': site.name, 'og:title': doc.title, 'og:description': doc.description, 'og:url': own,
@@ -449,7 +457,7 @@ ${elsewhere}${checked(win, officialWindows)}</section>`;
 <meta name="color-scheme" content="light dark">
 ${page.path === null || page.hidden ? '<meta name="robots" content="noindex">\n' : ''}${canonical}${card}${tab}
 <link rel="stylesheet" href="${base}assets/tokens.css">
-<link rel="stylesheet" href="${base}assets/site.css">${alongside(assets, page).map((s) => `\n<link rel="modulepreload" href="${base}assets/${s}">`).join('')}${allScripts(site, media, page).map((s) => `\n${scriptTag(base, s, waitsFor(page, s))}`).join('')}
+<link rel="stylesheet" href="${base}assets/site.css">${page.style ? `\n<link rel="stylesheet" href="${base}assets/${page.style}">` : ''}${alongside(assets, page).map((s) => `\n<link rel="modulepreload" href="${base}assets/${s}">`).join('')}${allScripts(site, media, page).map((s) => `\n${scriptTag(base, s, waitsFor(page, s))}`).join('')}
 </head>
 <body class="page-${page.id === '404' ? 'missing' : page.id}">
 <a class="skip" href="#content">Skip to the content</a>

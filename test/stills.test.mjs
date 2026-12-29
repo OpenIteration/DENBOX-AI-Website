@@ -8,10 +8,11 @@ import { inputs } from '../tools/stage.mjs';
 
 const build = async (mascot) => { const given = inputs({ mascot }); return buildSite({ ...given, releases: await collect({ snapshot: given.snapshot, approved: given.approved }) }); };
 
-test('the button is on the home page with the mascot, and nowhere else', async () => {
+test('the button is on the pages where something moves, only with the mascot, and nowhere else', async () => {
   const full = await build(true), plain = await build(false);
-  assert.equal(full['index.html'].match(/<button type="button" class="button button-quiet waiting" id="stills">Still pictures only<\/button>/g)?.length, 1);
-  for (const [f, html] of Object.entries(full)) if (f.endsWith('.html') && f !== 'index.html') assert.doesNotMatch(html, /id="stills"/, f);
+  assert.equal(full['robot/index.html'].match(/<button type="button" class="button button-quiet waiting" id="stills">Still pictures only<\/button>/g)?.length, 1);
+  for (const [f, html] of Object.entries(full)) if (f.endsWith('.html') && f !== 'robot/index.html') assert.doesNotMatch(html, /id="stills"/, f);
+  assert.match(full['index.html'], /<button type="button" id="world-still" hidden>Still pictures only<\/button>/); for (const [f, html] of [...Object.entries(full), ...Object.entries(plain)]) if (f.endsWith('.html') && html !== full['index.html']) assert.doesNotMatch(html, /id="world-(?:still|sound)"/, f);
   for (const [f, html] of Object.entries(plain)) if (f.endsWith('.html')) assert.doesNotMatch(html, /id="stills"/, f);
 });
 

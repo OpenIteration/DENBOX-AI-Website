@@ -10,7 +10,9 @@ export const LOOK = () => {
   const seen = all.some((b) => [[b.x + b.width / 2, b.y + b.height / 2], [b.x + 3, b.y + 3], [b.right - 3, b.bottom - 3]].some(([x, y]) => { const t = document.elementFromPoint(x, y); return t && (e.contains(t) || t.contains(e) && t.closest('label, summary, pre') || t === e); }));
   // Cut off: a parent that hides what stands over its edge would hide the ring.
   let cut = ''; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p); if (/hidden|clip|auto|scroll/.test(o.overflowX + o.overflowY)) { const b = p.getBoundingClientRect(), far = ring + (parseFloat(s.outlineOffset) || 0); if (r.left - far < b.left - 0.5 || r.right + far > b.right + 0.5 || r.top - far < b.top - 0.5 || r.bottom + far > b.bottom + 0.5) cut = `${p.tagName}.${p.className}`; } }
-  return { tag: e.tagName.toLowerCase(), type: e.type ?? '', n: [...document.querySelectorAll('*')].indexOf(e), name: name.replace(/\s+/g, ' ').slice(0, 50), ring: s.outlineStyle === 'none' ? 0 : ring, contrast: contrast(color(s.outlineColor), ground(e.parentElement ?? e)), y: r.y + scrollY, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, seen, cut };
+  // A plain band of one colour directly inside the ring is what the ring stands against: opaque, no blur, not moved, and wide enough to touch the ring.
+  const band = /^(rgb\([^)]*\)) 0px 0px 0px ([\d.]+)px$/.exec(s.boxShadow), gap = parseFloat(s.outlineOffset) || 0, against = band && +band[2] >= 2 && +band[2] >= gap ? color(band[1]) : ground(e.parentElement ?? e);
+  return { tag: e.tagName.toLowerCase(), type: e.type ?? '', n: [...document.querySelectorAll('*')].indexOf(e), name: name.replace(/\s+/g, ' ').slice(0, 50), ring: s.outlineStyle === 'none' ? 0 : ring, contrast: contrast(color(s.outlineColor), against), y: r.y + scrollY, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, seen, cut };
 };
 /** In the page: text that is cut off, overlaps other text, or makes the page wider than the window. */
 export const TEXT = () => {
@@ -18,7 +20,7 @@ export const TEXT = () => {
   const boxes = [];
   for (const e of document.querySelectorAll('main *, header *, footer *')) {
     if (!e.checkVisibility({ visibilityProperty: true }) || e.closest('svg, .unseen, .skip, .table, noscript, option, select')) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect();
-    if (/hidden|clip/.test(s.overflowX + s.overflowY) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && !e.matches('.scene')) bad.push(`cut off: ${e.tagName}.${e.className}`);
+    if (/hidden|clip/.test(s.overflowX + s.overflowY) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && !e.matches('.scene, .world-stage')) bad.push(`cut off: ${e.tagName}.${e.className}`);
     if (/^(?:SELECT|BUTTON)$/.test(e.tagName) || e.matches('.button, .state')) if (e.scrollWidth > e.clientWidth + 2) bad.push(`text over the edge: ${e.tagName} ${e.textContent.slice(0, 30)}`);
     for (const t of e.childNodes) if (t.nodeType === 3 && t.data.trim()) { const g = document.createRange(); g.selectNodeContents(t);
       const lines = new Set([...g.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top))).size, long = t.data.trim().replace(/\s+/g, ' ').length; if (lines > Math.max(3, t.data.trim().split(/\s+/).length) && long / lines < 4) bad.push(`letter by letter: ${t.data.trim().slice(0, 30)}`);

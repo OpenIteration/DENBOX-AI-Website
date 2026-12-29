@@ -33,6 +33,8 @@ export function inputs({ media, mascot } = {}) {
   const site = readSite(undefined, mascot);
   // Of the 3D engine only the files that the example uses are published, also those that they use in turn.
   const engine = Object.fromEntries(readdirSync(path.join(root, 'assets/scene')).filter((f) => f.endsWith('.mjs')).map((f) => [f, text('assets/scene', f)]));
+  // The parts of the 3D world on the home page. They belong to the mascot, who stands at its end.
+  if (site.mascot.shown) site.assets = [...site.assets, ...readdirSync(path.join(root, 'assets/world')).filter((f) => f.endsWith('.mjs')).sort().map((f) => `world/${f}`)];
   site.assets = [...site.assets, ...needed(engine, takes(text('assets/lampstage.mjs'), 'scene/')).map((f) => `scene/${f}`)];
   const copy = (name) => { try { return json(name); } catch { return null; /* handled as "nothing usable" */ } }, reviews = json('data/approved-releases.json');
   return { site, snapshot: copy('data/releases.json'), windows: { snapshot: copy('data/releases-windows.json'), approved: reviews.windows }, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), engine: { files: engine, list: json('data/scene.json') }, ...mediaInputs(media, site.mascot.shown), approved: reviews.releases,

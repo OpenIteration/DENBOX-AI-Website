@@ -39,7 +39,7 @@ for (const [engine, type, launch] of engines(playwright, process.env.BROWSER_CHA
     const next = async (what, most = 1) => is(await until(what, most), `${engine} keyboard: Tab reaches "${what}" within ${most}`, `at "${(await at()).slice(0, 60)}"`);
     const enter = async (to) => { await page.keyboard.press('Enter'); await page.waitForURL(home + to).catch(() => {}); is(page.url() === home + to, `${engine} keyboard: opens /${to}`, page.url()); };
     const skip = async () => { await next('Skip to the content'); await page.keyboard.press('Enter'); await page.waitForURL(/#content$/); };
-    await skip(); await next('Get DENBOX AI'); await next('Check your Mac first'); await enter('compatibility/');
+    await skip(); await next('Get DENBOX AI'); await next('Check your Mac first', 8); await enter('compatibility/');
     await skip(); await next('see which models fit', 12); await enter('fit/');
     await skip(); await next('memory'); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('36 GB');
     await next('usual'); await next('model'); await page.keyboard.type('Llama'); const verdict = (s) => page.waitForFunction((v) => document.querySelector('.verdict').textContent === v, s).then(() => true, () => false);

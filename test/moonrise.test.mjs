@@ -48,7 +48,7 @@ test('one guest is one guest', () => {
   assert.match(why('revenue', figures(2)).steps[0], /^2 guests × /);
 });
 test('the home page says that the 3D example and the Moonrise example are not the app itself', async () => {
-  const text = (await site())['index.html'].replace(/<[^>]*>/g, ' ');
-  assert.ok(text.includes('A made-up example of what the Mac app can do.') && text.includes('A sample, not the app.'));
+  const made = await site(), of = (f) => made[f].replace(/<[^>]*>/g, ' '), text = of('index.html');
+  assert.ok(of('scene/index.html').includes('A made-up example of what the Mac app can do.') && of('scene/index.html').includes('A sample, not the app.'));
   assert.match(text, /the features above and below are in the Mac version[^.]*, unless they are marked as planned\. The 3D example and the Moonrise example on this website are samples, not the app itself\./i);
 });

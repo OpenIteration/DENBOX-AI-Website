@@ -8,6 +8,14 @@ description: Turn a folding desk lamp, bend its arm, compare quick with ray-trac
 
 ::lamp
 
+## One fact changes. Three documents follow.
+
+**A made-up example of what the Mac app can do.** Eight more people come to a made-up supper on the roof. The invitation, the budget and the slide take the new number, and what is still true stays as it was. [Skip the story](#what-to-try)
+
+::story
+
+[Try the Moonrise example](page:moonrise), where you review each change before it counts.
+
 ## What to try
 
 - **Change the guests.** The invitation on the table and its budget are written again. The old figure stays beside the new one, and **Look at the paper** takes you close. **Undo** brings the last change back.

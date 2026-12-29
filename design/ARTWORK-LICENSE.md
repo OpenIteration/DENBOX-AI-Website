@@ -30,6 +30,8 @@ You may pass on unchanged copies of DENBOX AI, of its source code and of its web
 - `assets/mascot-unfold-dark-small.webp`
 - `assets/mascot-unfold-light-large.webp`
 - `assets/mascot-unfold-light-small.webp`
+- `assets/mascot-world-tall.webp`
+- `assets/mascot-world-wide.webp`
 - `test/media/figure.glb`
 
 The built website has copies of these files, and pages with the drawings inside. They are covered too.

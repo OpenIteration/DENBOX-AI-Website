@@ -5,8 +5,8 @@
 | Place | Page | Files | Limit |
 | --- | --- | --- | --- |
 | `film` | Home, after the three tasks | `.mp4` (H.264, AAC), if wanted also `.webm`; `.webp` poster; `.vtt` captions; `.md` transcript | 15 MB for the film, 300 kB for the poster |
-| `alive` | Home, over the first picture. Only in the version with the mascot | His model `.glb` in `assets/media/`, his module `denbo.mjs` with its own scripts and his sentences `lines.mjs` in `assets/`; if wanted his sounds `.m4a` with `sounds.mjs` | 700 kB for everything of him, as it travels; 125 kB for the sounds |
-| `sound` | Home, next to "Watch Denbo unfold". Only in the version with the mascot | `.m4a` | 120 kB |
+| `alive` | The robot’s page, over his picture; the home page builds him from grains with the same model. Only in the version with the mascot | His model `.glb` in `assets/media/`, his module `denbo.mjs` with its own scripts and his sentences `lines.mjs` in `assets/`; if wanted his sounds `.m4a` with `sounds.mjs` | 700 kB for everything of him, as it travels; 125 kB for the sounds |
+| `sound` | The robot’s page, next to "Watch Denbo unfold". Only in the version with the mascot | `.m4a` | 120 kB |
 | `figure` | Tour, at each of the three chapters. Only in the version with the mascot | `.glb` | 1.5 MB, 60,000 triangles |
 | `screenshots.models` | Models | `.webp`, light, if wanted also dark | 300 kB each |
 | `screenshots.answer` | Tour, chapter 2 | the same | |
@@ -48,7 +48,7 @@ The build stops if a file is missing, too large, of another kind, or carries not
 - If the film doesn't load, its transcript stands there instead. If the sound doesn't load, its button goes away and the motion still works. If the living mascot doesn't load, the still picture stays and his buttons go.
 - Without scripts the film has the browser's own controls. With Reduce Motion the simple view begins, see below.
 
-**The living mascot today.** His module comes from the app, byte for byte: `denbo.mjs`, `lines.mjs`, `mind.mjs`, `model.mjs`, `view.mjs` and `sounds.mjs`. `test/lines.test.mjs` checks his sentences by the rules of this website. What travels, scripts compressed: his scripts 30 kB, his model 512 kB (175 kB if the host compresses it, as GitHub Pages does), and after the press on "Sounds on" another 125 kB. Measured on 23 December 2026 on a Mac with an M4 Max in Chrome: the first view of the home page is 59 kB and its largest part is there after 1.5 seconds on a slow 4G line, as before. While he moves, the page's main thread is busy 1 to 2 % of the time, 4 % with the processor slowed to a quarter, and 0 % while he is paused. The work of the graphics chip is not in these numbers, and no real phone was measured.
+**The living mascot today.** His module comes from the app, byte for byte: `denbo.mjs`, `lines.mjs`, `mind.mjs`, `model.mjs`, `view.mjs` and `sounds.mjs`. `test/lines.test.mjs` checks his sentences by the rules of this website. What travels, scripts compressed: his scripts 30 kB, his model 512 kB (175 kB if the host compresses it, as GitHub Pages does), and after the press on "Sounds on" another 125 kB. Measured on 23 December 2026 on a Mac with an M4 Max in Chrome: the first view of the page he stood on was 59 kB and its largest part was there after 1.5 seconds on a slow 4G line. Today’s figures are in `docs/QUALITY.md`. While he moves, the page's main thread is busy 1 to 2 % of the time, 4 % with the processor slowed to a quarter, and 0 % while he is paused. The work of the graphics chip is not in these numbers, and no real phone was measured.
 
 When he hops on a wide window, the tips of his fins fade out for a moment at the upper edge of the picture. More room above would not help: at 1440 px they would reach 72 px up, over the menu, and the header is only 61 px high.
 

@@ -7,7 +7,7 @@ import { judgeMarkup } from './lib/markup.mjs';
 import { EMPTY, allScripts, mediaFiles, scriptFiles, policy as rules } from './lib/media.mjs';
 import { judgeKinds, judgeModels } from './lib/models.mjs';
 import { judgeAbsolutes } from './lib/absolutes.mjs';
-import { judgeEngine } from './lib/engine.mjs';
+import { WORLD, judgeEngine, judgeWorld } from './lib/engine.mjs';
 import { differs, sums } from './scene.mjs';
 import { RELEASES_PAGE, collect, judgeApproved, judgeButtons, judgeFixed, judgeLinks, judgeNumbers, judgeWording } from './lib/releases.mjs';
 import { scriptTag, waitsFor } from './lib/site.mjs';
@@ -146,20 +146,26 @@ export function judgeSite({ files, site, claims, approved, windows = { approved:
   // The 3D engine has rules of its own, see tools/lib/engine.mjs: it may do less than a script of ours, and it draws on a canvas of its own.
   const SCENE = 'assets/scene/', isEngine = (f) => f.startsWith(SCENE) && f.endsWith('.mjs');
   bad.push(...judgeEngine(Object.fromEntries(have.filter(isEngine).map((f) => [f.slice(SCENE.length), files[f]]))).map((m) => `assets/${m}`));
-  for (const f of have.filter((x) => /\.m?js$/.test(x) && !isEngine(x))) {
+  // The parts of the world on the home page, which are ours, may do even less.
+  const PARTS = 'assets/world/', isPart = (f) => f.startsWith(PARTS) && f.endsWith('.mjs');
+  bad.push(...judgeWorld(Object.fromEntries(have.filter(isPart).map((f) => [f.slice(PARTS.length), files[f]]))).map((m) => `assets/${m}`));
+  for (const f of have.filter((x) => /\.m?js$/.test(x) && !isEngine(x) && !isPart(x))) {
     // alive.mjs may load two scripts of ours later: one so that the first view stays light, and the sounds after a press.
     const ALIVE = 'assets/alive.mjs', later = "import('./living.mjs')", heard = "import('./sounds.mjs')";
     // lamp.mjs loads the stage for the 3D example after a press, and with it the engine.
     const LAMP = 'assets/lamp.mjs', stage = "import('./lampstage.mjs')";
+    // world.mjs loads the parts of the world once it knows that things may move, and keeps one word on the device: whether the sound is on.
+    const HOME = 'assets/world.mjs', parts = `import('./world/${WORLD.first}')`, keeps = ['localStorage.getItem(KEEP)', "localStorage.setItem(KEEP, want ? 'on' : 'off')"];
     // The first lines of a script may take functions from other files of ours. Nothing else can be loaded, and nothing further down.
-    const LINE = /import \{[\w, ]+\} from '\.\/((?:scene\/)?[a-z_]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/(?:scene\/)?[a-z_]+\.mjs';\n)*/.exec(text)[0], known = (list, name) => { if (!list.has(name) && have.includes(name)) { list.add(name); for (const m of first(files[name]).matchAll(LINE)) known(list, `assets/${m[1]}`); if (name === ALIVE && files[name].includes(later)) known(list, 'assets/living.mjs'); if (name === ALIVE && files[name].includes(heard)) known(list, 'assets/sounds.mjs'); if (name === LAMP && files[name].includes(stage)) known(list, 'assets/lampstage.mjs'); } return list; };
+    const LINE = /import \{[\w, ]+\} from '\.\/((?:scene\/)?[a-z_]+\.mjs)';\n/g, first = (text) => /^(?:import \{[\w, ]+\} from '\.\/(?:scene\/)?[a-z_]+\.mjs';\n)*/.exec(text)[0], known = (list, name) => { if (!list.has(name) && have.includes(name)) { list.add(name); for (const m of first(files[name]).matchAll(LINE)) known(list, `assets/${m[1]}`); if (name === ALIVE && files[name].includes(later)) known(list, 'assets/living.mjs'); if (name === ALIVE && files[name].includes(heard)) known(list, 'assets/sounds.mjs'); if (name === LAMP && files[name].includes(stage)) known(list, 'assets/lampstage.mjs'); if (name === HOME && files[name].includes(parts)) known(list, `assets/${WORLD.reader.slice(3)}`); } return list; };
     need(site.pages.some((p) => allScripts(site, media, p).some((s) => known(new Set(), `assets/${s}`).has(f))), `${f}: a script that no page names`);
     // The 3D figure and the living mascot may load their model, and he his sounds: these calls and no others, and the page's own rules allow only this website.
-    const model = (from, what = 'model') => `fetch(${from}.dataset.${what}, { credentials: 'omit', redirect: 'error' })`, may = { 'assets/figure.mjs': [model('slot'), "document.createElement('canvas')"], [ALIVE]: [model('canvas'), "document.createElement('canvas')", later, model('canvas', 'sounds'), heard], [LAMP]: [stage], 'assets/lampstage.mjs': ["document.createElement('canvas')"] }[f] ?? [], figure = may.reduce((text, call) => text.replace(call, ''), files[f]);
+    const model = (from, what = 'model') => `fetch(${from}.dataset.${what}, { credentials: 'omit', redirect: 'error' })`, may = { 'assets/figure.mjs': [model('slot'), "document.createElement('canvas')"], [ALIVE]: [model('canvas'), "document.createElement('canvas')", later, model('canvas', 'sounds'), heard], [LAMP]: [stage], [HOME]: ["document.createElement('canvas')", "'http://www.w3.org/2000/svg'", parts, ...keeps], 'assets/lampstage.mjs': ["document.createElement('canvas')"] }[f] ?? [], figure = may.reduce((text, call) => text.replace(call, ''), files[f]);
     const own = first(figure), rest = own.replace(LINE, (l, name) => (have.includes(`assets/${name}`) ? '' : l)) + figure.slice(own.length);
     const code = rest.replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '');
     need(!/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|import|eval|Function|localStorage|sessionStorage|indexedDB|cookie|innerHTML|outerHTML|insertAdjacentHTML|write|open|location)\b|https?:/.test(code), `${f}: may send, store or load something`);
-    need(f === 'assets/unfold.mjs' || !/\bImage\b|\.src(?:set)?\b|createElement\((?!'(?:p|li|ul|a|b|strong|span|div|option)')/.test(code), `${f}: only the motion on the home page may load pictures`);
+    if (f === HOME) need(/ KEEP = 'denbox-sound';/.test(files[f]) && !/\bKEEP\b/.test(code.replace("KEEP = 'denbox-sound'", '')), `${f}: keeps something else than the sound`);
+    need(f === 'assets/unfold.mjs' || !/\bImage\b|\.src(?:set)?\b|createElement\((?!'(?:p|li|ul|a|b|strong|span|div|option)')/.test(code), `${f}: only the motion of the robot may load pictures`);
   }
   for (const f of have.filter((x) => x.endsWith('.css'))) need(!/url\(|@import/i.test(files[f]), `${f}: loads something`);
   return bad;

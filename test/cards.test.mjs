@@ -54,7 +54,7 @@ test('hostile text in the catalog stays text', () => {
   assert.doesNotMatch(one, /<script|data-words="[^"]*"[^>]*alert/);
 });
 test('scripts only where they are named, and only what they need', () => {
-  const his = given.site.mascot.shown ? { 'index.html': [...given.media.alive ? ['alive.mjs'] : [], 'unfold.mjs'], 'tour/index.html': ['figure.mjs'] } : {}, own = { ...Object.fromEntries(['index.html', 'tour/index.html', 'scene/index.html'].map((n) => [n, [...his[n] ?? [], 'lamp.mjs'].sort()])), 'models/index.html': ['models.js'], 'fit/index.html': ['calculator.mjs'], 'help/index.html': ['help.mjs'], 'moonrise/index.html': ['moonrise.mjs'] };
+  const his = given.site.mascot.shown ? { 'index.html': ['world.mjs'], 'robot/index.html': [...given.media.alive ? ['alive.mjs'] : [], 'unfold.mjs'], 'tour/index.html': ['figure.mjs'] } : {}, own = { ...his, ...Object.fromEntries(['tour/index.html', 'scene/index.html'].map((n) => [n, [...his[n] ?? [], 'lamp.mjs'].sort()])), 'models/index.html': ['models.js'], 'fit/index.html': ['calculator.mjs'], 'help/index.html': ['help.mjs'], 'moonrise/index.html': ['moonrise.mjs'] };
   for (const [name, text] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { assert.deepEqual([...text.matchAll(/<script(?:[^>]*src="[^"]*\/([^"]+)")?/g)].map((m) => m[1]).sort(), own[name] ?? [], name); assert.equal(text.includes("script-src 'self'"), name in own, name); }
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
   assert.equal(judge(files), '');
@@ -66,11 +66,20 @@ test('scripts only where they are named, and only what they need', () => {
   assert.match(swap('help/index.html', "default-src 'none'", "default-src 'self'"), /security policy/);
   for (const code of ['fetch("/x")', 'document.cookie', 'localStorage.x = 1', 'new WebSocket(x)', 'location = "x"', 'navigator.sendBeacon(x)', 'e.innerHTML = x', 'import("x")', 'new Image().src = "https://example.org"']) assert.match(judge({ ...files, 'assets/models.js': `${files['assets/models.js']}\n${code}` }), /may send, store or load/, code);
 });
-test('the motion on the home page: hidden until the script runs, its pictures never load by themselves', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
-  const home = files['index.html'], sheets = Object.keys(files).filter((n) => n.includes('mascot-unfold-'));
+test('his motion as a row of pictures: hidden until the script runs, its pictures never load by themselves', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
+  const home = files['robot/index.html'], sheets = Object.keys(files).filter((n) => n.includes('mascot-unfold-'));
   assert.match(home, /<button type="button" [^>]*id="unfold"[^>]* hidden>Watch Denbo unfold<\/button>/); assert.equal(sheets.length, 4);
   const swap = (page, a, b) => { assert.ok(files[page].includes(a), a); return judge({ ...files, [page]: files[page].replace(a, b) }); };
-  assert.match(swap('index.html', '</main>', '<img src="/DENBOX-AI-Website/assets/mascot-unfold-dark-large.webp" alt="x"></main>'), /at once/);
+  assert.match(swap('robot/index.html', '</main>', '<img src="/DENBOX-AI-Website/assets/mascot-unfold-dark-large.webp" alt="x"></main>'), /at once/);
   assert.match(swap('assets/models.js', 'function show(event) {', 'function show(event) { new Image().src = "x";'), /only the motion/);
   assert.doesNotMatch(files['assets/unfold.mjs'], /scroll|Audio|setInterval|wheel/);
+});
+test('the world on the home page: its parts may do less than any other script, and nothing slips in', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
+  const put = (name, code) => judge({ ...files, [name]: `${files[name]}\n${code}` }), HOME = 'assets/world.mjs';
+  for (const code of ['fetch("/x")', 'localStorage.getItem(KEEP)', "localStorage.setItem('other', 'x')", 'localStorage.x = 1', "import('./world/start.mjs')", "import('./other.mjs')", 'location = "x"', 'e.innerHTML = x', 'KEEP']) assert.match(put(HOME, code), /assets\/world\.mjs: (?:may send|keeps something else)/, code);
+  for (const code of ['new Image()', "document.createElement('img')", "document.createElement('script')"]) assert.match(put(HOME, code), /assets\/world\.mjs: only the motion/, code);
+  for (const code of ['fetch("/x")', "await fetch(address, { credentials: 'omit', redirect: 'error' })", 'localStorage.x = 1', 'navigator.sendBeacon(x)', 'navigator.userAgent', 'location.href = "x"', 'window.location = x', 'window.open("x")', 'e.innerHTML = x', "import('./x.mjs')", "import { x } from './nothing.mjs';", "import { x } from '../fit.mjs';", "import x from 'https://example.org/x.mjs';", 'new Worker(x)', "'https://example.org'", "eval('x')"]) assert.match(put('assets/world/grains.mjs', code), /assets\/world\/grains\.mjs: may send/, code);
+  for (const code of ['new Image()', "document.createElement('canvas')", 'x.src = y']) assert.match(put('assets/world/rings.mjs', code), /assets\/world\/rings\.mjs: only the motion/, code);
+  assert.match(judge({ ...files, 'assets/world/more.mjs': 'export const a = 1;' }), /world\/more\.mjs: not on the list[^]*world\/more\.mjs: a script that no page names/);
+  const { 'assets/world/start.mjs': gone, ...rest } = files; assert.ok(gone); assert.match(judge(rest), /world\/start\.mjs: missing/);
 });

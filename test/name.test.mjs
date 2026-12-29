@@ -52,7 +52,7 @@ test('without a name, or with a stand-in, there is no website', () => {
 test('each page says at the first mention who he is, and he is never a product or a download', { skip }, () => {
   for (const files of built) {
     const pages = Object.entries(files).filter(([f]) => f.endsWith('.html')), named = pages.filter(([, h]) => h.includes(NAME)).map(([f]) => f).sort();
-    assert.deepEqual(named, ['index.html', 'privacy/website/index.html', 'project/index.html', 'style/index.html', 'tour/index.html']);
+    assert.deepEqual(named, ['index.html', 'privacy/website/index.html', 'project/index.html', 'robot/index.html', 'style/index.html', 'tour/index.html']);
     for (const [f, html] of pages.filter(([x]) => named.includes(x))) {
       const body = /<body[^]*/.exec(html)[0], words = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
       for (const s of [body, words]) { const first = s.search(/Denbo\b/); assert.equal(s.slice(first, first + WHO.length), WHO, f); }
@@ -61,5 +61,5 @@ test('each page says at the first mention who he is, and he is never a product o
     }
     for (const [f, b] of Object.entries(files)) if (!f.endsWith('.html') && !HIS.includes(f)) assert.doesNotMatch(plain(Buffer.from(b).toString('latin1')), /\bdenbo(?!x)/i, f);
   }
-  assert.match(built[0]['index.html'].replace(/<[^>]*>/g, ''), /This is Denbo, the DENBOX robot\. You can chat with him in the app too\./); assert.match(built[0]['index.html'], />Watch Denbo unfold<\/button>/);
+  assert.match(built[0]['robot/index.html'].replace(/<[^>]*>/g, ''), /This is Denbo, the DENBOX robot\. You can chat with him in the app too\./); assert.match(built[0]['robot/index.html'], />Watch Denbo unfold<\/button>/);
 });
