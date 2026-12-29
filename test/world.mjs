@@ -57,7 +57,9 @@ for (const [engine, type, launch] of engines(playwright)) {
   }
   if (mine(4)) for (const [size, options] of [['wide', WIDE], ['desk', DESK], ['phone', PHONE], ['phone turned', SIDE]].filter(([n]) => !process.env.SIZE || process.env.SIZE === n)) { // Words can be read everywhere on the way, also before the world is drawn
     const early = await open(options, { route: ['**/world/start.mjs', (r) => r.fulfill({ contentType: 'text/javascript', body: 'export const begin = () => new Promise(() => {}), scramble = () => {};' })] }); await early.page.waitForSelector('.moving'); await early.page.waitForTimeout(500); await reads(early.page, `${engine} ${size}, before the world is drawn`); await early.context.close();
-    const { context, page } = await open(options); await here(page); await page.waitForTimeout(1200); for (const p of [0, 0.04, 0.09, 0.302, 0.335, 0.392, 0.415, 0.5, 0.555, 0.62, 0.87, 0.95, 1]) { await to(page, p, 2200); await reads(page, `${engine} ${size}, at ${p}`); } await context.close();
+    const { context, page } = await open(options); await here(page); await page.waitForTimeout(1200); for (const p of [0, 0.04, 0.09, 0.302, 0.335, 0.392, 0.415, 0.5, 0.555, 0.62, 0.87, 0.95, 1]) { await to(page, p, 2200); await reads(page, `${engine} ${size}, at ${p}`); }
+    // He walks, jumps, dances and stretches behind the words: they stay readable through his whole round.
+    await to(page, 0.95, 3000); for (let i = 1; i <= 11; i++) { await page.waitForTimeout(3700); await reads(page, `${engine} ${size}, his life ${i}`); } await context.close();
   }
   if (mine(1)) for (const [size, options] of [['wide', WIDE], ['desk', DESK], ['phone', PHONE], ['phone turned', SIDE]]) {
     const at = `${engine} ${size}`, { context, page, errors, asked } = await open(options); await here(page); await page.waitForTimeout(700);
@@ -78,11 +80,21 @@ for (const [engine, type, launch] of engines(playwright)) {
     const { context, page, errors } = await open(DESK); await here(page); await to(page, 1, 200); await to(page, 0.4, 200); await page.setViewportSize({ width: 820, height: 1180 }); await to(page, 0.95, 3600); is(await shown(page) === 'robot', `${engine}: a fling and a new size end at the robot`, await shown(page));
     const same = await page.evaluate(() => { const c = document.querySelector('.world-view'), r = c.getBoundingClientRect(); return Math.abs(c.width / c.height - r.width / r.height) < 0.02 && Math.round(r.width) === innerWidth; }); is(same, `${engine}: the picture has the shape of the window`); is(!errors.length, `${engine}: a fling without an error`, errors.join().slice(0, 200)); await context.close();
   }
+  if (mine(2)) { // Nothing that can be pressed lies on something else that can, at any width of the window
+    const { context, page } = await open(DESK); await here(page); await to(page, 0.95, 3000);
+    for (const [width, height] of [[1600, 900], [1366, 768], [1312, 820], [1313, 820], [1200, 760], [1024, 768], [900, 700], [768, 1024], [767, 1000], [600, 900], [390, 844], [320, 640], [844, 390], [932, 430]]) {
+      await page.setViewportSize({ width, height }); await to(page, 0.95, 900);
+      const hits = await page.evaluate(() => { const g = document.createRange(), list = [...document.querySelectorAll('.brand, .menu-button, .top nav a, .world-tools button, .part.shown :is(.part-words > *, .doors a, .his button)')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => { g.selectNodeContents(e); return [e.textContent.trim().slice(0, 20), g.getBoundingClientRect()]; }).filter(([, b]) => b.width && b.bottom > 0), bad = []; list.forEach(([a, x], i) => list.slice(i + 1).forEach(([b, y]) => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) bad.push(`${a} / ${b}`); })); return bad; });
+      is(!hits.length, `${engine} ${width} x ${height}: nothing lies on anything else`, hits.join(' | '));
+    }
+    await context.close();
+  }
   if (mine(3)) { // The doors: arrows, keys, a swipe, and the one in the middle opens. The word itself is read, not the letters that tumble over it
     const { context, page, errors } = await open(DESK); await here(page); await to(page, 0.95, 3000); const middle = () => page.evaluate(() => [...document.querySelector('.doors li[data-at="0"] a').childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(''));
     is(await middle() === 'Downloads', `${engine}: Downloads stands in the middle`, await middle()); await page.click('.turn-on'); is(await middle() === 'Help', `${engine}: the right arrow`); await page.click('.turn-back'); await page.click('.turn-back'); is(await middle() === 'Models', `${engine}: the left arrow`);
     await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('ArrowRight'); is(await middle() === 'Downloads', `${engine}: the arrow keys`); await page.waitForTimeout(900);
-    await page.click('#wake'); is(await page.innerText('#wake') === `Let ${name} rest`, `${engine}: he wakes`); await page.click('#wake'); is(await page.innerText('#wake') === `Wake ${name}`, `${engine}: and rests again`); await page.click('#spread'); await page.waitForTimeout(1200);
+    const says = (text) => page.waitForFunction((x) => document.getElementById('wake').textContent === x, text, { timeout: 15_000 }).then(() => true, () => false);
+    is(await says(`Let ${name} rest`), `${engine}: he wakes by himself`); await page.click('#wake'); is(await says(`Wake ${name}`), `${engine}: he rests when he is told to`); await page.waitForTimeout(1500); is(await page.innerText('#wake') === `Wake ${name}`, `${engine}: and stays a box`); await page.click('#wake'); is(await says(`Let ${name} rest`), `${engine}: he wakes again`); await page.click('#spread'); await page.waitForTimeout(1200);
     await page.locator('.doors li[data-at="1"] a').click(); is(await middle() === 'Help' && page.url() === base, `${engine}: a press at the side turns first`, page.url()); await page.waitForTimeout(900); await page.locator('.doors li[data-at="0"] a').click(); await page.waitForURL('**/help/'); is(page.url() === `${base}help/`, `${engine}: the one in the middle opens`);
     await page.goBack(); await here(page); await page.locator('.part-last.shown .doors a').first().waitFor(); is(!errors.length, `${engine}: the doors without an error`, errors.join().slice(0, 200)); await page.focus('.doors li a >> nth=0'); await page.keyboard.press('Enter'); await page.waitForURL('**/models/'); is(true, `${engine}: Return opens a door`); await context.close();
   }

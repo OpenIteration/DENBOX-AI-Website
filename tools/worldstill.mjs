@@ -9,8 +9,8 @@ import { readSite } from './lib/address.mjs';
 import { pictureOf } from './lib/world.mjs';
 import { serve } from './preview.mjs';
 
-// Where on the way each part looks best, and at which moment.
-const PLACES = { mountains: [0, 3.9], chat: [0.302, 9], documents: [0.392, 7], rings: [0.555, 7], robot: [0.95, 0.4] }, SIZES = { wide: [1600, 900], tall: [780, 1200] }, MOST = 78_000, FIRST = 58_000; // the tall mountains are the first thing a phone loads
+// Where on the way each part looks best, and at which moment. The robot has been awake for ten seconds: he stands and waves.
+const PLACES = { mountains: [0, 3.9], chat: [0.302, 9], documents: [0.392, 7], rings: [0.555, 7], robot: [0.95, 20] }, SIZES = { wide: [1600, 900], tall: [780, 1200] }, MOST = 78_000, FIRST = 58_000; // the tall mountains are the first thing a phone loads
 /** A WebP without the notes a program adds: the colour profile and everything else that is not the picture. */
 function plain(b) {
   const parts = []; for (let at = 12; at + 8 <= b.length;) { const size = b.readUInt32LE(at + 4), end = at + 8 + size + (size & 1); if (['VP8 ', 'VP8L'].includes(b.toString('latin1', at, at + 4))) parts.push(b.subarray(at, end)); at = end; }
@@ -28,7 +28,7 @@ try {
   // A page of the website with its own rules, but not the home page, whose world would run at the same time.
   await say('Page.enable'); await say('Page.navigate', { url: `${page}?still` }); for (let i = 0; i < 100 && !await ask("document.readyState === 'complete' && !!document.getElementById('world')"); i++) await new Promise((ok) => setTimeout(ok, 100));
   await ask(`(async () => { const at = '${page}assets/', { createWorld } = await import(at + 'world/engine.mjs'), canvas = document.createElement('canvas'), w = createWorld(canvas, { keep: true }); for (const n of ['mountain', 'dome', 'snow', 'crystals', 'rings', 'room', 'grains']) { const m = await import(at + 'world/' + n + '.mjs'); await m.ready?.(document.getElementById('world').dataset.model); w.add(m.default); }
-    window.shot = (p, t, W, H, q) => { w.size(W * 2, H * 2); const lift = w.parts.at(-1); for (let s = t - 2; s <= t + 1e-6; s += 1 / 30) w.draw({ p, time: s, step: 1 / 30, still: true, ratio: 2, lift: lift.lift, turn: p > 0.9 ? 14 : undefined }); const small = document.createElement('canvas'); small.width = W; small.height = H; const pen = small.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(canvas, 0, 0, W, H); return q.map((x) => small.toDataURL('image/webp', x).split(',')[1]); }; })()`);
+    window.shot = (p, t, W, H, q) => { w.size(W * 2, H * 2); const him = w.parts.at(-1); for (let s = t - 2; s <= t + 1e-6; s += 1 / 30) w.draw({ p, time: s, step: 1 / 30, still: true, ratio: 2, lift: him.lift, spot: him.spot, wake: p > 0.9 ? [t - 10.2, 1] : null }); const small = document.createElement('canvas'); small.width = W; small.height = H; const pen = small.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(canvas, 0, 0, W, H); return q.map((x) => small.toDataURL('image/webp', x).split(',')[1]); }; })()`);
   for (const [name, [p, t]] of Object.entries(PLACES)) for (const [cut, [w, h]] of Object.entries(SIZES)) {
     const tries = (await ask(`window.shot(${p}, ${t}, ${w}, ${h}, [0.86, 0.8, 0.74, 0.68, 0.6, 0.5, 0.4, 0.3])`)).map((x) => plain(Buffer.from(x, 'base64'))), best = tries.find((b) => b.length <= (name === 'mountains' && cut === 'tall' ? FIRST : MOST)); if (!best) throw new Error(`${name} ${cut}: ${tries.at(-1).length} bytes at the least`);
     const file = pictureOf(name, cut); writeFileSync(path.join(root, 'assets', file), best); console.log(file, best.length);

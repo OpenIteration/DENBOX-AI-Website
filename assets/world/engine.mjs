@@ -36,7 +36,8 @@ export function createWorld(canvas, options = {}) {
     const c = camera(p), m = moments(p), aspect = w / h, lean = input.lean ?? [0, 0], much = p > 0.48 && p < 0.72 ? 0.35 : 1, yaw = c.yaw + lean[0] * 0.045 * much, down = c.down + lean[1] * 0.03 * much, far = fit(c.far, aspect, p);
     const back = [Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down)], right = [Math.cos(yaw), 0, -Math.sin(yaw)], up = cross(back, right), eye = add(add(c.to, scale(back, far)), add(scale(right, lean[0] * 0.10), scale(up, lean[1] * 0.06)));
     const see = view(eye, right, up, back), proj = lens(c.fov, aspect, p > 0.23 ? 0.12 : 0.6, FAR);
-    // On a narrow screen the words stand at the bottom, so everything moves up a little.
+    // On a wide screen the doors stand at the feet of the robot, so he moves up a little. On a narrow one the words stand at the bottom, and everything moves up.
+    proj[9] -= 0.15 * smooth(1.0, 1.3, aspect) * smooth(0.84, 0.95, p); if (small) proj[8] += 0.17 * smooth(1.5, 1.8, aspect) * smooth(0.84, 0.95, p); // a phone on its side: the words are beside him
     proj[9] -= 0.17 * smooth(0.95, 0.6, aspect) * smooth(0.80, 0.70, p) * mix(0.35, 1, smooth(0.23, 0.25, p)); const all = mul(proj, see); return { ...c, far, eye, right, up, back, see, proj, all, moments: m };
   }
   const paint = (list, a, b, s) => list[0].map((_, i) => mix(mix(list[0][i], list[1][i], a), list[2][i], b) * (s?.[i] ?? 1));

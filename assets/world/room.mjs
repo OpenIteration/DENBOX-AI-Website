@@ -151,6 +151,8 @@ function letters(gl, paper) {
   const t = texture(gl, 512, 512, { mip: true, data: new Uint8Array(g.getImageData(0, 0, 512, 512).data.buffer) }); t.mips(); return t;
 }
 
+/** How high the round disc stands over the floor. It breathes a little. */
+export const disc = (time) => { const [, , high, move, speed, start] = TIERS[0]; return high + move * Math.sin(time * speed + start) + 0.4 * move * Math.sin(time * speed * 1.7 + start * 2.3); };
 /** How much his waking lights the disc: it swells in a second and stays a little brighter. */
 const woken = ({ wake, time }) => { if (!wake?.[1]) return 0; const t = time - wake[0]; return smooth(0, 0.7, t) * (1 - 0.55 * smooth(1.6, 4.5, t)); };
 export default function room({ gl, small, places, paper }) {
@@ -175,9 +177,9 @@ export default function room({ gl, small, places, paper }) {
     visible: ({ p }) => p > 0.595 || (p > 0.238 && p < 0.455),
     step: now,
     draw(f) {
-      if (f.p < 0.595) return; const at = stone.use(), lift = clamp(f.lift ?? 0.2, 0, 0.6) / 0.6, stage = smooth(0.70, 0.80, f.p), away = 0.35 + lift * 0.5;
+      if (f.p < 0.595) return; const at = stone.use(), [sx, sz] = f.spot ?? [0, 0], lift = clamp(f.lift ?? 0.2, 0, 0.6) / 0.6, stage = smooth(0.70, 0.80, f.p), away = 0.35 + lift * 0.5;
       gl.uniform4fv(at.uTier, tierNow); gl.uniform4fv(at.uSeam, seamNow); gl.uniform4fv(at.uPulse, pulseNow);
-      gl.uniform4f(at.uContact, -f.sun[0] * away, -f.sun[2] * away, mix(0.80, 1.25, lift), mix(0.80, 0.42, lift) * stage); gl.uniform4f(at.uMore, f.shadowView ? 1 : 0, smooth(0.80, 0.87, f.p) * 0.55, woken(f), smooth(0.715, 0.75, f.p)); tiers.draw();
+      gl.uniform4f(at.uContact, sx - f.sun[0] * away, sz - f.sun[2] * away, mix(0.80, 1.25, lift), mix(0.80, 0.42, lift) * stage); gl.uniform4f(at.uMore, f.shadowView ? 1 : 0, smooth(0.80, 0.87, f.p) * 0.55, woken(f), smooth(0.715, 0.75, f.p)); tiers.draw();
     },
     glow(f) {
       const { p } = f, g = gray(p), r = smooth(0.75, 0.84, p), over = smooth(0.818, 0.862, p); let at;

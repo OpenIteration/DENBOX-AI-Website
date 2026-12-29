@@ -5,7 +5,7 @@
 | Place | Page | Files | Limit |
 | --- | --- | --- | --- |
 | `film` | Home, after the three tasks | `.mp4` (H.264, AAC), if wanted also `.webm`; `.webp` poster; `.vtt` captions; `.md` transcript | 15 MB for the film, 300 kB for the poster |
-| `alive` | The robot’s page, over his picture; the home page builds him from grains with the same model. Only in the version with the mascot | His model `.glb` in `assets/media/`, his module `denbo.mjs` with its own scripts and his sentences `lines.mjs` in `assets/`; if wanted his sounds `.m4a` with `sounds.mjs` | 700 kB for everything of him, as it travels; 125 kB for the sounds |
+| `alive` | The robot’s page, over his picture; on the home page the same model is his head, and the page works out the rest of his body itself. Only in the version with the mascot | His model `.glb` in `assets/media/`, his module `denbo.mjs` with its own scripts and his sentences `lines.mjs` in `assets/`; if wanted his sounds `.m4a` with `sounds.mjs` | 700 kB for everything of him, as it travels; 125 kB for the sounds |
 | `sound` | The robot’s page, next to "Watch Denbo unfold". Only in the version with the mascot | `.m4a` | 120 kB |
 | `figure` | Tour, at each of the three chapters. Only in the version with the mascot | `.glb` | 1.5 MB, 60,000 triangles |
 | `screenshots.models` | Models | `.webp`, light, if wanted also dark | 300 kB each |

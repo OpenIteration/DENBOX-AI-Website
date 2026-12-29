@@ -73,7 +73,7 @@ function step(run, now) {
   // The way is followed softly, and never faster than the eye can.
   const to = place(), was = run.p; let p = toward(run.p, to, 5.2, dt); const most = 0.42 * dt; p = clamp(p, run.p - most, run.p + most); if (Math.abs(to - p) < 1e-5) p = to; run.p = p; run.speed = toward(run.speed, dt ? Math.abs(p - was) / dt : 0, 6, dt);
   const m = run.mouse, held = m.inside && run.time - m.at < 1.6 ? 1 : 0; m.much = toward(m.much, held, held ? 7 : 2.2, dt); m.speed = toward(m.speed, 0, 3.5, dt); run.lean[0] = toward(run.lean[0], m.inside ? m.x : 0, 2.6, dt); run.lean[1] = toward(run.lean[1], m.inside ? m.y : 0, 2.6, dt);
-  words(run); const input = { p, time: run.time, step: dt, ratio: run.ratio, lean: run.lean, pointer: [m.x, m.y, m.much, m.speed], veils: veils(run, dt), pose: STAND[run.pose], hello: run.hello, wake: run.wake, unfold: run.unfold, pulse: run.pulse, lift: run.robot?.lift };
+  words(run); alive(run); const input = { p, time: run.time, step: dt, ratio: run.ratio, lean: run.lean, pointer: [m.x, m.y, m.much, m.speed], veils: veils(run, dt), pose: STAND[run.pose], hello: run.hello, wake: run.wake, unfold: run.unfold, pulse: run.pulse, lift: run.robot?.lift, spot: run.robot?.spot };
   const drawn = run.gl.draw(input); if (drawn) pull(run, drawn); run.sound?.follow(p, run.speed, run.time);
 }
 
@@ -88,11 +88,11 @@ const speak = (run, x) => x.words.querySelectorAll('h1, h2, p:not(:has(a)), p > 
 function veils(run, dt) {
   if (!run.boxes) {
     run.boxes = new Map(); const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 768, s = stage.getBoundingClientRect(), soft = narrow ? 210 : Math.min(560, w * 0.3);
-    const around = (key, list, more = {}) => { const all = list.map((e) => e.getBoundingClientRect()).filter((r) => r.width); if (!all.length) return; let l = Math.min(...all.map((r) => r.left)) - s.left, r = Math.max(...all.map((x) => x.right)) - s.left, t = Math.min(...all.map((x) => x.top)) - s.top, b = Math.max(...all.map((x) => x.bottom)) - s.top; if (key === 'left') l = -soft; if (key === 'right') r = w + soft; if (key === 'left' || key === 'right') { t = -9000; b = h + 9000; } if (key === 'top') { t = -soft; l = 0; r = w; } if (key === 'bottom') { b = h + soft; l = 0; r = w; } run.boxes.set(key, { x: (l + r) / 2, y: (t + b) / 2, w: (r - l) / 2, h: (b - t) / 2, soft, most: narrow ? 0.142 : 0.175, ...more }); };
+    const around = (key, list, more = {}) => { const all = list.map((e) => e.getBoundingClientRect()).filter((r) => r.width); if (!all.length) return; let l = Math.min(...all.map((r) => r.left)) - s.left, r = Math.max(...all.map((x) => x.right)) - s.left, t = Math.min(...all.map((x) => x.top)) - s.top, b = Math.max(...all.map((x) => x.bottom)) - s.top; if (key === 'left') l = -soft; if (key === 'right') r = w + soft; if (key === 'left' || key === 'right') { t = -9000; b = h + 9000; } if (key === 'top') { t = -soft; l = 0; r = w; } if (key === 'bottom') { b = h + soft; l = 0; r = w; } run.boxes.set(key, { x: (l + r) / 2, y: (t + b) / 2, w: (r - l) / 2, h: (b - t) / 2, soft, most: narrow ? 0.142 : 0.168, ...more }); };
     const x = PARTS.find((y) => y.shown), his = x?.id === 'robot', early = run.early ? [release] : [], own = x ? [x.words] : [];
     if (narrow) { around('top', [brand, ...early, ...his ? own : []], his ? { soft: 300 } : {}); around('bottom', [tools, ...his ? [] : own], x?.id === 'rings' ? { soft: 320 } : {}); } else { const left = x?.id === 'chat'; around('left', [brand, tools, ...early, ...left ? own : []]); around('right', [menu, ...left ? [] : own], x?.id === 'documents' ? { soft: soft * 1.5 } : {}); }
     if (h < 528 && !narrow) around('row', [tools, menu, ...his ? [x.el.querySelector('.doors ul')] : []], { soft: 90 }); // the row at the bottom of a phone on its side
-    else if (his) around('doors', [...x.el.querySelectorAll('.doors li, .his')], { soft: narrow ? 130 : 120, most: 0.16 }); if (run.early && !narrow) around('down', [down], { soft: 80 });
+    else if (his) around('doors', [...x.el.querySelectorAll('.doors li, .his')], { soft: narrow ? 130 : 120, most: narrow ? 0.145 : 0.105 }); if (run.early && !narrow) around('down', [down], { soft: 80 });
   }
   const list = []; for (const key of new Set([...run.veils.keys(), ...run.boxes.keys()])) { const now = run.boxes.get(key); let v = run.veils.get(key); if (!v) run.veils.set(key, v = { ...now, much: 0 }); if (now) for (const k in now) v[k] = v.much < 0.02 ? now[k] : toward(v[k], now[k], 5, dt); v.much = toward(v.much, now ? 1 : 0, 6, dt); if (!now && v.much < 0.01) run.veils.delete(key); else list.push(v); }
   return list;
@@ -119,6 +119,14 @@ function pull(run, drawn) {
   at.filter((q) => q[0] !== px || q[1] !== py).slice(0, 2).forEach(([qx, qy], i) => { const side = i ? -1 : 1, long = narrow ? 34 : 64, ex = qx + side * (narrow ? 12 : 26), ey = qy + (i ? 34 : -34), t = l.tags[i]; l.draw[i + 1].setAttribute('d', `M${f(qx)} ${f(qy)}L${f(qx + (ex - qx) * e)} ${f(qy + (ey - qy) * e)}${e > 0.7 ? `L${f(ex + side * long * (e - 0.7) / 0.3)} ${f(ey)}` : ''}`); t.style.transform = `translate(${f(clamp(side > 0 ? ex + 4 : ex - t.offsetWidth - 4, 12, w - t.offsetWidth - 12))}px, ${f(ey - 24)}px)`; const near = narrow && (ey < name || ey > y - 14); t.classList.toggle('shown', l.much > 0.6 && !near); l.draw[i + 1].style.opacity = near ? 0 : 1; }); // on a phone never on the logo or the words
 }
 
+/** Wakes him, or lets him rest: then he folds up and is a box of stone again. */
+function call(run, up) {
+  const wake = document.getElementById('wake'), name = wake.textContent.replace(/^Wake |^Let | rest$/g, ''); run.wake = [run.time, up ? 1 : 0]; wake.textContent = up ? `Let ${name} rest` : `Wake ${name}`; run.pulse = [run.time, up ? 0.8 : 0.4]; run.sound?.ice(0.8, 1.2);
+}
+/** He wakes by himself a moment after a visitor has come to him. Far away from him he is a box again, so that it can be seen once more. A choice with the button counts until then. */
+function alive(run) {
+  if (run.robot && !run.wake && PARTS.at(-1).shown && run.p > 0.9 && run.time - run.hello > 1.1) call(run, true); else if (run.wake && run.p < 0.7) { call(run, false); run.wake = null; run.unfold = null; }
+}
 /** Three doors at the end of the way: arrows, swipes and arrow keys turn them, the one in the middle opens. They are ordinary links. */
 function doors(run, listen) {
   const last = PARTS.at(-1); if (!last.el) return; const all = [...last.el.querySelectorAll('.doors li')], links = all.map((li) => find('a', li)), wake = document.getElementById('wake'), spread = document.getElementById('spread'), show = () => all.forEach((li, i) => { li.dataset.at = String((i - run.pose + 4) % 3 - 1); });
@@ -129,9 +137,8 @@ function doors(run, listen) {
   listen(document, 'keydown', (e) => { down = -1; if (!last.shown || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowLeft', 'ArrowRight'].includes(e.key) || e.target.closest?.('input, select, textarea, [popover]')) return; e.preventDefault(); const inside = links.includes(document.activeElement); choose(run.pose + (e.key === 'ArrowLeft' ? -1 : 1)); if (inside) links[run.pose].focus({ preventScroll: true }); });
   listen(stage, 'touchstart', (e) => { touch = last.shown && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   listen(stage, 'touchend', (e) => { if (!touch) return; const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null; if (Math.abs(x) > 44 && Math.abs(x) > 1.5 * Math.abs(y)) choose(run.pose + (x < 0 ? 1 : -1)); }, { passive: true });
-  const name = wake.textContent.replace(/^Wake /, '');
-  wake.textContent = `Wake ${name}`; listen(wake, 'click', () => { const up = !run.wake?.[1]; run.wake = [run.time, up ? 1 : 0]; wake.textContent = up ? `Let ${name} rest` : `Wake ${name}`; run.pulse = [run.time, up ? 0.8 : 0.4]; run.sound?.ice(0.8, 1.2); });
-  listen(spread, 'click', () => { run.unfold = [run.time, 1]; run.pulse = [run.time + 0.6, 0.7]; run.sound?.ice(0.5, 1.2); });
+  if (/^Let /.test(wake.textContent)) call(run, false); run.wake = null; listen(wake, 'click', () => call(run, !run.wake?.[1]));
+  listen(spread, 'click', () => { if (!run.wake?.[1]) { call(run, true); return; } run.unfold = [run.time, 1]; run.pulse = [run.time + 0.6, 0.7]; run.sound?.ice(0.5, 1.2); });
 }
 
 function label(on) { noise.setAttribute('aria-pressed', String(on)); noise.lastElementChild.textContent = on ? 'Sound: On' : 'Sound: Off'; }

@@ -8,7 +8,7 @@ const PARTS = {
   chat: () => 'A large clear crystal with cloudy layers and cracks floats in gray space.',
   documents: () => 'A tall dark crystal with long bright streaks floats in gray space.',
   rings: () => 'Looking down through thick broken rings of pale stone. Their inner edges glow, and far below a bright cloud turns.',
-  robot: (name) => `${name}, the DENBOX robot, made of silver grains with golden edges, floats over a round stage. One upright blue eye looks out of his dark window.`,
+  robot: (name) => `${name}, the DENBOX robot, stands on a round stage and waves. His head is a yellow box with three fins and one upright blue eye in a dark window. Below it he has a body with arms, hands, legs and feet.`,
 };
 const HIS = 'robot';
 /** Where the center of the last part can lead. */
