@@ -1,31 +1,34 @@
 import { join, pauseAll, resumeAll, simple } from './motion.mjs';
-// The mascot at the top of the home page comes to life. Only an extra: the still picture is complete without him.
-// He is the one thing here that starts by itself: when the page is ready and at least half of him is in view.
-// Not with Reduce Motion, not when data should be saved, not without WebGL 2, not on a weak device. Until then none of his files is loaded.
+// The mascot on the home page comes to life when somebody wakes him. Only an extra: the still picture is complete without him.
+// Nothing here starts by itself: until the press none of his files is loaded, and he moves only while at least half of him is in view.
+// His button is not there with Reduce Motion, when data should be saved, or on a weak device.
 // His small sounds are off until somebody presses the button, and only then are they loaded.
-// "Pause", "Stop talking" and "Sounds on" hold until the page is left. Nothing is stored.
+// What was pressed holds until the page is left. Nothing is stored.
 let canvas = document.querySelector('canvas.alive');
 const says = document.querySelector('.says'), hold = document.getElementById('alive'), talk = document.getElementById('talk'), hum = document.getElementById('sounds'), picture = hold.closest('.scene').querySelector('picture');
-const FADE = 400; // milliseconds, the same as in site.css
+const wake = hold.textContent; // the words on his button until the first press
+const FADE = 300; // milliseconds, the same as in site.css
 const WATCH = 3000, LEAST = 45; // he draws 30 pictures a second. A device that cannot do half of it keeps the still picture
 // Known at once, so on a weak device his buttons are never there and nothing moves when they go.
 const weak = (navigator.deviceMemory ?? 8) < 4 || (navigator.hardwareConcurrency ?? 8) < 4;
 let him = null, loading = false, lost = weak; // he himself
-let ready = false, near = false, wanted = true, away = false, loud = true; // why he moves or not
+let ready = false, near = false, woken = false, wanted = false, away = false, loud = true; // why he moves or not
 let moving = false, wait = 0, watch = 0, watched = false;
 let bytes = null, drops = 0, resting = false; const told = new Set(); // what outlives a lost drawing: his model and what he has said
 let noise = false, player = null, sounds = null; // his sounds
 
 const may = () => ready && near && wanted && !away && !lost && !resting && !simple() && !document.hidden;
+let asked = false; // whether this browser can draw him, asked once and only when his picture is seen
 function able() {
   const gl = document.createElement('canvas').getContext('webgl2');
   gl?.getExtension('WEBGL_lose_context')?.loseContext(); return Boolean(gl);
 }
 /** Everything that changes comes here. It compares what should be with what is. */
 function settle() {
+  if (ready && near && !asked && !lost && !simple()) { asked = true; if (!able()) lost = true; }
   if (may() && !him) load(); else if (him && may() !== moving) { if (moving) rest(); else go(); }
-  hold.hidden = talk.hidden = lost || simple(); hold.textContent = wanted ? 'Pause' : 'Continue'; talk.textContent = loud ? 'Stop talking' : 'Let him talk';
-  if (hum) { hum.hidden = lost || simple(); hum.textContent = noise ? 'Sounds off' : 'Sounds on'; }
+  hold.hidden = lost || simple(); talk.hidden = hold.hidden || !woken; hold.textContent = !woken ? wake : wanted ? 'Pause' : 'Continue'; talk.textContent = loud ? 'Stop talking' : 'Let him talk';
+  if (hum) { hum.hidden = talk.hidden; hum.textContent = noise ? 'Sounds off' : 'Sounds on'; }
   if (simple() || lost) leave();
 }
 async function load() {
@@ -39,7 +42,7 @@ async function load() {
   } catch { gone(); }
   loading = false; settle();
 }
-/** The still picture stays, and his buttons go. Nobody asked for him, so nobody is told. */
+/** The still picture stays, and his buttons go. */
 function gone() {
   const had = [hold, talk, hum].includes(document.activeElement); lost = true; if (moving) quiet(); him = null; moving = false; clearTimeout(wait); clearTimeout(watch); settle();
   if (had) document.getElementById('unfold').focus();
@@ -88,7 +91,7 @@ async function listen() {
 }
 
 hum?.addEventListener('click', listen);
-hold.addEventListener('click', () => { if (wanted) pauseAll(); else { wanted = true; resumeAll(); settle(); } });
+hold.addEventListener('click', () => { if (wanted) pauseAll(); else { woken = wanted = true; if (!near) picture.scrollIntoView({ block: 'nearest' }); resumeAll(); settle(); } });
 talk.addEventListener('click', () => { loud = !loud; him?.set({ talk: loud }); if (!loud) speak(null); settle(); });
 join({
   // Behind another tab he only rests, and goes on when somebody comes back.

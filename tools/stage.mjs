@@ -1,7 +1,7 @@
 // Builds the website into build/site, under its real path, so that it behaves as on GitHub Pages.
 //   node tools/stage.mjs                     uses the saved release data in Git, needs no network
 //   MASCOT=off node tools/stage.mjs --out build/plain     without the mascot, whatever data/site.json says. The checks take MASCOT=off too
-//   node tools/stage.mjs --live              asks GitHub first, falls back to the saved copy
+//   node tools/stage.mjs --live              asks GitHub first, falls back to the saved copy. For publishing: ends with an error if a published release would have no button
 //   node tools/stage.mjs --media test/media --out build/fixture     with the made-up film, sound and pictures of the tests
 //   node tools/stage.mjs --base /somewhere/  another base path       --out folder   another output folder
 import { execFileSync } from 'node:child_process';
@@ -9,10 +9,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readSite } from './lib/address.mjs';
-import { collect } from './lib/releases.mjs';
+import { collect, judgeButtons } from './lib/releases.mjs';
 import { collectWindows } from './lib/windows.mjs';
 import { readList, scriptFiles } from './lib/media.mjs';
 import { buildSite } from './lib/site.mjs';
+import { needed, takes } from './lib/engine.mjs';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 const text = (...p) => readFileSync(path.join(root, ...p), 'utf8');
@@ -30,8 +31,11 @@ function mediaInputs(folder, mascot) {
 
 export function inputs({ media, mascot } = {}) {
   const site = readSite(undefined, mascot);
+  // Of the 3D engine only the files that the example uses are published, also those that they use in turn.
+  const engine = Object.fromEntries(readdirSync(path.join(root, 'assets/scene')).filter((f) => f.endsWith('.mjs')).map((f) => [f, text('assets/scene', f)]));
+  site.assets = [...site.assets, ...needed(engine, takes(text('assets/lampstage.mjs'), 'scene/')).map((f) => `scene/${f}`)];
   const copy = (name) => { try { return json(name); } catch { return null; /* handled as "nothing usable" */ } }, reviews = json('data/approved-releases.json');
-  return { site, snapshot: copy('data/releases.json'), windows: { snapshot: copy('data/releases-windows.json'), approved: reviews.windows }, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), ...mediaInputs(media, site.mascot.shown), approved: reviews.releases,
+  return { site, snapshot: copy('data/releases.json'), windows: { snapshot: copy('data/releases-windows.json'), approved: reviews.windows }, claims: json('data/claims.json'), models: json('data/models.json'), absolutes: json('data/absolutes.json'), scripts: Object.fromEntries(['assets', 'tools', 'tools/lib'].flatMap((d) => readdirSync(path.join(root, d)).filter((f) => f.endsWith('.mjs')).map((f) => [`${d}/${f}`, text(d, f)]))), example: json('data/example.json'), experiments: json('data/experiments.json'), development: json('data/development.json'), project: json('data/project.json'), notices: json('data/notices.json'), rewrite: json('data/rewrite.json'), engine: { files: engine, list: json('data/scene.json') }, ...mediaInputs(media, site.mascot.shown), approved: reviews.releases,
     sources: Object.fromEntries([...site.pages.map((p) => p.id), '404'].map((id) => [id, text('content', `${id}.md`)])),
     assets: Object.fromEntries(site.assets.map((a) => [a, /\.(?:webp|png)$/.test(a) ? readFileSync(path.join(root, 'assets', a)) : text('assets', a === 'icon.svg' && !site.mascot.shown ? 'icon-plain.svg' : a)])),
     drawings: site.mascot.shown ? { awake: text('design/mascot-awake.svg'), folded: text('design/mascot-folded.svg'), fins: json('design/mascot-fins.json') } : null };
@@ -68,4 +72,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const offered = ['stable', 'preview'].map((c) => `${c}: ${!releases[c] ? 'none' : releases[c].offer.ok ? `${releases[c].tag_name} offered` : `${releases[c].tag_name} without a button (${releases[c].offer.reasons.join('; ')})`}`), w = releases.windows.release;
   offered.push(`Windows: ${!w ? 'none' : w.offer.ok ? `${w.tag_name} offered` : `${w.tag_name} without a button (${w.offer.reasons.join('; ')})`}`);
   console.log(`${Object.keys(files).length} files in ${path.relative(process.cwd(), folder) || '.'}\nRelease data: ${releases.state}, ${releases.verifiedAt ?? 'no date'}. ${offered.join(', ')}`);
+  const lost = args.includes('--live') ? judgeButtons(releases, inputs().claims.source.tag) : [];
+  if (lost.length) { console.error(`Do not publish this:\n${lost.join('\n')}`); process.exitCode = 1; }
 }

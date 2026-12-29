@@ -32,6 +32,8 @@ test('pressed again while the living mascot unfolds, he goes on himself', { skip
   });
   assert.equal(part.unfold(), false, 'before he is there, the pictures do it');
   seen([{ isIntersecting: true, intersectionRatio: 1 }]); for (let i = 0; i < 5; i++) await tick();
+  assert.equal(part.unfold(), false, 'seen is not enough: he waits until somebody wakes him');
+  hold.send('click'); for (let i = 0; i < 5; i++) await tick();
   assert.equal(part.unfold(), true); assert.equal(part.unfold(), true, 'the second press is his too'); assert.equal(asked, 2);
   running = false; assert.equal(part.unfold(), false, 'standing still, the pictures do it');
 });

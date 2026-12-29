@@ -17,6 +17,7 @@ Add a line for each one. The rollback target is the commit that was live before.
 | 24 December 2026 | `e300427` | Website for 0.17.1 (pull request 13) | 51655551425 | `a9865fe` |
 | 24 December 2026 | `38943ac` | Fixes after 0.17.1 (pull request 14) | 51665016496 | `e300427` |
 | 25 December 2026 | `8e70bad` | The first preview for Windows (pull request 15) | 51747740092 | `38943ac` |
+| 25 December 2026 | `5de58fc` | Website for 0.18.1 (pull request 16) | 51794713635 | `8e70bad` |
 
 Going back from `e300427` to `a9865fe` takes the download off the website: that version doesn’t know 0.17.1. Before all of these, `0f428f9` (pull request 11, run 51523295032) was live. It is the version that says the downloads are paused and offers none.
 
@@ -30,5 +31,5 @@ Earlier publications are in the list of runs of the Pages workflow on GitHub.
 
 Before going back, two things:
 
-- A publication takes the release data from GitHub as it is that day. An older commit that doesn’t know the newest release of the app is published without any download button, also none for the release before it (README, “When the app has a new release”).
+- A publication takes the release data from GitHub as it is that day. An older commit that doesn’t know the newest release of the app would have no download button, also none for the release before it (README, “When the app has a new release”). Since the website for 0.19.0, the workflow stops then and the live website stays as it is. A commit from before that is published without the buttons.
 - An older commit may offer or describe a version of the app that was replaced since. `data/notices.json` of today lists them.

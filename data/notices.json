@@ -1,6 +1,32 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.19.0": [
+      { "title": "What is new", "changes": [
+        { "text": "“Make something” makes an invitation, a budget and slides from your files. They share the same facts, and a marked value shows where it comes from.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "DENBOX makes an invitation, a budget and slides that share the same facts." }] },
+        { "text": "Change a fact once. You see what would change in each document and choose what to apply. History keeps checkpoints, and “What if” tries other values beside the first ones.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "Change a fact once. You see what would change in each document, and choose what to apply." }] },
+        { "text": "It makes one kind of project: a gathering with a price per person. An Excel cost sheet usually ends in a form that you fill in.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "It makes one kind of project: a gathering with a price per person." }] },
+        { "text": "A 3D workspace in the chat: turn the view, change finishes, places, sizes and light, and export a picture, a model, frames or the whole scene.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "Turn the view, change finishes, places, sizes and light, and play the movement. Undo and History are there." }] },
+        { "text": "In the 3D workspace a model on your Mac can suggest changes, and you decide which to keep. Cloud models are not used for this.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "Describe a change in words, and a model that DENBOX runs on this Mac suggests edits. You decide which to keep. Cloud models are not used for this." }] },
+        { "text": "Both were tested by programs only. Nobody has used them for a day’s work yet, and the saved files were not opened in Office, Keynote or LibreOffice.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "Nobody has yet used the new parts for a day's work. Saved files were not opened in Office, Keynote or LibreOffice." }] }
+      ] },
+      { "title": "What was corrected", "changes": [
+        { "text": "Cloud models: the app names the company that receives your text. Consent is checked before every request, and removing the key withdraws it.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Consent is checked before every request, and removing the key withdraws it." }] },
+        { "text": "Knowledge: sources can be opened from an answer and say where the passage is. A number credited to the wrong passage is noticed.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "sources can be opened from an answer and say where the passage is, [1, 2] counts as two sources, and a number credited to the wrong passage is noticed." }] },
+        { "text": "Models: downloads can be paused and stopped at once, also when the line stalls. A damaged list of models no longer hides the others.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "downloads can be paused and stopped at once, also when the line stalls" }] },
+        { "text": "Answers: the finished parts of a long answer are kept, and Stop works while files are read.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "the finished parts of a long answer are kept; Stop works while files are read" }] },
+        { "text": "Chats: a waiting message is not lost. In a temporary chat the app asks before a repeated or edited message erases the later ones.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "regenerating or editing an earlier message in a temporary chat asks before it erases the later ones; a waiting message is not lost" }] },
+        { "text": "Tasks: a command that was refused is not recorded as run, and a test that did not run is not counted as passed.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "a command that was refused is never recorded as run, a test that did not run is not counted as passed" }] },
+        { "text": "Escape closes a menu wherever the keyboard focus is, and panels, colors and letters were corrected in several themes.", "evidence": [{ "file": "docs/CHANGELOG.md", "says": "Escape closes a menu wherever the keyboard focus is" }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "Do you use a cloud model? Choose it again once. A choice from before does not count any more.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "**If you use a cloud model, choose it again once.** The app now names the company that receives your text, and a choice from before does not count any more." }] },
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "If you go back to an older version, it leaves projects out of the backups it makes. Make your backup with this version first.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "If you go back to an older version, it leaves projects out of the backups it makes. Make your backup with this version first." }] },
+        { "text": "“Export chats” leaves projects out. A file that you remove from a project stays in its history until you delete the project or its chat.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "\"Export chats\" does not hold projects." }] },
+        { "text": "Do you come from 0.17.1 or older? Then read what to know before you update to 0.18.1 as well. It stands below.", "evidence": [{ "file": "docs/RELEASE-0.19.0.md", "says": "From 0.17.1 or older: read also \"If you update\" in the notes of 0.18.1" }] }
+      ] }
+    ],
     "v0.18.1": [
       { "title": "What is new", "changes": [
         { "text": "DENBOX does it alone, a developer preview: you write what you want done, and DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources.", "evidence": [{ "file": "docs/RELEASE-0.18.1.md", "says": "You write what you want done. DENBOX looks things up on the web, reads and writes files, calculates and hands over a result with its sources." }] },
@@ -142,20 +168,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.18.1", "text": "0.18.1 corrects faults of earlier versions and includes the security corrections of 0.17.1. Please update." },
+  "fix": { "by": "v0.19.0", "text": "Update now: 0.19.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
   "replaced": {
-    "v0.17.1": { "by": "v0.18.1", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
-    "v0.17.0": { "by": "v0.18.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.18.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.18.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.19.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.19.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.19.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.19.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.18.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.19.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.19.0/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.18.1",
+      "by": "v0.19.0",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -163,7 +189,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.18.1",
+      "by": "v0.19.0",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

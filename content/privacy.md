@@ -1,12 +1,19 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: windows-data local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: windows-data make-something scene local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
 
 ::lead Your chats and files stay on your Mac unless you choose otherwise. This page says what the app keeps, and in which cases it goes online. [The website has its own page](page:web), and [Windows its own part](#on-windows).
+
+::fine On this page: [the Mac app](#what-stays-on-your-mac) and [the Windows app](#on-windows). What it says can be compared [with the source](#sources).
+
+:::sides
+On your Mac | Your chats, notes and files | Knowledge documents and legal cases | The model that reads and answers
+Goes online when you | download a model | ask for a search or a web page | let DENBOX do a task alone | agree to send a message to a cloud model
+:::
 
 ## What stays on your Mac
 
@@ -16,7 +23,19 @@ The app doesn’t add its own encryption to this folder. FileVault, which is par
 
 Other people who can use your user account on this Mac can also read the folder.
 
+## Projects and 3D scenes
+
+Both are stored in the same folder on your Mac, with the chat they belong to.
+
+A project of “Make something” keeps its own copy of the text of the files you attached, your values and its history. A file that you remove from the project stays in that history until you delete the project or its chat. The files are read on your Mac. What you save holds the values you accepted last, but not your source files, their names or the history.
+
+A 3D scene keeps its earlier states and the files you added to it, until you delete the scene or its chat. If you describe a change in words, a model on your Mac gets your words and a description of the scene, without the files in it. The request is not kept, and cloud models are not used for this. If you export the whole scene, the files you added go along, without the history and the chat.
+
+A backup holds both, and it is not encrypted. “Export chats” leaves projects out.
+
 ## What goes online, and when
+
+**Opening the app and typing contact nobody.** These things do:
 
 | You do this | Who is contacted | What is sent |
 | --- | --- | --- |
@@ -34,26 +53,32 @@ Other people who can use your user account on this Mac can also read the folder.
 | Agree to send a message to a cloud model | Hugging Face and the provider you picked | What the app shows you before, see below |
 | Connect Ollama or LM Studio, and let one of its models answer | That program, at the address you entered | The same text as for a cloud model. The settings of that program decide what it keeps or passes on, also when it runs on this Mac. If the address is not on this Mac, the app shows you the text each time and asks |
 
-Opening the app and typing contact nobody. If you cancel the download of the first model, the app doesn’t start one by itself again. A download that has begun goes on after a lost connection or a restart, until you pause or cancel it.
+If you cancel the download of the first model, the app doesn’t start one by itself again. A download that has begun goes on after a lost connection or a restart, until you pause or cancel it.
 
 Each of these services sees your internet address, as every website does. If you saved a Hugging Face access token, it goes along when you download a model or open the list of cloud models. Commands you type in the app’s terminal can contact anything you tell them to.
 
-**Did a model make a page for you in a chat, with version 0.16.0 or 0.16.1?** Such a page could send out what was written in it or typed into it. [What to do](page:help#i-still-have-an-older-version)
-
 ## A task that DENBOX does alone
 
-This is a developer preview. Before the first step that leaves your Mac, writes a file or runs a program, a card says what the task may do and who gets your search words. After your yes, search words and page addresses usually go out without a further question. The AI model writes the search words. They can say more than you typed, and can repeat names or other private things that you wrote into the task. So leave out of a task what must not reach a search company.
+This is a developer preview.
+
+:::warn
+**The search words can say more than you typed.** The AI model writes them, and can repeat names or other private things that you wrote into the task. So leave out of a task what must not reach a search company.
+:::
+
+Before the first step that leaves your Mac, writes a file or runs a program, a card says what the task may do and who gets your search words. After your yes, search words and page addresses usually go out without a further question.
 
 - It searches Wikipedia and Crossref. You can add one search service of your own under **Preferences**, then **Privacy**, **Web search**: Tavily, Brave Search or your own SearXNG. For Tavily and Brave you need an account with the company, and its terms apply. Brave also asks for a payment card and can charge it. Tavily may keep the search words and use them to train AI models. Brave keeps them for up to 90 days with your account. Whoever runs a SearXNG sees them, and it passes them on to other search engines. We have not tried these three with the real services yet.
 - It reads public web pages. Those websites see your internet address.
 - It asks again before it opens a link on a page, or an address that you wrote, if it looks as if it did something, for example to order or delete. A result of a search is asked about for this only if its address also hands something over. The app goes by the look of the address. A page can do something when it is only opened, and then nobody may be asked.
 - Once the task has read one of your files or run a program, it also asks before a search with words that you did not type and before it follows a link on a page.
-- What you say no to stays asked about: the words of a declined search, the link and the file. What you forbid in the text of the task is asked about too, if you use a common English or German wording such as “do not open”. Forbidding a file there does not keep the task from reading it when it lies in the folder of the task, so take it out first. A synonym or a translation of a declined word is not always recognized, so read each question.
+- If you decline a search, a link or a file, the app asks again before it tries it. What you forbid in the text of the task is asked about too, if you use a common English or German wording such as “do not open”. Forbidding a file there does not keep the task from reading it when it lies in the folder of the task, so take it out first. A synonym or a translation of a declined word is not always recognized, so read each question.
 - Legal cases and temporary chats don’t start such a task. A chat with such a task is not sent to a cloud model or another program.
 
 ## Cloud models
 
-Cloud models are off at first. To use one, you have to tick a consent box, add your own Hugging Face access token and pick a model.
+**The app never switches to the cloud by itself.** Cloud models are off at first. To use one, you have to tick a consent box, add your own Hugging Face access token, and pick a model and the company that runs it.
+
+### What you see before each answer
 
 **The app asks before each answer of the cloud model.** It shows you the exact text, the model and the provider. Nothing is sent before you press **Send to the cloud**. A sum or a web search that you ask for in such a chat is done by the app itself, without this question. The text can hold:
 
@@ -67,19 +92,29 @@ If something in it looks like a password or a key, the app names it, and you hav
 
 The provider’s own privacy rules apply, and it may charge you.
 
-**The rest stays on your Mac.** That is pictures, sound and video, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. If a chat holds one of the last four, the app doesn’t use a cloud model in it at all. If version 0.16 or older wrote in the chat, it leaves out what you didn’t ask a cloud model at the time, and says how many messages that is.
+### The rest stays on your Mac
+
+That is pictures, sound and video, legal cases, answers from Knowledge, reports of the agent, and what you spoke in voice chat. If a chat holds one of the last four, the app doesn’t use a cloud model in it at all. If version 0.16 or older wrote in the chat, it leaves out what you didn’t ask a cloud model at the time, and says how many messages that is.
+
+### What you have to look at yourself
 
 **The app can’t recognize everything.** Read the text before you agree, also the parts that are folded. Private text that you typed or pasted yourself is in it, and so is a note you saved from a private answer. If you want to be sure, use a new chat for a cloud model.
-
-**Did you read a legal-case or Knowledge document with “Read file or transcribe” before version 0.18.1?** That chat is not marked. Start a new chat before you ask a cloud model or another program about such things. The same goes for a chat to which such a document was attached and then deleted.
-
-**Did you use a cloud model with version 0.16.0?** That version could send more, also from legal cases and from your documents. [What to do](page:help#i-still-have-an-older-version)
 
 **Notes you saved are part of it.** Open **Preferences**, then **Memory**. Clear the box next to a note with private content, or delete the note, before you use a cloud model. A note that belongs to one project is used only in the chats of that project, and a temporary chat uses no notes at all.
 
 The instructions of a chat stay with that chat. A new chat starts without any, except when you start it with an assistant. Then the instructions of the assistant are part of the text.
 
-The app never switches to the cloud by itself.
+### If you used an older version
+
+:::note
+**Did you choose a cloud model before version 0.19.0?** Choose it again once. The app now names the company that receives your text, and a choice from before does not count any more.
+
+**Did you read a legal-case or Knowledge document with “Read file or transcribe” before version 0.18.1?** That chat is not marked. Start a new chat before you ask a cloud model or another program about such things. The same goes for a chat to which such a document was attached and then deleted.
+
+**Did you use a cloud model with version 0.16.0?** That version could send more, also from legal cases and from your documents. [What to do](page:help#i-still-have-an-older-version)
+
+**Did a model make a page for you in a chat, with version 0.16.0 or 0.16.1?** Such a page could send out what was written in it or typed into it. [What to do](page:help#i-still-have-an-older-version)
+:::
 
 ## Passwords and tokens
 
@@ -110,7 +145,7 @@ What stands above is about the Mac app. The [early preview for Windows](page:dow
 - There are no cloud models in it. If you connect Ollama or LM Studio, that program gets your question and may pass it on.
 - Its window is drawn by Microsoft Edge WebView2, a part of Windows. It can send diagnostic data to Microsoft, and DENBOX AI can’t switch that off. How much is set in Windows, under Privacy & security, Diagnostics & feedback.
 
-[The security page of the Windows app](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v0.1.0/SECURITY.md) has the details.
+[The security page of the Windows app](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v{windows}/SECURITY.md) has the details.
 
 ## This website
 

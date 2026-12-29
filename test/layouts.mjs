@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { QUIET } from './engines.mjs';
 import { readSite } from '../tools/lib/address.mjs';
 import { collect } from '../tools/lib/releases.mjs';
 import { buildSite } from '../tools/lib/site.mjs';
@@ -39,7 +40,7 @@ const COVERED = async () => {
   return hit;
 };
 
-for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
+for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome', args: QUIET }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
   const browser = await type.launch(launch);
   // Where the text and the mascot first stand side by side, the window is narrowest for both. 1024 is also a 1280 window at 125%.
   if (site.mascot.shown) for (const [width, height] of [[1024, 600], [1024, 768], [1040, 800], [1152, 700], [1440, 900]]) for (const colorScheme of ['light', 'dark']) {
@@ -64,7 +65,7 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
     }
     // The mascot unfolded and folded, with one button and, where a sound is filled in, with two
     if (site.mascot.shown) for (const [kind, from] of [['one button', base], ['two buttons', address(filled)]]) {
-      await page.goto(from); await page.waitForTimeout(150); const still = await page.evaluate(COVERED); await page.locator('#unfold').scrollIntoViewIfNeeded(); await page.locator('#unfold').press('Enter'); await page.waitForSelector('.scene canvas:not(.alive)'); await page.waitForTimeout(620); await page.locator('#unfold').press('Enter'); const folded = await page.evaluate(COVERED);
+      await page.goto(from); await page.locator('.scene-awake').scrollIntoViewIfNeeded(); await page.waitForTimeout(250); const still = await page.evaluate(COVERED); await page.locator('#unfold').scrollIntoViewIfNeeded(); await page.locator('#unfold').press('Enter'); await page.waitForSelector('.scene canvas:not(.alive)'); await page.waitForTimeout(620); await page.locator('#unfold').press('Enter'); const folded = await page.evaluate(COVERED);
       is(await page.innerText('#unfold') === 'Continue' && !still && !folded, `${engine} ${size}: ${kind} cover${kind === 'one button' ? 's' : ''} nothing of the mascot`, `${still} dots unfolded, ${folded} folded`); if (pictures) await page.screenshot({ path: path.join(pictures, `${engine}-${size.replaceAll(' ', '-')}-${kind.replace(' ', '-')}.png`) });
       is(await page.evaluate(() => { const b = [...document.querySelectorAll('.scene-awake > button:not([hidden]), .scene-awake .play button:not([hidden])')].map((e) => e.getBoundingClientRect()), p = document.querySelector('.scene-awake').getBoundingClientRect(); return b.every((x) => x.left >= 0 && x.right <= innerWidth && x.bottom <= p.bottom); }), `${engine} ${size}: ${kind} inside the picture’s part of the page`);
       is(await page.evaluate(() => { const i = document.querySelector('.scene-awake img').getBoundingClientRect(); return Math.max(i.bottom, document.querySelector('#unfold').getBoundingClientRect().bottom) - i.top <= innerHeight; }), `${engine} ${size}: the mascot and his button fit on the screen together`);
@@ -73,8 +74,8 @@ for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome'
       const press = (s) => more.hasTouch ? page.locator(s).first().tap() : page.locator(s).first().click(), at = `${engine} ${size}`;
       await page.goto(base); if (width < 640) { await press('.menu-button'); is(await page.isVisible('#main-menu') && await page.evaluate(() => { const r = document.querySelector('#main-menu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), `${at}: the menu opens and fits`); await press('.menu-button'); }
       if (site.mascot.shown) { await press('#unfold'); await page.waitForSelector('.scene canvas:not(.alive)'); is(await page.innerText('#unfold') === 'Pause', `${at}: the mascot unfolds`); await page.waitForSelector('.scene canvas:not(.alive)', { state: 'detached' }); }
-      await press('.scene .button-quiet[href]'); await page.waitForURL('**/compatibility/'); is(page.url() === `${base}compatibility/`, `${at}: to the page about Macs`, page.url()); await press('main a[href$="/fit/"]'); await page.waitForURL('**/fit/'); is(page.url() === `${base}fit/`, `${at}: to the calculator`, page.url());
-      await page.locator('[name=memory]').fill('36'); await page.selectOption('[name=model]', 'llama-3.3-70b-4bit'); is(await page.innerText('.verdict') === 'Doesn’t fit', `${at}: a model that is too large`); await press('#change button'); is(await page.innerText('.verdict') === 'Fits', `${at}: the suggestion helps`); await press('.choices label:has([value="8"])'); is(await page.isChecked('[name=bits][value="8"]'), `${at}: another compression`);
+      await press('.opening .button-quiet[href]'); await page.waitForURL('**/compatibility/'); is(page.url() === `${base}compatibility/`, `${at}: to the page about Macs`, page.url()); await press('main a[href$="/fit/"]'); await page.waitForURL('**/fit/'); is(page.url() === `${base}fit/`, `${at}: to the calculator`, page.url());
+      await page.locator('[name=memory]').fill('36'); await page.selectOption('[name=model]', 'llama-3.3-70b-4bit'); is(await page.innerText('.verdict') === 'Doesn’t fit', `${at}: a model that is too large`); await press('#change button'); is(await page.innerText('.verdict') === 'Fits', `${at}: the suggestion helps`); await press('.tune summary'); await press('.choices label:has([value="8"])'); is(await page.isChecked('[name=bits][value="8"]'), `${at}: another compression`);
       await page.goto(`${base}models/`); await page.selectOption('[name=format]', 'GGUF'); is(await page.locator('.model:visible').count() < await page.locator('.model').count(), `${at}: the list is filtered`); await press('#model-filter .result button'); is(await page.locator('.model:visible').count() === await page.locator('.model').count(), `${at}: and complete again`);
       await page.goto(`${base}help/`); await page.locator('#help-search input').fill('slow'); await press('#help-search li a'); await page.waitForTimeout(100); is(await page.evaluate(() => { const r = document.querySelector(':target')?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight; }), `${at}: an answer in Help`);
       await page.goto(`${base}downloads/`); const get = page.locator('.box-main .button').first(); await get.scrollIntoViewIfNeeded(); const b = await get.boundingBox(); is(b.x >= 0 && b.x + b.width <= width && /^https:\/\/github\.com\/OpenIteration\/DENBOX-AI\/releases\/download\//.test(await get.getAttribute('href')), `${at}: the download button is whole and leads to the file`);

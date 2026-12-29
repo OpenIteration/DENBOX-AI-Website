@@ -6,15 +6,17 @@ toc: yes
 ---
 # Versions and plans
 
-::lead What you can download today comes first. Below it is what we are working on. That is not in any download.
+::lead What you can download today comes first, then what each version brought. What we are working on stands below it. That is not in any download.
+
+::today
+
+[How to update the Mac app](page:help#how-do-i-update-the-app). It doesn’t update itself.
 
 ## Published versions
 
 These are the versions for the Mac. [The Windows app](#windows) has numbers of its own.
 
 ::history
-
-You get the current version on [the Downloads page](page:downloads). The app doesn’t update itself. [How to update](page:help#how-do-i-update-the-app)
 
 ## Windows
 
@@ -24,7 +26,7 @@ It was tested on no real PC and does much less than the Mac app. Its release pag
 
 ## Under development
 
-Everything on this website describes the published versions. Only this section is about work that is not finished, and it covers the Mac app. It can change or be dropped, and we don’t name dates.
+This website describes the published versions. What is not finished stands here. It covers the Mac app. It can change or be dropped, and we don’t name dates.
 
 ::development
 

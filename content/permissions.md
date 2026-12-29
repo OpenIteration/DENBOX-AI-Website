@@ -10,13 +10,18 @@ toc: yes
 
 ::mac-note
 
+:::sides
+Chat and documents | No special permission
+Computer use, if you choose it | **Accessibility** and **Screen Recording** | Both go to a small helper, **DENBOX Control**, not to the whole app
+:::
+
 ## What the app may ask for
 
 | Permission | What it is for | If you say no |
 | --- | --- | --- |
-| Accessibility | Pressing buttons and typing in other apps, during a task you started | The app can’t work in other apps |
-| Screen Recording | Seeing the window of the one app it is working in | It works from the names of the buttons, without a picture |
-| Microphone | Live voice chat | Voice chat stays off. You can type |
+| Accessibility. Only for computer use, a preview | Pressing buttons and typing in other apps, during a task you started | The app can’t work in other apps |
+| Screen Recording. Only for computer use, a preview | Seeing the window of the one app it is working in | It works from the names of the buttons, without a picture |
+| Microphone. Not needed in the current download | Live voice chat | Voice chat stays off. You can type |
 | Keychain | Saving passwords for connections you add, and the key of a search service | They can’t be saved |
 
 The first two are needed only for computer use. They are given to a small helper called **DENBOX Control**, not to the whole app. The microphone belongs to a helper called **DENBOX Microphone**.
@@ -33,20 +38,31 @@ If a message in the name of DENBOX AI asks for one of these, say no and [tell us
 
 ## A permission is not a free pass
 
-Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:tour#choose-a-model)
+Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:models#which-model-each-task-needs)
+
+Switch **DENBOX Control** off in System Settings while you don’t use tasks in Mac apps. It is made to work for DENBOX AI only, but without a developer signature nobody can promise that.
+
+### You decide
 
 - You approve each app before it is read or used.
+- Things like sending, buying, deleting or signing in are asked about every single time. The app knows the words for this in 34 languages. It also asks every time about a button whose name it doesn’t understand.
+- You can allow showing, hiding, sorting and selecting, and typing into empty fields, for the rest of a task, so that the app asks less often.
+
+### What it leaves alone
+
+- You type passwords and codes yourself. The app doesn’t fill them in.
 - The common password apps, terminals, browsers and finance apps are off limits, and System Settings too. The app doesn’t know every such app. If it asks to use one, say no.
 - It doesn’t write into a long note, or into a text with pictures, links or formatting, because the rest could get lost. The task says so. Write there yourself.
-- Things like sending, buying, deleting or signing in are asked about every single time. The app knows the words for this in 34 languages. It also asks every time about a button whose name it doesn’t understand.
-- You can allow showing, hiding, sorting and selecting for the rest of a task, so that the app asks less often. This covers only buttons that do just that.
+
+### What it can miss
+
 - The app goes by the name of a button. It doesn’t notice a page or an app that gives a button a false name. So allow only websites and apps you trust.
-- You type passwords and codes yourself. The app doesn’t fill them in.
-- Switch **DENBOX Control** off in System Settings while you don’t use tasks in Mac apps. It is made to work for DENBOX AI only, but without a developer signature nobody can promise that.
 
 ::claims computer-use browse
 
 ## Change your mind later
+
+This is about computer use. The microphone has a switch of its own in the same place, under **Microphone**.
 
 1. Open **System Settings** and choose **Privacy & Security**.
 2. Open **Accessibility** or **Screen Recording**. The name can differ a little between macOS versions.

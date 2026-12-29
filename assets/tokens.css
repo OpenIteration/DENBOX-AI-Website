@@ -34,9 +34,12 @@
   --size-body: 1.0625rem;
   --size-lead: clamp(1.1875rem, 1.1rem + .5vw, 1.4375rem);
   --size-h3: 1.1875rem;
-  --size-h2: clamp(1.4375rem, 1.3rem + .6vw, 1.75rem);
-  --size-h1: clamp(2.125rem, 1.6rem + 2.1vw, 3.375rem);
-  --size-hero: clamp(2.625rem, 1.7rem + 3.7vw, 4.75rem);
+  --size-h2: clamp(1.5625rem, 1.35rem + .9vw, 2.125rem);
+  --size-h1: clamp(2.375rem, 1.6rem + 3vw, 4rem);
+  --size-hero: clamp(2.875rem, 1.75rem + 4vw, 5.25rem);
+  /* The large headings of the home page, and figures that are the point of a page. */
+  --size-part: clamp(2rem, 1.45rem + 2.4vw, 3.5rem);
+  --size-figure: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
 
   --s1: .25rem;
   --s2: .5rem;
@@ -51,6 +54,25 @@
   --radius-control: 9px;
   --text-width: 42rem;
   --page-width: 76rem;
+  /* Handles and labels that lie on a picture. */
+  --on-picture: #fffaf0;
+  --over-picture: #1b1d21d9;
+  /* The wall behind the 3D example: where the light falls, and where it doesn't. */
+  --wall-lit: #d9ddd3;
+  --wall: #b3bbb2;
+  --wall-low: #929c94;
+  --grip: #f5b72b;
+  /* The thin coloured edge, taken from the glass rim of the lamp. It is never the ground of a text and never the only sign of something. */
+  --edge-rose: #d9647a;
+  --edge-amber: #e0a03a;
+  --edge-green: #5fae7e;
+  --edge-blue: #3f9fc4;
+  --edge-violet: #8a74cf;
+  --spectrum: linear-gradient(100deg, var(--edge-rose), var(--edge-amber), var(--edge-green), var(--edge-blue), var(--edge-violet));
+  /* Movement. An answer to a press or a pointer is quick, a move from one place to another takes twice as long. Nothing moves by itself. */
+  --quick: 140ms;
+  --move: 280ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -77,5 +99,16 @@
     --part-2: #969ba5;
     --part-3: #5d626c;
     --shadow: 0 0 0 1px #f3f0e814;
+    --on-picture: #fffaf0;
+    --over-picture: #1b1d21d9;
+    --wall-lit: #3a4148;
+    --wall: #1f242a;
+    --wall-low: #111418;
+    --grip: #f5b72b;
+    --edge-rose: #f08a9c;
+    --edge-amber: #f2c25f;
+    --edge-green: #7fd3a2;
+    --edge-blue: #67c6ea;
+    --edge-violet: #ae9cf0;
   }
 }

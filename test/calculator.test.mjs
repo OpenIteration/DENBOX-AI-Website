@@ -36,7 +36,7 @@ test('typed numbers: the size of the files counts first, nothing typed is not ze
 });
 test('usual cases without a script', () => {
   const t = usualCases(given.models, 'v7.8.9'), row = (name) => t.slice(t.indexOf(`<tr><th scope="row">${name}<`)).split('</tr>')[0];
-  assert.match(row('Qwen3 1.7B'), /2\.0 to 3\.6 GB<br>Mac with 16.GB or more/); assert.match(row('Qwen3 30B A3B'), /Mac with 32.GB.*Mac with 32.GB/); assert.doesNotMatch(t, /Mac with 8.GB/); assert.match(row('Gemma 3 4B'), /3\.4 GB or more<br>Not known which Mac/);
+  assert.match(row('Qwen3 1.7B'), /2\.0 to 3\.6 GB<br><span class="unseen">Smallest Mac: <\/span><strong>16.GB\+<\/strong>/); assert.match(row('Qwen3 30B A3B'), />32.GB\+.*>32.GB\+/); assert.doesNotMatch(t, />8.GB\+/); assert.match(row('Gemma 3 4B'), /3\.4 GB or more<br>Not known which Mac/);
   assert.match(t, /can’t run it: DeepSeek-V2 Lite \(MLX\)\./); assert.doesNotMatch(t, /NaN|undefined|null/);
   assert.match(page, /id="calculator" aria-label="Calculator" hidden>/); assert.match(page, /<noscript>/);
 });

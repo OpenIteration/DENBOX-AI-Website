@@ -9,6 +9,16 @@ claims: memory-estimate free-memory perflimiter
 
 ::mac-note
 
+## An example with sample numbers
+
+You have a Mac with 48 GB and edit video while a model answers. So you set GPU memory to 20 GB in PerfLimiter. Does the model still fit?
+
+::ceiling
+
+**Tight** means that the lower number stays within the limit and the higher one doesn’t. A token is a piece of a word: 8,192 tokens are several thousand words.
+
+With 20 GB, the model fits only as long as the conversation stays short. You then have two ways out: begin a new chat sooner, or raise the limit to 24 GB. The second way leaves 4 GB less for everything else. [Try your own numbers](page:fit)
+
 ## What PerfLimiter does
 
 PerfLimiter is a separate, free app for Macs. It comes from the same project as DENBOX AI. Among other things it can set how much memory the graphics part of your Mac, the GPU, may use. An AI model runs there, so this limit matters for large models.
@@ -16,18 +26,9 @@ PerfLimiter is a separate, free app for Macs. It comes from the same project as 
 - **It is an upper limit.** It sets no memory aside, and it doesn’t make memory faster.
 - **Without it, macOS decides.** That is fine for most people.
 - **It has been tried on one Mac only,** with 48 GB. It uses a setting that Apple doesn’t document, so an update of macOS can remove it. The guide of PerfLimiter says that nobody has yet filled a higher limit with a model.
-- **Apple has not notarized it either.** So macOS blocks its first start too. Its guide shows how to check the file and what to do then. Only go on if you trust where it comes from.
+- **Like DENBOX AI, PerfLimiter is not notarized by Apple, so macOS blocks its first start.** Its guide shows how to check the file and what to do then. Only go on if you trust where it comes from.
 
-- [Website of PerfLimiter](https://openiteration.github.io/PerfLimiter/)
-- [Its guide to GPU memory](https://openiteration.github.io/PerfLimiter/guide.html#ai-memory)
-
-## An example with sample numbers
-
-You have a Mac with 48 GB and edit video while a model answers. So you set GPU memory to 20 GB in PerfLimiter. Does the model still fit?
-
-::ceiling
-
-With 20 GB, the model fits only as long as the conversation stays short. You then have two ways out: begin a new chat sooner, or raise the limit to 24 GB. The second way leaves 4 GB less for everything else.
+On another website: [PerfLimiter](https://openiteration.github.io/PerfLimiter/) and [its guide to GPU memory](https://openiteration.github.io/PerfLimiter/guide.html#ai-memory)
 
 ## After you change the limit
 
@@ -37,12 +38,15 @@ PerfLimiter shows which AI apps were opened before the change. It doesn’t quit
 
 ## What is connected, and what is not
 
-**DENBOX AI can read this limit if you connect it.** Open **Preferences**, then **Performance**, and press **Connect PerfLimiter**. From then on the page **Models** says which models fit within your limit. At least 4 GB or 10% of the memory stays with macOS, even if your limit is higher.
+::claims perflimiter
+
+**DENBOX AI can read this limit if you connect it:**
+
+1. Open **Preferences**, then **Performance**, and press **Connect PerfLimiter**.
+2. Open the page **Models**. It says which models fit within your limit. At least 4 GB or 10% of the memory stays with macOS, even if your limit is higher.
 
 **Without the connection it plans with 80% of your Mac’s memory.** Then you have to compare the numbers yourself.
 
 **A low limit is not a ban.** The app still lets you download a model that doesn’t fit within it, because you can raise the limit again. Before an answer it looks at how much memory is free, not at your limit. In the example it offers the model, also where it is tight.
-
-::claims perflimiter
 
 **This website doesn’t know your limit.** No website can read or change the memory settings of your Mac. The numbers above are samples, and in the [calculator](page:fit) you type your own.

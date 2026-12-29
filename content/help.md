@@ -1,12 +1,12 @@
 ---
 title: Help and answers
 description: Answers for setting up DENBOX AI, slow answers, failed downloads, missing permissions, lost chats, updates and backups.
-claims: requirements free-memory model-hub no-updates backup remove-data diagnostics no-media-engines windows-preview windows-unsigned windows-needs
+claims: make-something scene requirements free-memory model-hub no-updates backup remove-data diagnostics no-media-engines windows-preview windows-unsigned windows-needs
 toc: yes
 ---
 # Help
 
-::lead Find your question below. All answers are for the Mac app, version 0.18.1, the developer preview. [Windows has its own part](#windows).
+::lead Find your question below. All answers are for the Mac app, version {mac}, the developer preview. [Windows has its own part](#windows).
 
 :::ask
 [How do I set up a model?](#set-up-a-model)
@@ -66,7 +66,7 @@ You sent a message, and there was no model that could answer it. The app says be
 
 Press **Cancel** if you don’t want it. After that nothing is downloaded by itself anymore, also not after a restart. **Pause** holds the download until you press **Go on**.
 
-It never starts by itself over a phone’s hotspot or in Low Data Mode, with too little free storage or memory, or in a temporary chat. [All cases](page:start#when-it-doesnt-start-by-itself)
+It never starts by itself over a phone’s hotspot or in Low Data Mode, with too little free memory, or in a temporary chat. With too little free storage your question waits, and the download starts as soon as there is room. The line above the message box says so before. [All cases](page:start#when-it-doesnt-start-by-itself)
 
 ### The download stopped
 
@@ -163,13 +163,39 @@ It is a developer preview. In the menu of the agent beside the message box, choo
 - **You gave it a long file?** The AI model gets only parts of it, about 8,000 characters chosen by the words of your task. The result says so. Of long web pages it gets parts too.
 - **You want to keep its files?** They are not in a backup, and they leave the chat when a backup is restored. Copy them to another place.
 
+### Make an invitation, a budget and slides from my files
+
+::also something project invitation invite budget slides presentation break-even ticket price guests brief costs csv linked documents facts checkpoint branch powerpoint word excel
+
+1. Press **Attach** and choose your files, for example a brief and a cost table. Write what you want and press **Make something**.
+2. Fill in the form for what DENBOX didn’t find.
+3. Press a marked value to see where it comes from. To change a fact, open **Values**, press **Review changes**, untick what should stay, and press **Apply**.
+4. Save each document by itself. [Step by step](page:tour#make-an-invitation-a-budget-and-slides)
+
+- **It asks for many amounts?** Save the cost table as `.csv` or `.tsv`. An Excel cost sheet is read as plain text and usually ends in the form.
+- **It doesn’t fit your plan?** It makes one kind of project: a gathering with a price per person.
+- **You want to keep the project?** “Export chats” leaves projects out. A backup has them. [What a project keeps](page:privacy#projects-and-3d-scenes)
+
+Nobody has yet used this for a day’s work, and the saved files were not opened in Office, Keynote or LibreOffice. Look through each file before you pass it on.
+
+### Open and change a 3D scene
+
+::also 3d scene workspace model lamp turn rotate finish copper light animation glb ply xyz webgl ray tracing render frames
+
+Press **Open 3D workspace** on the page of a new chat, or look in the options of the chat. It opens with a desk lamp. Drag to look around, select a part, and change its finish, place or size. [Step by step](page:tour#open-a-3d-scene)
+
+- **You can’t find it?** A legal case and a temporary chat can’t hold a scene.
+- **You see a simple picture instead of 3D?** Then the window can’t use WebGL. Everything can still be edited.
+- **The picture is grainy or slow?** **High quality** needs longer on a busy or slower Mac. Choose **Auto** or **Lightweight**.
+- **A suggestion is wrong?** A small model can miss what you meant. Nothing changes until you choose it.
+
 ### It can’t press anything in another app
 
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
 
 Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. After an update from 0.16 macOS asks for both once more. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, among them the common password apps, terminals and browsers.
 
-It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:tour#choose-a-model)
+It can also be the model. None of those the app recommends is known to manage tasks in other Mac apps or on the web. [What we tried](page:models#which-model-each-task-needs)
 
 ### I said no to a permission and want to change that
 
@@ -229,6 +255,10 @@ Open **Preferences**, then **Diagnostics**, and run the check. You can save a re
 
 The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer version, check the file, quit the app and drag the new one over the old one. Your chats and models stay. Make a backup first.
 
+**Do you use a cloud model?** Choose it again once after the update to 0.19.0. The app now names the company that receives your text, and a choice from before does not count any more. [About cloud models](page:privacy#cloud-models)
+
+**Do you want to go back to an older version?** It leaves the projects of “Make something” out of the backups it makes. So make your backup with the new version first.
+
 Documents that you added to Knowledge or to a legal case before 0.18.1 are not read again, and adding the same file again changes nothing. To have them read as this version reads them, remove them and add them again. Removing a document from a case also deletes the saved results of that case, and the document gets a new number when you add it again. An assistant that was limited to a Knowledge document has to be given it again. Saved case analyses are not made again by themselves.
 
 macOS will probably block the new copy again, because Apple has not checked it either. Press **Open Anyway** as you did the first time. [All steps](page:downloads#install-on-a-mac)
@@ -247,16 +277,19 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 ### I still have an older version
 
-::also 0.17.1 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+::also 0.18.1 0.17.1 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.18.1 corrects faults of earlier versions, and it includes the security corrections of 0.17.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.18.1?** 0.19.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.19.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 
 0.16.0 to 0.16.4 can’t be downloaded any more.
 
+:::more Questions to go through, for each version
 **You have 0.17.1 or any version before it?**
 
 1. Did you read a legal-case or Knowledge document with **Read file or transcribe**? That chat is not marked, also after the update. If you asked a cloud model, Ollama or LM Studio in it, the text could be given to that model. Start a new chat before you ask a cloud model or another program about such things.
@@ -295,6 +328,7 @@ These are only for people who had version 0.16.0:
 1. Did you add a picture model from a folder that somebody gave you? Then read [the notice about model folders](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-956j-7v5w-892j). It says how to look for a program in it, and what to do if you find one.
 2. Did you use a cloud model in a chat that had a legal case, Knowledge, files, spoken words or a report of the agent in it? Then read [the notice about cloud models](https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-m265-3jxg-w9wc). What was sent can’t be called back.
 3. Did you use **Remove data from this Mac…**? Some things stayed behind. Do it once more in the new version.
+:::
 
 **You can’t update yet?** Until then, trust no folder on the **Code** page that came from someone else, approve no commands in projects from others, and don’t pull or push there. Connect no program that you don’t fully trust. Restore only backups that you made yourself. Attach web page files with the button instead of dropping them. Type nothing private into pages made in a chat.
 

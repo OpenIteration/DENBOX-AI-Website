@@ -3,7 +3,7 @@ import { escapeHtml } from './text.mjs';
 
 /** { light: { name: '#rrggbb' }, dark: {...} } from the style sheet itself, so nothing is written down twice. */
 export function palette(css) {
-  const read = (s) => Object.fromEntries([...s.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})\s*;/g)].map((m) => [m[1], m[2]]));
+  const read = (s) => Object.fromEntries([...s.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})\s*;/g)].map((m) => [m[1], m[2]]));
   const [light, dark] = css.split('@media (prefers-color-scheme: dark)');
   return { light: read(light), dark: read(dark ?? '') };
 }
@@ -92,11 +92,22 @@ export function pointing(n, drawings) {
 export function styleBlock(name, { css, drawings }) {
   const both = Object.entries(palette(css)), title = { light: 'Light', dark: 'Dark' };
   switch (name) {
-    case 'colours': return both.map(([theme, colours]) => `<h3>${title[theme]}</h3><ul class="swatches">${Object.entries(colours).map(([k, v]) => `<li><svg viewBox="0 0 10 4" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="4" fill="${v}"/></svg>${k}<code>${v}</code></li>`).join('')}</ul>`).join('');
-    case 'contrast': return `<div class="table" role="region" aria-label="Table: Contrast" tabindex="0"><table><thead><tr><th scope="col">Pair</th><th scope="col">Use</th><th scope="col">Needed</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead><tbody>${PAIRS.map((p) => { const r = both.map(([, c]) => contrast(c[p.ink], c[p.ground]).toFixed(1)); return `<tr><th scope="row">${p.ink} on ${p.ground}</th><td>${p.use}</td><td>${p.least}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`; }).join('')}</tbody></table></div>`;
+    case 'colours': { const [[, day], [, night]] = both, chip = (v) => `<rect width="10" height="4" fill="${v}"/>`; return `<ul class="swatches">${Object.entries(day).map(([k, v]) => `<li><svg viewBox="0 0 20 4" preserveAspectRatio="none" aria-hidden="true">${chip(v)}<rect x="10" width="10" height="4" fill="${night[k]}"/></svg><strong>${k}</strong><code>${v}</code><code>${night[k]}</code></li>`).join('')}</ul><p class="fine">Left light, right dark.</p>`; }
+    case 'contrast': return `<div class="samples">${[['bg', 'Page'], ['side', 'Side'], ['card', 'Card']].map(([ground, words]) => `<div class="sample-${ground}"><p>${words}</p><p class="fine">Quiet text</p><p><span class="state state-available">Available</span> <span class="state state-preview">Preview</span> <span class="state state-planned">Planned</span></p></div>`).join('')}</div>
+<details class="more"><summary>Every measured pair</summary><div><div class="table many" role="region" aria-label="Table: Contrast" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row">${['Pair', 'Use', 'Needed', 'Light', 'Dark'].map((c) => `<th scope="col" role="columnheader">${c}</th>`).join('')}</tr></thead><tbody role="rowgroup">${PAIRS.map((p) => { const r = both.map(([, c]) => contrast(c[p.ink], c[p.ground]).toFixed(1)); return `<tr role="row"><th scope="row" role="rowheader">${p.ink} on ${p.ground}</th>${[['Use', p.use], ['Needed', p.least], ['Light', r[0]], ['Dark', r[1]]].map(([k, v]) => `<td role="cell"><span class="col" aria-hidden="true">${k}</span><span>${v}</span></td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div></details>`;
+    case 'type': return `<dl class="specimen">${[['hero', 'Private AI on your Mac'], ['part', 'One fact changes'], ['h1', 'Choose a model'], ['h2', 'Names and formats'], ['h3', 'A question'], ['lead', 'The model runs on your Mac.'], ['body', 'The answer names the file and the page.'], ['small', 'Checked on one Mac.'], ['code', '5d4976c2 46616541']].map(([k, words]) => `<div><dt>${k}</dt><dd class="type-${k}">${words}</dd></div>`).join('')}</dl>`;
+    case 'space': return `<ul class="steps-drawn">${[4, 8, 12, 16, 24, 32, 48, 72, 112].map((n) => `<li><svg width="${n}" height="16" viewBox="0 0 ${n} 16" aria-hidden="true"><rect width="${n}" height="16"/></svg> ${n} px</li>`).join('')}</ul>`;
+    case 'edge': return '<p class="edge-drawn" aria-hidden="true"></p>';
     case 'poses': return `<ul class="poses">${Object.entries(STATES).map(([k, s]) => `<li>${mascot(k, drawings)}<strong>${escapeHtml(s.words)}</strong><p class="fine">${escapeHtml(s.about)}</p></li>`).join('')}</ul>`;
     case 'small': return `<div class="rings poses">${mascot('asleep', drawings).replace('<svg ', '<svg class="small" ')}${mascot('awake', drawings).replace('<svg ', '<svg class="small" ')}</div>`;
     case 'rings': return '<div class="rings"><a class="button ring" href="#focus">Main action</a><a class="button button-quiet ring" href="#focus">Second action</a><a class="ring" href="#focus">A link</a></div>';
     default: throw new Error(`unknown part of the style page: ${name}`);
   }
 }
+
+/** Three small drawings for the tasks on the home page: a model that fits into the memory, a marked sentence with its source, a question with two answers. */
+export const sketch = (i) => `<svg class="sketch" viewBox="0 0 120 72" aria-hidden="true" focusable="false">${[
+  '<path class="card" d="M4 22h112v28H4z"/><path class="ink" d="M8 26h30v20H8z"/><path class="soft" d="M38 26h22v20H38z"/><path class="edge" d="M92 14v44"/><path class="line" d="M4 62h112M4 58v8M116 58v8"/>',
+  '<path class="card" d="M14 4h64v64H14z"/><path class="line" d="M24 18h44M24 28h30M24 54h36"/><path class="glow" d="M22 36h48v10H22z"/><path class="line" d="M26 41h40M70 41h16"/><circle class="ink" cx="96" cy="41" r="10"/><path class="hole" d="M94 37.500l2.500-1.500v10"/>',
+  '<path class="card" d="M8 8h104v56H8z"/><path class="line" d="M20 22h62M20 32h40"/><path class="card" d="M20 42h36v14H20z"/><path class="ink" d="M64 42h36v14H64z"/><path class="hole" d="M77 49l3.500 3.500 6.500-7"/>',
+][i]}</svg>`;

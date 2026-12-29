@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { QUIET } from './engines.mjs';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 
@@ -21,7 +22,7 @@ const WATCH = () => { window.seen = { largest: 0, what: '', shift: 0, moved: [],
   watch('layout-shift', (e) => { if (!e.hadRecentInput) { seen.shift += e.value; seen.moved.push(...e.sources.map((s) => s.node?.nodeType === 1 ? `${s.node.tagName.toLowerCase()}${s.node.id ? `#${s.node.id}` : s.node.className ? `.${s.node.className}` : ''}` : '')); } });
   watch('longtask', (e) => { seen.blocked += Math.max(0, e.duration - 50); }); };
 
-const browser = await chromium.launch({ channel: 'chrome' }), figures = {}; let failed = 0;
+const browser = await chromium.launch({ channel: 'chrome', args: QUIET }), figures = {}; let failed = 0;
 for (const p of site.pages.filter((x) => !x.hidden)) {
   const all = [];
   for (let i = 0; i < runs; i++) {
@@ -35,8 +36,8 @@ for (const p of site.pages.filter((x) => !x.hidden)) {
     const cost = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
     // Read on to the end as a person does: pictures further down must have their place already.
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } });
-    // The living mascot starts when half of him is in view. Go back to him and wait until everything of him is there.
-    if (await page.locator('canvas.alive').count()) { await page.locator('.scene-awake picture').scrollIntoViewIfNeeded(); await page.locator('canvas.alive').waitFor({ timeout: 30_000 }); }
+    // The living mascot starts when somebody wakes him. Do that and wait until everything of him is there.
+    if (await page.locator('canvas.alive').count()) { await page.locator('.scene-awake picture').scrollIntoViewIfNeeded(); await page.locator('#alive').click(); await page.locator('canvas.alive').waitFor({ timeout: 30_000 }); }
     await page.waitForTimeout(900);
     const end = await page.evaluate(() => ({ shift: window.seen.shift, moved: window.seen.moved, blocked: window.seen.blocked }));
     all.push({ files, kB: first / 1000, wholePageKB: bytes / 1000, laterKB: (bytes - first) / 1000, first: seen.first, largest: seen.largest, what: seen.what, shift: end.shift, moved: [...new Set(end.moved)], blocked: end.blocked, script: cost.ScriptDuration * 1000, layout: cost.LayoutDuration * 1000, style: cost.RecalcStyleDuration * 1000, nodes: cost.Nodes });

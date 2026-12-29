@@ -27,6 +27,7 @@ function read() {
   return { mine, bits, wrong, model, memory: memory.value, ceiling: ceiling.value, context: LENGTHS[Number(field('context').value)] };
 }
 
+const usual = [...box.querySelectorAll('[name="usual"]')]; let touched = false;
 const gigabytes = (n) => `${n.toFixed(1)} GB`;
 /** What the field for a GPU memory limit means now. Empty is not zero, and a limit that is not the lower number changes nothing. */
 function about(memory, ceiling) {
@@ -54,7 +55,7 @@ function reason({ mine, model, memory, ceiling }, e) {
 
 function notes({ mine, model, memory }, e) {
   const list = [];
-  if (model.denbox.state === 'not-supported') return ['The numbers below only say how much memory such a model takes elsewhere, roughly.'];
+  if (model.denbox.state === 'not-supported') return ['The numbers in the table only say how much memory such a model takes elsewhere, roughly.'];
   // What the person has not typed is not missing in the app, which reads the files of the model.
   const guess = e.high === null && !mine; if (guess) list.push(`When details are missing, the app plans with at least ${APP.unknown} GB.`);
   if (e.basis === 'ceiling') list.push('The app knows your limit only if you connect PerfLimiter in it. Without that it plans with 80% of your memory.');
@@ -101,25 +102,30 @@ function draw(e, memory) {
   const widths = e.parts.map((p) => p.high ?? p.low), all = Math.max(memory ?? 0, widths.reduce((a, b) => a + b, 0), 1), set = (name, k, v) => box.querySelector(`.bar .${name}`).setAttribute(k, v.toFixed(2));
   let x = 0;
   e.parts.forEach((p, i) => { const w = widths[i] / all * 100; set(p.id, 'x', x); set(p.id, 'width', w); x += w; });
+  // The numbers below the bar stand where they are on it.
+  const limit = document.getElementById('scale-limit'), end = document.getElementById('scale-all'), place = (s, gb, text) => { s.firstElementChild.textContent = gb ? text : ''; const at = (gb ?? 0) / all * 100; s.setAttribute('width', `${at}%`); s.firstElementChild.setAttribute('text-anchor', at < 40 ? 'start' : 'end'); };
+  place(limit, e.limit, `limit ${gigabytes(e.limit ?? 0)}`); place(end, memory, `${memory} GB`);
   set('all', 'width', (memory ?? 0) / all * 100); set('limit', 'x', e.limit === null ? -1 : Math.min(99.1, e.limit / all * 100));
 }
 
 function show() {
   const now = read(), { mine, model, memory, ceiling, context, bits } = now;
-  own.hidden = !mine;
+  own.hidden = !mine; for (const r of usual) r.checked = Number(r.value) === memory;
+  document.getElementById('hint-example').hidden = touched || memory !== 16;
+  say('#tuned', `${ceiling === null ? 'No GPU limit' : `GPU limit ${ceiling} GB`}, ${bits === 16 ? 'no compression' : `${bits}-bit`}, ${grouped(context)} tokens`);
   const words = `${grouped(context)} tokens, roughly ${grouped(Math.round(context * 0.75 / 500) * 500)} English words${context === APP.context ? '. The app plans with this' : ''}`;
   say('#hint-context', `${words}.`); field('context').setAttribute('aria-valuetext', words);
   say('#hint-ceiling', about(memory, ceiling));
   const listed = models.get(field('model').value);
   say('#hint-bits', mine ? (field('files').value.trim() ? 'Doesn’t matter here, because you typed the size of the files.' : 'Fewer bits need less memory and make answers less precise.') : bits === listed.quantization.bits ? 'This is the version in our list.' : `The version in our list has ${listed.quantization.bits}-bit.`);
   if (now.wrong) {
-    outcome.dataset.verdict = 'unknown'; say('.verdict', 'Not readable'); say('.reason', 'One of the fields has something other than a number. Please type digits only, for example 16.');
+    outcome.dataset.verdict = 'unknown'; say('.verdict', 'Not readable'); say('.needed', ''); say('.reason', 'One of the fields has something other than a number. Please type digits only, for example 16.');
     for (const td of box.querySelectorAll('td')) td.textContent = '–';
     box.querySelector('.notes').replaceChildren(); box.querySelector('.bar').classList.add('none'); suggest(now, null); return;
   }
   const e = estimate({ model, memory, ceiling, context }), stopped = model.denbox.state === 'not-supported';
   outcome.dataset.verdict = stopped ? 'over' : e.verdict;
-  say('.verdict', VERDICT[stopped ? 'stopped' : memory === null ? 'unknown' : e.verdict]); say('.reason', reason(now, e));
+  say('.verdict', VERDICT[stopped ? 'stopped' : memory === null ? 'unknown' : e.verdict]); say('.needed', e.low ? `${range(e.low, e.high)} needed` : ''); say('.reason', reason(now, e));
   box.querySelector('.bar').classList.remove('none'); draw(e, memory);
   suggest(now, e);
   box.querySelector('.notes').replaceChildren(...notes(now, e).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
@@ -137,9 +143,13 @@ document.querySelector('#change button').addEventListener('click', () => {
   if (kind === 'context') field('context').value = LENGTHS.indexOf(offered.context);
   if (kind === 'model') field('model').value = [...models].find(([, m]) => m === offered.model)[0];
   if (kind !== 'context') box.querySelector(`[name="bits"][value="${kind === 'bits' ? offered.bits : offered.model.quantization.bits}"]`).checked = true;
-  show(); (kind === 'bits' ? box.querySelector('[name="bits"]:checked') : field(kind)).focus(); announce();
+  show();
+  const changed = kind === 'bits' ? box.querySelector('[name="bits"]:checked') : field(kind); changed.focus();
+  // The field may be folded away. Then the line that names its new value takes the focus.
+  if (document.activeElement !== changed) box.querySelector('.tune summary').focus();
+  announce();
 });
-box.addEventListener('input', (event) => { if (event.target.name !== 'model') show(); announce(); });
+box.addEventListener('input', (event) => { if (event.target.name === 'usual') field('memory').value = event.target.value; if (['memory', 'usual'].includes(event.target.name)) touched = true; if (event.target.name !== 'model') show(); announce(); });
 // Screen readers hear the result in one go when somebody has stopped typing, not every step on the way.
 let waiting;
 function announce() {

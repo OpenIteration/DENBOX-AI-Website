@@ -6,17 +6,13 @@ toc: yes
 ---
 # Downloads
 
-::lead There are two apps, and each has its own files: a developer preview for the Mac, and an early preview for Windows that does much less. Here is what you can get today, what is missing, and how to check a file before you open it. DENBOX AI doesn’t run on iPhone, iPad or Android.
+::lead Two apps, each with files of its own. DENBOX AI doesn’t run on iPhone, iPad or Android.
 
 ::download overview
 
-::fine The next note is about the Mac app. The Windows app has version numbers of its own.
-
-::outdated
+::fine Already have the Mac app? [How to update to the newest version](#already-have-the-mac-app)
 
 ::download mac
-
-::download windows
 
 ## Check the file on a Mac
 
@@ -55,10 +51,16 @@ The app is open? Then [set up a model and get your first answer](page:start).
 - The app takes about 1.1 GB of disk space.
 - No AI model is included. The app downloads one that fits your Mac [with your first message](page:start), or you [choose one yourself](page:models). It takes {models} more, depending on the model, and every model download has to leave 6 GB free after it.
 - There is no engine for voice, recordings, video or making pictures in this file, and no decoder for sound and video.
-- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
-- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/THIRD_PARTY_NOTICES.md) names them.
+- DENBOX AI is open source under the [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/LICENSE). It contains [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/THIRD_PARTY_NOTICES.md), which keeps its own licenses.
+- The license texts are in the app. In Finder, right-click DENBOX AI, choose **Show Package Contents** and open `Contents/Resources/licences/LICENCES.txt`. A few texts could not be found. The list of [work by others](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/THIRD_PARTY_NOTICES.md) names them.
 - The two files on the release page that end in `.tar.gz` are the source code of parts made by others. You don’t need them to use the app.
 - The app doesn’t update itself. [How to update](page:help#how-do-i-update-the-app).
+
+### Already have the Mac app?
+
+::outdated
+
+::download windows
 
 ## Check the file on Windows
 
@@ -80,7 +82,7 @@ Do this only if you compared the checksum and trust this project.
 
 1. Open the installer. If you took the ZIP instead, unpack all of it to the PC’s own disk and open `DENBOX AI.exe` there.
 2. Windows shows **Windows protected your PC**. Press **Don’t run** if you are not sure. If you are sure, and the checksum was the same: **More info**, then **Run anyway**.
-3. The installer shows [the terms for code of Microsoft](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v0.1.0/installer/TERMS.txt). Read them. Without a yes to them, nothing is installed. In the ZIP they are the file `TERMS.txt`, and they count there too.
+3. The installer shows [the terms for code of Microsoft](https://github.com/OpenIteration/DENBOX-AI-for-Windows/blob/v{windows}/installer/TERMS.txt). Read them. Without a yes to them, nothing is installed. In the ZIP they are the file `TERMS.txt`, and they count there too.
 4. Press **Install**, then **Finish**. You find DENBOX AI in the Start menu.
 
 **When you should stop.** If Windows or your virus scanner names a virus or a threat, don’t open the file, and [tell us](https://github.com/OpenIteration/DENBOX-AI-for-Windows/issues).
@@ -89,9 +91,9 @@ Is a part of Microsoft missing, WebView2 or the Visual C++ Redistributable? The 
 
 ## What you get on Windows
 
-::claims windows-does windows-lacks windows-needs windows-data windows-updates
+::claims windows-does windows-new windows-lacks windows-needs windows-data windows-updates
 
-[The release page](https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v0.1.0) has the whole list of what it can do and what it can’t do yet, the known faults, and how to remove the app. Keep your own copy of what you need.
+[The release page](https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v{windows}) has the whole list of what it can do and what it can’t do yet, the known faults, and how to remove the app. Keep your own copy of what you need.
 
 ## All versions
 

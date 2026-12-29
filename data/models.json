@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "f3531d4e702e637d05a8446f4218c37c15b5c77b",
+  "app": "729c8338a1bdd32ae15833d214b6cec90986be24",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "kinds": {
     "about": "Kinds of MLX models and what the described version does with them. works: the main kinds it runs, not all of them. gone: every kind that it stopped running. name: the word on the pages. types: the model_type in a config.json, without the ending _text. tools/check.mjs refuses empty lists and an entry below that does not fit them. The texts take the names from here: {works} and {gone}.",
@@ -212,7 +212,7 @@
       "source": { "repo": "mlx-community/gemma-3-4b-it-4bit", "commit": "93724907d4ed1745d2fe50baadf3b0b01a65abf2", "url": "https://huggingface.co/mlx-community/gemma-3-4b-it-4bit/tree/93724907d4ed1745d2fe50baadf3b0b01a65abf2", "checked": "2026-12-23" },
       "denbox": {
         "state": "unknown",
-        "text": "Not known. A Gemma 3 model answered in version 0.16.0, but the record does not name it, so this one does not count as tested.",
+        "text": "A Gemma 3 model answered in version 0.16.0, but the record does not name it, so this one does not count as tested.",
         "evidence": []
       }
     },

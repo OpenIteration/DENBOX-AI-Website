@@ -2,6 +2,18 @@
   "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
     {
+      "tag": "v0.19.0",
+      "commit": "729c8338a1bdd32ae15833d214b6cec90986be24",
+      "sha256": "b19d599aeed96bec839c468915d3a0eba762db470980a315d514d388e2297117",
+      "size": 254664704,
+      "signed": false,
+      "notarized": false,
+      "chip": "Apple silicon (M1 or later)",
+      "minimumMacOS": "14",
+      "testedOn": "This file: GitHub’s Mac with macOS 15.8.3 (Apple M1, virtual). Its program files also: M4 Max with 48 GB of memory, macOS 27",
+      "reviewed": "2026-12-28"
+    },
+    {
       "tag": "v0.18.1",
       "commit": "f3531d4e702e637d05a8446f4218c37c15b5c77b",
       "sha256": "1fc9f784a5f34ffeb63cc4891222260ee1d26816846904cdfa54c2f7eb772d8f",
@@ -15,6 +27,16 @@
     }
   ],
   "windows": [
+    {
+      "tag": "v0.2.0",
+      "commit": "4892f386dd37aba8424f300446f3f5c40871927b",
+      "files": {
+        "setup": { "sha256": "811bd79a5910490982147e942a0d6ff2a25790cf308b2716d346a7fe9ee454a7", "size": 20004672 },
+        "zip": { "sha256": "ff19157bbb3fc28ef72b024a86e77581075ef11f05823cfdfcb7ce71577a9a00", "size": 31103611 }
+      },
+      "signed": false,
+      "reviewed": "2026-12-28"
+    },
     {
       "tag": "v0.1.0",
       "commit": "7450b8f6b0051e1b7583808129e726a6691c38f2",

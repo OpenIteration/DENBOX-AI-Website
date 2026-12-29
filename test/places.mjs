@@ -3,6 +3,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { QUIET } from './engines.mjs';
 import { readSite } from '../tools/lib/address.mjs';
 import { serve } from '../tools/preview.mjs';
 import { WEAK } from './seen.mjs';
@@ -19,7 +20,7 @@ let passed = 0; const failed = [];
 const is = (ok, name, extra = '') => { if (ok) passed++; else { failed.push(name); console.log(`  FAIL ${name} ${extra}`); } };
 const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { viewport: { width: 375, height: 812 }, colorScheme: 'dark' };
 
-for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome' }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
+for (const [engine, type, launch] of [['chromium', chromium, { channel: 'chrome', args: QUIET }], ['webkit', webkit, {}]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) {
   const browser = await type.launch(launch);
   const open = async (options, url = '', block) => {
     const context = await browser.newContext(options), page = await context.newPage(), errors = [], asked = []; await page.addInitScript(WEAK);

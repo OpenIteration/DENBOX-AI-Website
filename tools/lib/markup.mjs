@@ -4,12 +4,12 @@ import { outside } from './address.mjs';
 
 const EVERYWHERE = 'aria-controls aria-current aria-describedby aria-hidden aria-label aria-labelledby aria-live class hidden id role tabindex'.split(' ');
 const OWN = Object.fromEntries(Object.entries({
-  a: 'href', article: 'data-format data-size data-state data-use data-words', aside: '', audio: 'preload src', blockquote: '', body: '', br: '', button: 'data-frames popovertarget type', canvas: 'data-model data-sounds height width', caption: '',
+  a: 'href', article: 'data-format data-memory data-size data-state data-use data-words', aside: '', audio: 'preload src', blockquote: '', body: '', br: '', button: 'data-frames popovertarget type', canvas: 'data-model data-sounds height width', caption: '',
   circle: 'cx cy fill r stroke stroke-width', code: '', dd: '', details: '', div: 'data-fin data-model', dl: '', dt: '', em: '', fieldset: '', figcaption: '', figure: '', footer: '', g: 'opacity transform',
   h1: '', h2: '', h3: '', h4: '', h5: '', h6: '', head: '', header: '', html: 'lang', img: 'alt fetchpriority height loading sizes src srcset width',
   input: 'autocomplete checked inputmode max maxlength min name placeholder spellcheck step type value', label: 'for', legend: '', li: '', link: 'href rel type', main: '', mark: '', meta: 'charset content http-equiv name property',
-  nav: 'popover', noscript: '', ol: '', option: 'data-model value', output: '', p: '', path: 'd fill stroke stroke-linecap stroke-linejoin stroke-width', picture: '', pre: '', rect: 'fill height width', script: 'blocking defer src type', section: '',
-  select: 'name', source: 'data-look media sizes src srcset type', span: 'data-also', strong: '', summary: '', svg: 'focusable preserveAspectRatio viewBox xmlns', table: '', tbody: '', td: '', th: 'scope', thead: '', time: 'datetime', title: '', tr: '',
+  nav: 'popover', noscript: '', ol: '', option: 'data-model value', output: '', p: '', path: 'd fill stroke stroke-linecap stroke-linejoin stroke-width', picture: '', pre: '', rect: 'fill height width x y', script: 'blocking defer src type', section: '',
+  select: 'name', source: 'data-look media sizes src srcset type', span: 'data-also', strong: '', summary: '', svg: 'focusable height preserveAspectRatio viewBox width xmlns', table: '', tbody: '', td: '', text: 'text-anchor x y', th: 'scope', thead: '', time: 'datetime', title: '', tr: '',
   track: 'default kind label src srclang', ul: '', video: 'controls height muted playsinline poster preload width',
 }).map(([k, v]) => [k, new Set([...EVERYWHERE, ...v.split(' ').filter(Boolean)])]));
 const TAG = /^<([a-zA-Z][a-zA-Z0-9]*)((?: [a-zA-Z][a-zA-Z-]*(?:="[^"<>]*")?)*) ?\/?>/, plain = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');

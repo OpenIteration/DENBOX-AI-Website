@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { steps } from '../tools/gate.mjs';
-import { engines } from './engines.mjs';
+import { QUIET, engines } from './engines.mjs';
 
 const folder = new URL('../.github/workflows/', import.meta.url);
 const files = readdirSync(folder).map((f) => [f, readFileSync(new URL(f, folder), 'utf8')]);
@@ -34,7 +34,7 @@ test('every browser of the checks is installed first, and a mistyped name stops 
   assert.ok(asked.length); for (const n of asked) assert.ok(installed.includes(n === 'edge' ? 'msedge' : n), n);
   const stand = { chromium: 'C', webkit: 'W', firefox: 'F' };
   assert.deepEqual(engines(stand, {}, {}).map((e) => e.slice(0, 2)), [['chromium', 'C'], ['webkit', 'W']]);
-  assert.deepEqual(engines(stand, {}, { ENGINES: 'firefox,edge' }), [['firefox', 'F', {}], ['edge', 'C', { channel: 'msedge' }]]);
+  assert.deepEqual(engines(stand, {}, { ENGINES: 'firefox,edge' }), [['firefox', 'F', {}], ['edge', 'C', { args: QUIET, channel: 'msedge' }]]);
   assert.deepEqual(engines(stand, {}, { ONLY: 'webkit' }), [['webkit', 'W', {}]]);
   for (const env of [{ ENGINES: 'firefx' }, { ONLY: 'safari' }, { ENGINES: 'firefox', ONLY: 'webkit' }]) assert.throws(() => engines(stand, {}, env), /unknown browser|no browser left/);
 });

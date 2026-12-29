@@ -1,64 +1,41 @@
 ---
 title: A short tour with examples
 description: Worked examples with an invented project: ask about a file, trace an answer to its page, keep a project together, approve an action.
-claims: local-chat free-memory attachments knowledge projects chats computer-use browse coding-agent alone tools
+claims: local-chat free-memory make-something scene attachments knowledge projects chats computer-use browse coding-agent alone tools
 toc: yes
 ---
 # A short tour
 
-::lead Three steps to begin with, then more examples. The people, projects and documents in them are made up. The words in bold are the ones you see in the app.
+::lead A question, the answer, and the sentence it rests on. More examples follow. The people, projects and documents in them are made up. The words in bold are the ones you see in the app.
+
+## A question and its answer
+
+::trace
+
+Choose [1] in the answer to jump to the sentence it comes from, and the sentence to jump back.
 
 ::mac-note
 
+## Three steps to begin with
+
 :::guide
-[Choose a model](#choose-a-model) | The app looks at your Mac and picks a model that fits.
 [Find a passage in your documents](#find-a-passage-in-your-documents) | The answer names the file and the page, so you can check it yourself.
+[Choose a model](#choose-a-model) | The app looks at your Mac and picks a model that fits.
 [Approve an action on your Mac](#approve-an-action-on-your-mac) | The app asks before it presses or types. You can say no.
 :::
 
-## Choose a model
+## Find a passage in your documents
 
 ::pose 1
 
-The app can’t answer without a model, so this comes first. It looks at your Mac, picks one that fits, and downloads it with your first message. The line above the message box says so before you send. You can also choose another one. [How it works](page:start#just-write)
-
-Every answer also needs free memory: about 4 GB with the smallest recommended model, more with a larger one. [How much is enough](page:fit)
-
-Most examples on this page work with any model on your Mac. Some need one that can also read pictures.
-
-| You want to | Model you need |
-| --- | --- |
-| Chat, or ask about a text, PDF or Office file | Any model on your Mac |
-| Get answers from your documents, with the page | Any model on your Mac. The app refuses cloud models here |
-| Ask about a picture | A model on your Mac that reads text and pictures |
-| Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |
-| Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any, see below |
-| Let DENBOX do a task alone | A model that the app runs itself on your Mac and that passed the app’s test for tools |
-
-Under **Preferences**, then **Models**, the app shows next to each model what it passed in a test on your Mac: text, pictures, data and tools. A small model makes more mistakes than a large one.
-
-**Don’t expect tasks in other Mac apps or on the web from the recommended models.** The app starts such a task only with a model that passed a test for them. Qwen3-VL 4B failed our test for such tasks in all 25 rounds, and the other two are not known to pass it. The test uses made-up windows and web pages. Most of the time the model wrote about the step instead of doing it.
-
-[Compare the models](page:models#compare-models)
-
-::steps 1
-
-## Find a passage in your documents
-
-::pose 2
-
-Osric has the project brief as a PDF with four pages. He remembers 12 March, but somebody told him that the deadline has changed.
+This is how the answer above comes about. Osric has the project brief as a PDF with four pages. He remembers 12 March, but somebody told him that the deadline has changed.
 
 1. He opens **Preferences**, then **Knowledge**, presses **Add files…** and chooses `brief.pdf`. The app makes a copy for itself. The original isn’t changed.
 2. In the chat he switches on **Knowledge** below the message box and asks his question.
 3. The answer carries a number after each statement. Under it, **Sources** lists the file and the page.
 4. He opens the file at that page and reads the sentence himself.
 
-::trace
-
 ::screenshot answer
-
-Choose [1] in the answer above to jump to the sentence it comes from, and the sentence to jump back.
 
 **Why the page matters.** Page 1 of the same file still says: “The deadline is Friday 12 March 2027.” Only page 3 says that it moved. If an answer names page 1 here, you see at once that it is out of date.
 
@@ -70,6 +47,18 @@ Choose [1] in the answer above to jump to the sentence it comes from, and the se
 
 ::claims knowledge
 
+::steps 1
+
+## Choose a model
+
+::pose 2
+
+The app can’t answer without a model, so this comes first. It looks at your Mac, picks one that fits, and downloads it with your first message. The line above the message box says so before you send. You can also choose another one. [How it works](page:start#just-write)
+
+Every answer also needs free memory: about 4 GB with the smallest recommended model, more with a larger one. [How much is enough](page:fit)
+
+[Compare the models](page:models#compare-models), or see [which model each task needs](page:models#which-model-each-task-needs).
+
 ::steps 2
 
 ## Approve an action on your Mac
@@ -78,7 +67,7 @@ Choose [1] in the answer above to jump to the sentence it comes from, and the se
 
 Mirela wants a note about the crane in the team’s planner, an app on her Mac. She lets DENBOX AI type it.
 
-The example shows what the app asks and when. It doesn’t show what a model can do: none of those the app recommends is known to manage such a task. [Why](#choose-a-model)
+The example shows what the app asks and when. None of the models it recommends is known to manage such a task. [What we tried](page:models#which-model-each-task-needs)
 
 1. Below the message box she opens the menu **Let the agent work in Mac apps or on the web** and chooses **Task in Mac apps**. This counts for one message only. A normal message never starts such a task.
 2. She writes: “Put a note in Quay Planner: the crane comes on 9 February, the quay is closed to cars until noon.”
@@ -113,6 +102,8 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 ::claims computer-use browse
 
 ::steps 3
+
+[Next: try the 3D example](#try-the-3d-example), or read on.
 
 ## Ask about a file
 
@@ -181,6 +172,36 @@ It does not use your Mac apps, does not sign in, send or buy, and does not overw
 
 ::claims alone
 
+## Make an invitation, a budget and slides
+
+This is new. From a brief and a cost table DENBOX makes an invitation, a budget and slides that share the same facts. It works for one kind of project: a gathering with a price per person.
+
+1. Mirela presses **Attach** and chooses the brief and the cost table for the opening evening. She writes what she wants and presses **Make something**.
+2. What DENBOX can’t find in the files, it asks for in a form.
+3. She presses a marked value and sees where it comes from.
+4. Eight more people come. She opens **Values**, changes the number of guests and presses **Review changes**. Now she sees what would change in each document. She unticks what should stay as it is and presses **Apply**.
+5. With **What if** she tries another price beside the first one. Under **History** she keeps a checkpoint and can go back to it.
+6. She saves each document: the invitation as Word, PDF or web page, the budget as Excel or PDF, the slides as PowerPoint or PDF. The files hold neither her source files nor their names.
+
+Cost tables are read from `.csv` and `.tsv` files. An Excel cost sheet is read as plain text and usually ends in a form that you fill in. Check the amounts before you send anything.
+
+[Try the idea with a made-up supper](page:moonrise), or read [what a project keeps](page:privacy#projects-and-3d-scenes).
+
+::claims make-something
+
+## Open a 3D scene
+
+This is new too. A chat can hold 3D scenes that you turn, change and export.
+
+1. On the page of a new chat Osric presses **Open 3D workspace**. It opens with a desk lamp, and the list for a new scene has more examples.
+2. He drags to look around, selects a part and changes its finish, place or size. Undo and **History** are there.
+3. He can also describe a change in words. A model on his Mac suggests edits, and he decides which to keep. The suggestions of a small model can be wrong. Cloud models are not used for this.
+4. He exports a picture, a GLB model, a series of frames, or the whole scene.
+
+You can bring in GLB, PLY, XYZ, PNG and JPG files. The quality **High quality** traces light in ordinary graphics programs, not with ray tracing hardware, so a busy or slower Mac needs longer. If your Mac can’t draw in 3D in the app, a simple picture is shown, and everything can still be edited.
+
+::claims scene
+
 ## Add tools and plugins
 
 A plugin is a folder with instructions, ready-made prompts and connections to other tools. The app doesn’t download any. You add a folder you already have.
@@ -195,3 +216,15 @@ If a tool changes after you allowed it, the app refuses it until you have looked
 If a tool was sent something and gave no answer, the report says that it is not known whether it was done. The next call to that tool asks you again, also if you had allowed it for the rest of the task.
 
 ::claims tools
+
+## Try the 3D example
+
+A small 3D scene with a lamp, an invitation and a budget. The Mac app has a larger 3D workspace. This is a sample of it. [How it works](page:scene)
+
+::lamp
+
+Another example is [Moonrise](page:moonrise): change one fact and review what follows.
+
+## Go on from here
+
+::actions [Get DENBOX AI](page:downloads) | [See if your Mac can run it](page:fit)

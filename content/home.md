@@ -3,21 +3,19 @@ title: DENBOX AI: private AI on your Mac
 description: DENBOX AI is an app for Macs with Apple silicon. The AI model runs on your Mac, so your chats and documents stay there.
 claims: local-chat first-message requirements unsigned open-source alone windows-preview windows-unsigned
 ---
-:::scene awake
+::::opening
 # Private AI that runs on your Mac
 
 ::lead Chat with an AI model, ask questions about your own documents and get help with everyday work. The model runs on your Mac, so your chats and files stay there.
 
 ::actions [Get DENBOX AI](page:downloads) | [Check your Mac first](page:compatibility)
 
+::lamp first
+
 ::ready
 
 ::fine For Windows 11 there is an early preview. It is not signed, was tested on no real PC and does much less. [About the Windows preview](page:downloads#dl-windows)
-
-?mascot ::fine This is {name}, the DENBOX robot. You can [chat with him in the app](page:tour#chat-with-a-companion) too.
-?mascot
-?mascot ::stills
-:::
+::::
 
 :::glance
 Runs on: Macs with Apple silicon, macOS 14 or later. Not on iPhone, iPad or Android
@@ -25,10 +23,20 @@ Windows: [Early preview](page:downloads#dl-windows) for Windows 11. Not signed, 
 Internet: Needed to download the app and a model, not for chatting
 Your data: Stays in a folder on your Mac
 State: Developer preview on the Mac, early preview on Windows
-Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v0.18.1/LICENSE)
+Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/LICENSE)
 :::
 
+## One fact changes. Three documents follow.
+
+**A made-up example of what the Mac app can do.** Eight more people come to a made-up supper on the roof. The invitation, the budget and the slide take the new number, and what is still true stays as it was. [Skip the story](#three-things-you-can-do)
+
+::story
+
+[Try the Moonrise example](page:moonrise), where you review each change before it counts. Or read [more about the 3D example](page:scene).
+
 ## Three things you can do
+
+This is in the preview for Mac that you can download today.
 
 :::tasks
 ### Choose a model that fits
@@ -52,6 +60,28 @@ The app can press buttons in other apps for you. It asks before it presses or ty
 
 ::film
 
+:::scene awake
+## Ask in your own words
+
+Write as you would to a person. The answer comes from a model on your Mac. It can be wrong, so check what matters to you.
+
+[Your first message, step by step](page:start)
+
+?mascot ::fine This is {name}, the DENBOX robot. You can [chat with him in the app](page:tour#chat-with-a-companion) too.
+?mascot
+?mascot ::stills
+:::
+
+## Where the project stands
+
+DENBOX AI is a developer preview. The features above and below are in the Mac version you can download today, unless they are marked as planned. The 3D example and the Moonrise example on this website are samples, not the app itself.
+
+::states
+
+:::more What works, and where its limits are
+::claims make-something scene alone attachments coding-agent backup gguf plan-signed
+:::
+
 :::scene folded
 ## What stays private
 
@@ -61,14 +91,6 @@ Cloud models exist as an option. They are off until you turn them on. Then the a
 
 [Read what goes online, and when](page:privacy)
 :::
-
-## Where the project stands
-
-DENBOX AI is a developer preview. The features above and below are in the Mac version you can download today, unless they are marked as planned.
-
-::states
-
-::claims alone attachments coding-agent backup gguf plan-signed
 
 ## Before you download
 

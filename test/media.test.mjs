@@ -17,6 +17,8 @@ const build = (media, mediaContent) => Object.fromEntries(Object.entries(buildSi
 const judge = (files, media) => judgeSite({ files, site: given.site, claims: given.claims, approved: given.approved, windows: given.windows, media }).join('\n');
 const empty = build(EMPTY, {}), full = build(made.media, made.mediaContent);
 
+/** A page without the 3D example, which has its own script and controls. */
+const bare = (html) => html.replace(/<section class="lamp"[^]*?<\/section>/, '').replace(/<script[^>]*lamp\.mjs"[^>]*><\/script>/, '');
 test('empty places leave nothing: no element, no words, no script, no permission', () => {
   for (const [f, text] of Object.entries(empty).filter(([n]) => n.endsWith('.html'))) assert.doesNotMatch(text, /<(?:video|audio|canvas|track)|class="(?:film|shot|play)|media-src|connect-src|film\.mjs|Turn sound on|assets\/media/, f);
   assert.equal(judge(empty, EMPTY), ''); assert.ok(!Object.keys(empty).some((n) => n.startsWith('assets/media/') || n === 'assets/film.mjs'));
@@ -25,7 +27,7 @@ test('today’s list holds nothing made up', () => { assert.ok(!given.media.made
 test('filled places change only their own pages, and only what they need', () => {
   const changed = Object.keys(empty).filter((n) => empty[n] !== full[n]).sort(); assert.deepEqual(changed, ['index.html', 'privacy/website/index.html', 'tour/index.html']);
   assert.ok(full['index.html'].includes(`script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; ${mascot ? "connect-src 'self'; " : ''}base-uri`), 'only with the mascot may the home page load a model'); if (mascot) assert.match(full['tour/index.html'], /script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri/); assert.doesNotMatch(full['tour/index.html'], /media-src/);
-  const still = build({ ...made.media, figure: null }, made.mediaContent); assert.doesNotMatch(still['tour/index.html'], /script-src|connect-src|<script|<input|<button type="button" class="button button-quiet waiting/);
+  const still = build({ ...made.media, figure: null }, made.mediaContent); assert.doesNotMatch(bare(still['tour/index.html']), /connect-src|<script|<input|<button type="button" class="button button-quiet waiting/);
   assert.equal(judge(full, made.media), ''); assert.match(judge(full, EMPTY), /not on the list/); assert.match(full['privacy/website/index.html'], mascot ? /They come from this website too/ : /has a film\. It comes from this website too/);
 });
 test('silent at first, never by itself, always with captions and text', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
@@ -46,10 +48,10 @@ test('an entry is complete or refused', () => {
 });
 test('the living mascot: unseen and silent until his script comes, with both buttons, and nothing of him named for the first view', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
   const home = full['index.html'], [drawing] = /<canvas class="alive"[^>]*>/.exec(home) ?? [''], [words] = /<p class="says"[^>]*>/.exec(home) ?? [''], swap = (a, b) => { assert.ok(a && home.includes(a), a); return judge({ ...full, 'index.html': home.replace(a, b) }, made.media); };
-  assert.match(drawing, / data-model="[^"]*\/assets\/media\/figure\.glb" data-sounds="[^"]*\/assets\/media\/unfold\.m4a" aria-hidden="true" hidden>$/); assert.match(home, /id="alive" hidden>Pause<\/button><button[^>]*id="talk" hidden>Stop talking<\/button><button[^>]*id="sounds" hidden>Sounds on<\/button>/); assert.match(home, /<script[^>]*\/alive\.mjs"/); assert.doesNotMatch(home, /living\.mjs|denbo\.mjs|lines\.mjs|sounds\.mjs/);
+  assert.match(drawing, / data-model="[^"]*\/assets\/media\/figure\.glb" data-sounds="[^"]*\/assets\/media\/unfold\.m4a" aria-hidden="true" hidden>$/); assert.match(home, /id="alive" hidden>Wake Denbo<\/button><button[^>]*id="unfold"[^>]*>Watch Denbo unfold<\/button><button[^>]*id="talk" hidden>Stop talking<\/button><button[^>]*id="sounds" hidden>Sounds on<\/button>/); assert.match(home, /<script[^>]*\/alive\.mjs"/); assert.doesNotMatch(home, /living\.mjs|denbo\.mjs|lines\.mjs|sounds\.mjs/);
   for (const [a, b] of [[drawing, drawing.replace(' hidden>', '>')], [drawing, drawing.replace(' aria-hidden="true"', '')], [words, words.replace(' hidden>', '>')], [words, words.replace(' aria-hidden="true"', '')], ['id="talk"', 'id="other"'], [drawing, `${drawing}</canvas>${drawing}`]]) assert.match(swap(a, b), /the living mascot must wait unseen/, b);
   const without = build({ ...made.media, alive: null }, made.mediaContent); assert.doesNotMatch(without['index.html'], /class="alive"|class="says"|id="talk"|connect-src/); assert.ok(!Object.keys(without).some((n) => /alive|living|denbo|lines/.test(n)));
-  assert.match(full['privacy/website/index.html'], /Denbo moves and says short sentences/); assert.doesNotMatch(without['privacy/website/index.html'], /says short sentences/);
+  assert.match(full['privacy/website/index.html'], /Denbo on the home page/); assert.doesNotMatch(without['privacy/website/index.html'], /Denbo on the home page/);
 });
 test('the living mascot: his script may load his model and his other script, and nothing else', { skip: !given.site.mascot.shown && 'without the mascot' }, () => {
   const own = full['assets/alive.mjs'], put = (name, text) => judge({ ...full, [name]: text }, made.media); assert.match(own, /import\('\.\/living\.mjs'\)/);

@@ -34,12 +34,7 @@ Measured from the style sheet itself. Text needs 4.5 to 1, rings and edges need 
 
 System fonts only, so nothing is downloaded: San Francisco on a Mac, Segoe on Windows.
 
-| Role | Size | Example |
-| --- | --- | --- |
-| Lead | 19 to 23 px | The model runs on your Mac. |
-| Body | 17 px | The answer names the file and the page. |
-| Small | 14 px | Checked on one Mac. |
-| Code | 90% of the text | `5d4976c2 46616541` |
+::style type
 
 ## Focus
 
@@ -49,4 +44,16 @@ A ring of 2 px with a gap of 2 px, always outside the control.
 
 ## Space and corners
 
-Steps of 4, 8, 12, 16, 24, 32, 48, 72 and 112 px. Corners of 9 px on controls and 13 px on boxes.
+::style space
+
+Corners of 9 px on controls and 13 px on boxes.
+
+## Movement
+
+An answer to a press takes 140 ms, a move from one place to another 280 ms. Nothing moves by itself, and with Reduce Motion nothing moves at all.
+
+## The coloured edge
+
+Taken from the glass rim of the lamp. It marks the picture on the first screen, the download and a value that changed. It is never the ground of a text.
+
+::style edge

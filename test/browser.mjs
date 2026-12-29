@@ -125,6 +125,44 @@ for (const [engine, type, launch] of engines(playwright)) {
     }
     await context.close();
   }
+  { // The example "Moonrise", by keyboard only, on a desktop and by touch on a phone: review, apply, calculation, undo, the $15 branch and the sample budget
+    for (const [how, options] of [['keyboard', { viewport: { width: 1440, height: 900 } }], ['touch', { viewport: { width: 390, height: 844 }, hasTouch: true }], ['reduced motion', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }]]) {
+      const { page, context, errors } = await open({ ...options, acceptDownloads: true }, 'moonrise/', 'moonrise'), at = `${engine} ${how}: Moonrise`;
+      const use = async (s) => { if (how === 'touch') await page.tap(s); else { await page.focus(s); await page.keyboard.press('Enter'); } };
+      const figures = () => page.$$eval('.moon-budget button', (a) => a.map((e) => e.textContent).join(' '));
+      const asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => { if (!r.url().startsWith('blob:')) asked.push(r.url()); });
+      is(await figures() === '$288 $202 $86 9', `${at}: the plan for 16 guests`, await figures());
+      await use('#moon-do-try'); is(await page.inputValue('[name=guests]') === '24' && await page.isVisible('#moon-review') && /Nothing is applied yet/.test(await page.textContent('#moonrise [role="status"]')), `${at}: one press shows what would change`); await use('#moon-do-cancel');
+      await page.fill('[name=guests]', '24'); if (how === 'touch') await page.tap('#moon-do-review'); else await page.press('[name=guests]', 'Enter');
+      is(await page.innerText('#moon-review h3') === 'Review 3 changes: 16 to 24 guests' && await figures() === '$288 $202 $86 9', `${at}: a review changes nothing yet`, await page.innerText('#moon-review h3'));
+      await use('#moon-do-apply'); is(await figures() === '$432 $258 $174 9', `${at}: applied`, await figures());
+      await use('#moon-figure-surplus'); const why = await page.innerText('#moon-why');
+      is(/\$432 revenue − \$258 cost = \$174/.test(why) && /The brief says 16/.test(why) && /16 guests at \$18 each/.test(why) && /Roof rental,event,90/.test(why), `${at}: calculation and evidence`, why);
+      await use('#moon-do-close'); is(!(await page.isVisible('#moon-why')) && await page.evaluate(() => document.activeElement.id === 'moon-figure-surplus'), `${at}: closing gives the focus back`);
+      await use('#moon-do-branch'); is(await page.innerText('#moon-low-surplus') === '$102' && await page.innerText('#moon-low-tickets') === '12' && await figures() === '$432 $258 $174 9', `${at}: the branch leaves the plan alone`);
+      await page.evaluate(axe); const found = await page.evaluate(async (tags) => (await window.axe.run(document, { runOnly: tags })).violations.map((v) => `${v.id} ${v.nodes[0].target}`), TAGS); is(!found.length, `${engine} ${how}: accessibility of Moonrise with all parts shown`, found.join());
+      is(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: no sideways scrolling with all parts shown`);
+      const [file] = await Promise.all([page.waitForEvent('download'), use('#moon-do-download')]), text = readFileSync(await file.path(), 'utf8');
+      is(file.suggestedFilename() === 'moonrise-sample-budget-24-guests.csv' && /Projected surplus,174\.00/.test(text), `${at}: the sample budget`, text);
+      is(await page.innerText('#moon-old-surplus') === 'was $86' && !(await page.isVisible('#moon-old-tickets')), `${at}: the old figure stays beside a changed one only`);
+      await use('#moon-do-undo'); is(await figures() === '$288 $202 $86 9', `${at}: undone`, await figures()); await use('#moon-do-redo'); is(await figures() === '$432 $258 $174 9', `${at}: redone`);
+      await page.fill('[name=guests]', '2.5'); await use('#moon-do-review'); is(await page.getAttribute('[name=guests]', 'aria-invalid') === 'true' && await figures() === '$432 $258 $174 9', `${at}: a wrong number is named and changes nothing`);
+      is(how !== 'reduced motion' || await page.evaluate(() => !document.getAnimations().length), `${at}: nothing moves`);
+      const type = async (text) => { await page.fill('[name=guests]', ''); await page.locator('[name=guests]').pressSequentially(text); await use('#moon-do-review'); };
+      await type('1000'); is(await page.inputValue('[name=guests]') === '1000' && await page.getAttribute('[name=guests]', 'aria-invalid') === 'true' && !(await page.isVisible('#moon-review')), `${at}: 1000 is not cut to 100`, await page.inputValue('[name=guests]'));
+      await type(' 500 '); is(/to 500 guests$/.test(await page.innerText('#moon-review h3')), `${at}: spaces do not cut 500 to 50`, await page.innerText('#moon-review h3'));
+      await type('1'); const asks = await page.innerText('#moon-review h3'); await use('#moon-do-apply');
+      const applied = await page.textContent('#moonrise [role="status"]'); await use('#moon-figure-total');
+      const one = [asks, applied, await page.innerText('.moon-guests'), await page.innerText('#moon-why')];
+      await type('1'); one.push(await page.textContent('#moonrise [role="status"]')); await use('#moon-do-download'); one.push(await page.textContent('#moonrise [role="status"]'));
+      is(one.every((words) => /\b1 guest\b/.test(words)) && !/\b1 guests\b/.test(one.join(' ')), `${at}: one guest is one guest`, one.join(' | '));
+      is(!asked.length && !errors.length, `${at}: nothing is asked from any server`, `${asked} ${errors}`);
+      await context.close();
+    }
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 }, javaScriptEnabled: false }), page = await context.newPage(); await page.goto(`${base}moonrise/`);
+    const words = await page.innerText('main'); is(!(await page.isVisible('#moonrise')) && /an example, not the app/.test(words) && /need JavaScript/.test(words) && /\$174/.test(words) && /16 guests at \$18 each/.test(words) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${engine}: Moonrise explains itself without scripts`);
+    await context.close();
+  }
   { // The list of models: filters by keyboard, empty result, reset, help. Nothing leaves the page while filtering
     const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'models/#compare-models', 'models');
     const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab', at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim());
@@ -132,10 +170,12 @@ for (const [engine, type, launch] of engines(playwright)) {
     const total = (await names()).length; is(await count() === `${total} of ${total} models`, `${engine}: all models at first`, await count());
     let requests = 0; page.on('request', () => requests++);
     await page.focus('#model-filter input'); const order = ['search'];
-    for (let i = 0; i < 4; i++) { await page.keyboard.press(tab); order.push(await at()); }
-    is(order.join() === 'search,use,format,size,state', `${engine}: order of the filters`, order.join());
+    for (let i = 0; i < 5; i++) { await page.keyboard.press(tab); order.push(await at()); }
+    is(order.join() === 'search,memory,use,format,size,state', `${engine}: order of the filters`, order.join());
     // Typing in a select chooses the entry that starts with these letters, on the keyboard only.
     const choose = async (name, letters) => { await page.focus(`#model-filter [name=${name}]`); if (engine === 'webkit') await page.selectOption(`#model-filter [name=${name}]`, { label: letters }); else await page.keyboard.type(letters); };
+    await page.selectOption('#model-filter [name=memory]', '8'); const small = await names(); is(small.length > 0 && small.length < total && small.some((n) => /1\.7B/.test(n)) && !small.some((n) => /70B/.test(n)), `${engine}: the memory of the Mac leaves the models that the app offers there`, small.join()); await page.selectOption('#model-filter [name=memory]', '');
+    await page.selectOption('#model-filter [name=use]', 'only'); is((await names()).length < total, `${engine}: text only leaves some out`, (await names()).join()); await page.selectOption('#model-filter [name=use]', '');
     await choose('format', 'MLX'); await choose('size', '2 to 10 GB'); const two = await names();
     is(two.length === 4 && two.every((n) => /MLX/.test(n)), `${engine}: two filters together`, two.join());
     await choose('state', 'Tested'); is((await names()).join() === 'Qwen3-VL 4B MLX, 4-bit', `${engine}: three filters together`, (await names()).join());
@@ -155,15 +195,16 @@ for (const [engine, type, launch] of engines(playwright)) {
     const at = () => page.evaluate(() => document.activeElement?.name || document.activeElement?.textContent.trim()), cell = (id) => text(`#part-${id} td`), asked = []; await page.waitForLoadState('networkidle'); page.on('request', (r) => asked.push(r.url()));
     is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await cell('total') === '2.0 to 3.6 GB', `${engine}: first result: the smallest model fits a Mac with 16 GB`, await text('.verdict'));
     await page.fill('[name=memory]', '8'); is(await text('.verdict') === 'Tight' && /3\.6 GB of free memory.*only 4\.4 GB/.test(await text('.reason')) && /does offer the model on this Mac\. That doesn’t mean that you get answers: it gives none while less than about 3\.6 GB is free\. With 8 GB or less, don’t count on them\./.test(await text('.notes')) && /No model in our list/.test(await text('#change h2')) && !(await page.isVisible('#change button')), `${engine}: with 8 GB nothing is promised`, await text('.verdict')); await page.fill('[name=memory]', '36'); is(await text('.verdict') === 'Fits', `${engine}: 36 GB fits`, await text('.verdict'));
-    await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 5; i++) { await press(tab); order.push(await at()); }
-    is(order.join() === 'memory,ceiling,model,bits,context,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
+    await page.focus('[name=memory]'); const order = ['memory']; for (let i = 0; i < 3; i++) { await press(tab); order.push(await at()); }
+    is(order.join() === 'memory,usual,model,Get DENBOX AI', `${engine}: order in the calculator, and the result leads to the download`, order.join());
     await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('48 GB'); is(await text('.verdict') === 'Fits' && /80% of 48 GB/.test(await cell('limit')), `${engine}: the unit may be typed too`, await text('.verdict')); await press('ControlOrMeta+a'); await page.keyboard.type('48 cats'); is(await text('.verdict') === 'Not readable', `${engine}: but not something else`); await press('ControlOrMeta+a'); await page.keyboard.type('36');
     // Typing the first letters in the closed list chooses a model in both browsers. After a second a new word begins.
     const pick = async (word) => { await page.focus('[name=model]'); await page.waitForTimeout(1200); await page.keyboard.type(word); };
     await pick('Llama'); is(await page.inputValue('[name=model]') === 'llama-3.3-70b-4bit' && await text('.verdict') === 'Doesn’t fit', `${engine}: a model chosen by typing`, await page.inputValue('[name=model]'));
     await page.focus('[name=memory]'); await press('ControlOrMeta+a'); await page.keyboard.type('52'); is(await text('.verdict') === 'Tight', `${engine}: 52 GB is tight`, await text('.verdict'));
     is(/3-bit/.test(await text('#change h2')) && /What it costs: answers get less precise/.test(await text('#change p')), `${engine}: a tight fit offers one change with its price`, await text('#change'));
-    await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && await at() === 'bits' && await page.inputValue('[name=bits]:checked') === '3', `${engine}: the change makes it fit, and the focus is on the field that changed`, await at());
+    await page.focus('#change button'); await press('Enter'); is(await text('.verdict') === 'Fits' && !(await page.isVisible('#change')) && /^Fine-tune .*3-bit/.test(await at()) && await page.inputValue('[name=bits]:checked') === '3', `${engine}: the change makes it fit, and the focus is on the line that names the new value`, await at());
+    await press('Enter'); is(await page.isVisible('[name=bits]:checked'), `${engine}: Return shows the settings behind it`); await page.focus('[name=bits]:checked');
     await press('ArrowRight'); await page.focus('[name=memory]');
     await press('ControlOrMeta+a'); await page.keyboard.type('72'); const before = [await cell('conversation'), await cell('total'), await cell('weights')];
     await page.focus('[name=context]'); await press('ArrowRight', 'ArrowRight'); const after = [await cell('conversation'), await cell('total'), await cell('weights')];
@@ -186,7 +227,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   }
   { // The optional limit for GPU memory: empty is not zero, and only the lower number counts
     const { page, context, errors } = await open({ viewport: { width: 1440, height: 900 } }, 'fit/', 'fit'), text = (s) => page.innerText(`#calculator ${s}`);
-    const limit = async (value) => { await page.fill('[name=ceiling]', value); return { verdict: await text('.verdict'), reason: await text('.reason'), hint: await text('#hint-ceiling'), row: await text('#part-limit td'), notes: await text('.notes'), change: await page.isVisible('#change') ? await text('#change') : '' }; };
+    await page.click('.tune summary'); const limit = async (value) => { await page.fill('[name=ceiling]', value); return { verdict: await text('.verdict'), reason: await text('.reason'), hint: await text('#hint-ceiling'), row: await text('#part-limit td'), notes: await text('.notes'), change: await page.isVisible('#change') ? await text('#change') : '' }; };
     await page.fill('[name=memory]', '48'); await page.selectOption('[name=model]', 'qwen3-30b-a3b-4bit');
     let r = await limit('');
     is(r.verdict === 'Fits' && /80% of 48 GB/.test(r.row) && /Leave it empty.*80% of your memory/.test(r.hint) && !/PerfLimiter/.test(r.notes), `${engine}: without a limit the page counts 80%, and says so`, JSON.stringify(r));
@@ -232,7 +273,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   // The guide of the tour: list, Back, Next, keyboard and direct link show the same pose and caption, with and without scripts and motion
   for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } }]) {
     const { page, context, errors } = await open({ viewport: { width: 1280, height: 900 }, ...more }, 'tour/'), name = `${engine}: tour ${JSON.stringify(more)}`;
-    const places = ['choose-a-model', 'find-a-passage-in-your-documents', 'approve-an-action-on-your-mac'], pose = (i) => page.locator(`#${places[i]} + .pose`);
+    const places = ['find-a-passage-in-your-documents', 'choose-a-model', 'approve-an-action-on-your-mac'], pose = (i) => page.locator(`#${places[i]} + .pose`);
     const shows = async (i, how) => {
       await page.waitForURL(`**/tour/#${places[i]}`); await page.waitForTimeout(50); const h = await page.locator(`#${places[i]}`).boundingBox(), p = await pose(i).boundingBox(), height = page.viewportSize().height;
       is(h.y >= 0 && p.y + p.height <= height && (await pose(i).innerText()).startsWith(`${i + 1} of 3`), `${name}, ${how}: chapter ${i + 1} with its pose and caption is in view`, `${h.y} ${p.y}`);
@@ -297,7 +338,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   if (!site.mascot.shown) for (const more of [{}, { javaScriptEnabled: false }, { reducedMotion: 'reduce' }]) for (const [width, height] of [[375, 812], [1440, 900]]) { // Without him: a drawing of a page beside the text, the same for everyone
     const { page, context, errors } = await open({ viewport: { width, height }, ...more }, ''), at = `${engine} ${width} ${JSON.stringify(more)}, without the mascot`, box = async (s) => page.locator(s).boundingBox();
     const [text, sheet, scene] = [await box('.scene-awake .scene-text'), await box('.sheet'), await box('.scene-awake')]; is(sheet.width > 120 && sheet.y >= scene.y && sheet.y + sheet.height <= scene.y + scene.height + 1 && (width < 768 ? sheet.y >= text.y + text.height - 1 : sheet.x >= text.x + text.width), `${at}: the drawing stands in its place and covers no text`, JSON.stringify([text, sheet]));
-    is(!(await page.locator('main button, canvas, main img').count()) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: no button without a use`, errors.join()); await context.close();
+    is(!(await page.evaluate(() => [...document.querySelectorAll('main button, canvas, main img')].filter((e) => !e.closest('.lamp')).length)) && await page.isVisible('text=Get DENBOX AI') && !errors.length, `${at}: no button without a use`, errors.join()); await context.close();
   }
   if (site.mascot.shown) { // With Reduce Motion, and when the file does not come
     const { page, context } = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }, '');
@@ -328,7 +369,7 @@ for (const [engine, type, launch] of engines(playwright)) {
   { // A first visit without JavaScript: home, compatibility, download
     const { page, context } = await open({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }, '');
     await page.click('text=Check your Mac first'); is(page.url() === base + 'compatibility/', `${engine}: home leads to compatibility`);
-    await page.click('main a[href$="fit/"]'); is(page.url() === base + 'fit/' && !(await page.isVisible('#calculator')) && (await page.innerText('main')).includes('needs JavaScript') && /Mac with 16.GB/.test(await page.innerText('.cases')), `${engine}: compatibility leads to the usual cases, which answer without scripts`);
+    await page.click('main a[href$="fit/"]'); is(page.url() === base + 'fit/' && !(await page.isVisible('#calculator')) && (await page.innerText('main')).includes('needs JavaScript') && /16.GB\+/.test(await page.innerText('.cases')), `${engine}: compatibility leads to the usual cases, which answer without scripts`);
     await page.click('.menu-button'); await page.click('header a[href$="models/"]'); is(page.url() === base + 'models/', `${engine}: the phone menu leads to the models`);
     is(await page.locator('.model').count() === await page.locator('.model:visible').count() && !(await page.locator('#model-filter').isVisible()), `${engine}: without scripts all models are there and no filter`);
     is(!(await page.locator('#main-menu').isVisible()), `${engine}: the phone menu is closed at first`);
@@ -337,8 +378,8 @@ for (const [engine, type, launch] of engines(playwright)) {
     const button = await page.locator('.box-main .button').count();
     if (button) is(await y('.box-main .warning') < await y('.box-main .button'), `${engine}: the warning stands before the download button`);
     const windows = page.locator('section[aria-labelledby="dl-windows"]'), said = await windows.innerText();
-    is(['It is not signed. Windows warns before running it.', 'Smart App Control blocks it.', 'on no real PC'].every((s) => said.includes(s)) && await windows.locator('.button').count() === 2 && await y('section[aria-labelledby="dl-windows"] .warning') < await y('section[aria-labelledby="dl-windows"] .button'), `${engine}: the box for Windows has its warnings before its two files`);
-    is(await y('.box-main .button') < await y('#dl-windows') && !/\.dmg|for Mac\b/.test(said) && (await windows.locator('.button').allInnerTexts()).every((t) => / for Windows /.test(t)), `${engine}: the files for Mac and Windows are apart and say what they are for`);
+    is(['It is not signed. Windows warns before running it.', 'Smart App Control blocks it.', 'on no real PC'].every((s) => said.includes(s)) && await windows.locator('a[href*="/releases/download/"]').count() === 2 && await y('section[aria-labelledby="dl-windows"] .warning') < await y('section[aria-labelledby="dl-windows"] .button'), `${engine}: the box for Windows has its warnings before its two files`);
+    is(await y('.box-main .button') < await y('#dl-windows') && !/\.dmg|for Mac\b/.test(said) && (await windows.locator('a[href*="/releases/download/"]').allInnerTexts()).every((t) => / for Windows /.test(t)), `${engine}: the files for Mac and Windows are apart and say what they are for`);
     await page.reload(); is(await page.locator('h1').innerText() === 'Downloads', `${engine}: a nested page can be reloaded`);
     await context.close();
   }
