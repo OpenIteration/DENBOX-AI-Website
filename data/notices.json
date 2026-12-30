@@ -1,6 +1,22 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.21.0": [
+      { "title": "What is new", "changes": [
+        { "text": "Local API: programs that know the forms of OpenAI, Anthropic or Ollama can ask the models on this Mac. It is off until you press Start, and each program needs a key.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "It is off until you press Start, it listens on this Mac only, and each program needs a key that you make and can take back." }] },
+        { "text": "denbox, a command for the terminal: find, download, test and delete models, ask one or talk with it. It asks before it downloads or deletes.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "It asks before it downloads or deletes." }] },
+        { "text": "Claude Code can work with a model of this Mac for one run. It has to be installed already, and none of its settings is changed.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "It counts for one run and changes none of its settings. Claude Code has to be installed already." }] },
+        { "text": "Presets: a model with your instructions and settings under a name of its own. In the terminal and the API; the app does not show them yet.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "In the terminal and the API; the app does not show them yet." }] },
+        { "text": "A list of runs: which model answered when, and how it ended. It never holds a word of a question or an answer.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "It never holds a word of a question or an answer" }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "A key lets a program use your models and your Mac’s power. Take it back when you no longer need it.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "**A key lets a program use your models and your Mac's power.** Give each program its own, and take it back when you no longer need it." }] },
+        { "text": "Claude Code can change files and run commands under its own rules. DENBOX AI does not see or limit that.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "Claude Code can change files and run commands under its own rules; DENBOX AI does not see or limit that." }] },
+        { "text": "The new parts were tested by programs. Nobody has yet used them by hand from start to end.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "Nobody has yet used the new parts by hand from start to end" }] },
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "Do you come from 0.18.1 or older? Then read what to know before you update to 0.19.0 as well. It stands below.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "From 0.18.1 or older: read also \"If you update\" in the notes of 0.19.0" }] }
+      ] }
+    ],
     "v0.20.0": [
       { "title": "What is new", "changes": [
         { "text": "Team: one model works as Planner, Researcher, Writer and Reviewer, one after the other. You see the plan before it starts. The app itself checks quotes and recalculates sums.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "One model on this Mac works as Planner, Researcher, Writer and Reviewer, one after the other. You see the plan and its limits before it starts, and you can stop it at any time." }] },
@@ -202,20 +218,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.20.0", "text": "Update now: 0.20.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
+  "fix": { "by": "v0.21.0", "text": "Update now: 0.21.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
   "replaced": {
-    "v0.17.1": { "by": "v0.20.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
-    "v0.17.0": { "by": "v0.20.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.20.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.20.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.21.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.21.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.21.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.21.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.20.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.21.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.20.0/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.21.0/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.20.0",
+      "by": "v0.21.0",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -223,7 +239,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.20.0",
+      "by": "v0.21.0",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

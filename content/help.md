@@ -189,6 +189,16 @@ Press **Open 3D workspace** on the page of a new chat, or look in the options of
 - **The picture is grainy or slow?** **High quality** needs longer on a busy or slower Mac. Choose **Auto** or **Lightweight**.
 - **A suggestion is wrong?** A small model can miss what you meant. Nothing changes until you choose it.
 
+### Can other programs use my models?
+
+::also api server local host port key openai anthropic ollama claude code editor terminal command line cli denbox
+
+Yes, if you start that. Open **Preferences**, then **Local API**. Make a key for the program, press **Start**, and enter the address and the key in the program. It has to know the way of asking of OpenAI, Anthropic or Ollama.
+
+It is off until you start it, and it works on this Mac only. A key lets a program use your models. Take it back when you no longer need it. [What such a program gets](page:privacy#other-programs-and-the-terminal)
+
+There is also a command for the terminal, `denbox`. [How to set it up](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/docs/CLI.md)
+
 ### It can’t press anything in another app
 
 ::also permission permissions missing accessibility screen recording computer control click type allow denied agent
@@ -283,9 +293,9 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.18.1?** 0.20.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+**You have 0.18.1?** 0.21.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
 
-**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.20.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.21.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 
