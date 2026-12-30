@@ -73,7 +73,7 @@ DENBOX AI is a developer preview. The features above and below are in the Mac ve
 ::states
 
 :::more What works, and where its limits are
-::claims make-something scene alone attachments coding-agent backup gguf plan-signed
+::claims team model-lab make-something scene alone attachments coding-agent backup gguf plan-signed
 :::
 
 ## What stays private

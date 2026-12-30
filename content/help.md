@@ -259,7 +259,7 @@ The app doesn’t update itself. Look at [Downloads](page:downloads) for a newer
 
 **Do you use PerfLimiter’s AI Assistant?** Open DENBOX AI once after replacing it. PerfLimiter finds it only then.
 
-**Do you want to go back to an older version?** It leaves the projects of “Make something” out of the backups it makes. So make your backup with the new version first.
+**Do you want to go back to an older version?** It leaves the projects of “Make something” out of the backups it makes. So make your backup with the new version first. Did you train a version in Model Lab? Choose a normal model in **Preferences**, then **Models**, before you go back. An older version of the app can’t use what you trained.
 
 Documents that you added to Knowledge or to a legal case before 0.18.1 are not read again, and adding the same file again changes nothing. To have them read as this version reads them, remove them and add them again. Removing a document from a case also deletes the saved results of that case, and the document gets a new number when you add it again. An assistant that was limited to a Knowledge document has to be given it again. Saved case analyses are not made again by themselves.
 
@@ -283,9 +283,9 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.18.1?** 0.19.1 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+**You have 0.18.1?** 0.20.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
 
-**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.19.1 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.20.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 

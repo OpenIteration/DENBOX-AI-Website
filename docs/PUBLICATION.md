@@ -23,6 +23,7 @@ Add a line for each one. The rollback target is the commit that was live before.
 | 29 December 2026 | `554c16a` | The home page is one 3D world (pull request 19) | 52464394921 | `b299e13` |
 | 29 December 2026 | `f652def` | Sound on the home page is on by default (pull request 21) | 52473537130 | `554c16a` |
 | 29 December 2026 | `f78c2d7` | Denbo wakes up on the home page and walks about (pull request 22) | 52480206460 | `f652def` |
+| 29 December 2026 | `c668968` | Website for 0.19.1 (pull request 23) | 52675388676 | `f78c2d7` |
 
 Going back from `e300427` to `a9865fe` takes the download off the website: that version doesn’t know 0.17.1. Before all of these, `0f428f9` (pull request 11, run 51523295032) was live. It is the version that says the downloads are paused and offers none.
 
