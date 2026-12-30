@@ -2,9 +2,9 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.19.0",
-    "commit": "729c8338a1bdd32ae15833d214b6cec90986be24",
-    "checked": "2026-12-28"
+    "tag": "v0.19.1",
+    "commit": "8b9def5a1f98244fc2b5bf0f9f290fc938cf8780",
+    "checked": "2026-12-29"
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
@@ -151,11 +151,11 @@
       "text": "Make an invitation, a budget and slides from your files that share the same facts. Change one fact, and you see what would change in each document before you apply it.",
       "limit": "One kind of project only: a gathering with a price per person. Tested by programs, with one small model and four made-up briefs. Nobody has used it for a day’s work yet, and the saved files were not opened in Office, Keynote or LibreOffice.",
       "evidence": [
-        { "file": "docs/RELEASE-0.19.0.md", "says": "DENBOX makes an invitation, a budget and slides that share the same facts." },
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Change a fact once. You see what would change in each document, and choose what to apply." },
+        { "file": "README.md", "says": "Make an invitation, a budget and slides from your files that share the same facts" },
+        { "file": "docs/CHANGELOG.md", "says": "A fact is changed once, and you see beforehand what would change and choose what to apply." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "One kind of project only: a gathering with a price per person." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "It was tried with one real model only, a small one of 4 billion parameters, on four made-up briefs." },
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Nobody has yet used the new parts for a day's work. Saved files were not opened in Office, Keynote or LibreOffice." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "The exported files were read by test libraries only, not opened in Office, Keynote, LibreOffice or a browser. The window itself was not tried" },
         { "file": "tests/test_linked.py" },
         { "file": "tests/test_linked_export.py" }
       ]
@@ -165,9 +165,9 @@
       "text": "Open a 3D scene in a chat, turn it, change it and export it. A model on your Mac can suggest changes, and you decide which to keep.",
       "limit": "Tested by programs on one Mac. Nobody has used it for a day’s work yet, with VoiceOver or on other Macs. A small model’s suggestions can be wrong. A legal case and a temporary chat can’t hold a scene.",
       "evidence": [
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Choose **Open 3D workspace** on the page of a new chat, beside **Project**, or in the options of the chat." },
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Describe a change in words, and a model that DENBOX runs on this Mac suggests edits. You decide which to keep. Cloud models are not used for this." },
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Export a picture, a GLB model, a series of frames, or the whole scene." },
+        { "file": "docs/CHANGELOG.md", "says": "**3D workspace**, on the page of a new chat." },
+        { "file": "docs/CHANGELOG.md", "says": "A model that runs on this Mac can suggest changes, and you decide which to keep; cloud models are not used for this." },
+        { "file": "docs/CHANGELOG.md", "says": "pictures, GLB models, frames and whole scenes exported." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "Nobody has yet used it for a day's work, with VoiceOver, or on other Macs." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "Suggestions from a small model can be wrong or miss what you meant. Nothing changes until you choose it." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A legal case and a temporary chat cannot hold a scene." },
@@ -394,7 +394,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.19.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
+        { "file": "docs/RELEASE-0.19.1.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -413,7 +413,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.19.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
+        { "file": "docs/RELEASE-0.19.1.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -421,8 +421,8 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.19.0.md", "says": "DENBOX AI does not look for new versions by itself" },
-        { "file": "docs/RELEASE-0.19.0.md", "says": "Replacing the app does not touch your data" }
+        { "file": "docs/RELEASE-0.19.1.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.19.1.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
