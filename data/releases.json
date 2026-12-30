@@ -1,8 +1,86 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI",
-  "verifiedAt": "2026-12-28T23:46:38.716Z",
+  "verifiedAt": "2026-12-30T03:40:51.696Z",
   "releases": [
+    {
+      "tag_name": "v0.19.1",
+      "name": "DENBOX AI v0.19.1 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-30T03:30:57.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.19.1",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 4989,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/BUILD_VERIFICATION.md",
+          "digest": "sha256:f80e525e5d20599ba6607a47bf6e46a46523952851c86a1cc70e7b43e129ca1e"
+        },
+        {
+          "name": "DENBOX-AI-v0.19.1-macOS-arm64-Developer-Preview.dmg",
+          "size": 254713856,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/DENBOX-AI-v0.19.1-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:03cc15c2f71a669b7f515fca1aef4f05a6045b9101953968436d97c2618989b0"
+        },
+        {
+          "name": "DENBOX-AI-v0.19.1-SBOM.cdx.json",
+          "size": 370140,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/DENBOX-AI-v0.19.1-SBOM.cdx.json",
+          "digest": "sha256:fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535"
+        },
+        {
+          "name": "libiconv-1.18.tar.gz",
+          "size": 5822590,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/libiconv-1.18.tar.gz",
+          "digest": "sha256:3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+        },
+        {
+          "name": "lxml-6.2.1.tar.gz",
+          "size": 4483231,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/lxml-6.2.1.tar.gz",
+          "digest": "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 5018,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/RELEASE_NOTES.md",
+          "digest": "sha256:377989d787fd6b3efd255dc6fcc04d1bff53ce24ea494e6156882a4e4399d046"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/SHA256SUMS.txt",
+          "digest": "sha256:ac5a9cef68ebb1419b8ac8fa213ca4dca676502d51e2c2a3692a9150f50beff3"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 8888,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.19.1/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:24664482c11cda9f15336c0de6f62ad33efed230aa4c08237b92ab4f439116c4"
+        }
+      ],
+      "notes": {
+        "changes": "",
+        "limits": "- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.19.1/docs/KNOWN_ISSUES.md\n\n**How it was tested:** by programs, on one Mac and on the computers of GitHub. A real small model answered 50 questions over the real link, for a pretend Mac. Nobody has yet used the link by hand from start to end. A download or a search at Hugging Face through the link, and a useful answer from a GGUF model, were not tried."
+      },
+      "commit": "8b9def5a1f98244fc2b5bf0f9f290fc938cf8780",
+      "checksums": {
+        "DENBOX-AI-v0.19.1-macOS-arm64-Developer-Preview.dmg": "03cc15c2f71a669b7f515fca1aef4f05a6045b9101953968436d97c2618989b0",
+        "DENBOX-AI-v0.19.1-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
+        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
+        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      },
+      "servedSize": 254713856
+    },
     {
       "tag_name": "v0.19.0",
       "name": "DENBOX AI v0.19.0 — Developer Preview (Unsigned / Not Notarized)",
@@ -71,15 +149,7 @@
       "notes": {
         "changes": "",
         "limits": "- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- \"Export chats\" does not hold projects.\n- A removed source stays in the history of a project until the project or its chat is deleted.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.19.0/docs/KNOWN_ISSUES.md\n\n**How it was tested:** by programs, on one Mac and on the computers of GitHub: in pages without a window, in Chrome, and with test libraries that read the saved files. Nobody has yet used the new parts for a day's work. Saved files were not opened in Office, Keynote or LibreOffice."
-      },
-      "commit": "729c8338a1bdd32ae15833d214b6cec90986be24",
-      "checksums": {
-        "DENBOX-AI-v0.19.0-macOS-arm64-Developer-Preview.dmg": "b19d599aeed96bec839c468915d3a0eba762db470980a315d514d388e2297117",
-        "DENBOX-AI-v0.19.0-SBOM.cdx.json": "fe492cd6f6eec7c985272d74961185a4359eb2418a396627896f59113e439535",
-        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
-        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
-      },
-      "servedSize": 254664704
+      }
     },
     {
       "tag_name": "v0.18.1",
