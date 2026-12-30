@@ -2,9 +2,9 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.20.0",
+    "tag": "v0.21.0",
     "commit": "b1675e882dfc974b1f42c12e0211a173f64b96cc",
-    "checked": "2026-12-29"
+    "checked": "2026-12-30"
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
@@ -160,6 +160,27 @@
         { "file": "tests/test_linked_export.py" }
       ]
     },
+    "local-api": {
+      "state": "preview",
+      "text": "Let other programs on your Mac use your models, in the forms of OpenAI, Anthropic and Ollama. It is off until you start it, works on this Mac only, and each program needs a key.",
+      "limit": "Requests are answered one after the other. Tried by programs on one Mac, with one real small model.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.21.0.md", "says": "It is off until you press Start, it listens on this Mac only, and each program needs a key that you make and can take back." },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "Programs that know the forms of OpenAI, Anthropic or Ollama can ask the models on this Mac." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "requests are answered one after the other" },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "all with one real small model (Qwen3-VL 4B)" }
+      ]
+    },
+    "terminal": {
+      "state": "preview",
+      "text": "Use your models in the terminal with the command denbox: find, download, test and delete them, ask one, or talk with it.",
+      "limit": "You set the command up yourself with one line. Nobody has used it by hand from start to end yet.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.21.0.md", "says": "Find, download, test and delete models, ask one a question, talk with it, and start or stop the local API." },
+        { "file": "docs/CLI.md", "says": "To call it `denbox`, link it into a folder of your `PATH`" },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "Nobody has yet used the new parts by hand from start to end" }
+      ]
+    },
     "team": {
       "state": "preview",
       "text": "Let one model work as a small team: Planner, Researcher, Writer and Reviewer, one after the other. You see the plan first, and the app itself checks quotes and recalculates sums.",
@@ -167,7 +188,7 @@
       "evidence": [
         { "file": "docs/CHANGELOG.md", "says": "One model works as Planner, Researcher, Writer and Reviewer, one after the other. You see the plan and its limits first." },
         { "file": "docs/CHANGELOG.md", "says": "The program checks quotes and recalculates sums" },
-        { "file": "docs/RELEASE-0.20.0.md", "says": "The reviewer in a team is the same model as the writer. Its yes is no proof." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "The reviewer is the same model as the writer, so its yes is no proof." },
         { "file": "docs/KNOWN_ISSUES.md", "says": "Tried by programs, not yet by hand from start to end. Team was tried with one real small model" }
       ]
     },
@@ -176,10 +197,10 @@
       "text": "Collect examples that you add yourself, train a small addition to a text model on your Mac, test it, and go back with one press.",
       "limit": "The model that comes by itself cannot be trained: only text models on the built-in MLX engine can. Training was tried only with very small models made for the test. Whether it makes a real model better is not known.",
       "evidence": [
-        { "file": "docs/RELEASE-0.20.0.md", "says": "Collect examples that you add yourself, train a small addition (a LoRA adapter) for a text model, test it against the model before, use it, and go back with one press." },
-        { "file": "docs/RELEASE-0.20.0.md", "says": "**The model that comes by itself cannot be trained**, because it also reads pictures." },
-        { "file": "docs/RELEASE-0.20.0.md", "says": "Training needs a text model on the built-in MLX engine" },
-        { "file": "docs/RELEASE-0.20.0.md", "says": "Training was really done, but only with very small models made for the test: whether it makes a real model better is not known." }
+        { "file": "docs/CHANGELOG.md", "says": "examples that only you add, training of a LoRA adapter for text models on the built-in MLX engine (qwen3, qwen2, llama), a test against the model before, and one press back." },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "The model that comes by itself reads pictures and cannot be trained" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "a text model on the built-in MLX engine is needed" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "Training was really done only with very small models made for the test. Whether it makes the answers of a real model better is not known." }
       ]
     },
     "scene": {
@@ -416,7 +437,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.20.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -435,7 +456,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.20.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -443,8 +464,8 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.20.0.md", "says": "DENBOX AI does not look for new versions by itself" },
-        { "file": "docs/RELEASE-0.20.0.md", "says": "Replacing the app does not touch your data" }
+        { "file": "docs/RELEASE-0.21.0.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.21.0.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
