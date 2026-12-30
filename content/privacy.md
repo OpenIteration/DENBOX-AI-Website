@@ -1,7 +1,7 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: windows-data make-something scene local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: windows-data model-lab make-something scene local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
@@ -32,6 +32,12 @@ A project of “Make something” keeps its own copy of the text of the files yo
 A 3D scene keeps its earlier states and the files you added to it, until you delete the scene or its chat. If you describe a change in words, a model on your Mac gets your words and a description of the scene, without the files in it. The request is not kept, and cloud models are not used for this. If you export the whole scene, the files you added go along, without the history and the chat.
 
 A backup holds both, and it is not encrypted. “Export chats” leaves projects out.
+
+## Model Lab
+
+Examples and trained versions are kept in the same folder on your Mac. Only you put examples in. Nothing is trained or uploaded by itself. Temporary chats, legal cases, and chats with files or documents are refused. If you delete a set, its examples and their copies go. A version that was trained with them keeps what it learned until you delete it too.
+
+They are not in a backup. To keep a set, open it and choose **Save as a file…**. If you remove your chats and settings from this Mac, Model Lab goes with them.
 
 ## What goes online, and when
 

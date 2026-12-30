@@ -1,6 +1,23 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.20.0": [
+      { "title": "What is new", "changes": [
+        { "text": "Team: one model works as Planner, Researcher, Writer and Reviewer, one after the other. You see the plan before it starts. The app itself checks quotes and recalculates sums.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "One model on this Mac works as Planner, Researcher, Writer and Reviewer, one after the other. You see the plan and its limits before it starts, and you can stop it at any time." }] },
+        { "text": "Compute, the chip symbol beside Send: choose how long the conversation and the answer may be, and more for GGUF models. “Auto” is as before.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "Choose how long the conversation and the answer may be, and for GGUF models how many threads and layers on the graphics chip. It counts for one answer, one chat or one model. \"Auto\" is as before." }] },
+        { "text": "Model Lab: train a small addition to a text model from examples that you add yourself, test it, and go back with one press. Nothing is collected, trained or uploaded by itself.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "Nothing is collected, trained or uploaded by itself." }] },
+        { "text": "“Improve this answer”, “How this answer was made” and a searchable list of what DENBOX AI can do.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "**Improve this answer** and **How this answer was made**, in the menu \"…\" below an answer, and a searchable list of what DENBOX AI can do." }] },
+        { "text": "A new look with glass and light in the ivory and graphite themes. With Battery saver it is off, and with Reduce Motion it stands still.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "With Battery saver it is off, with Reduce Motion it stands still, and with reduced transparency everything is solid." }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "The model that comes by itself cannot be trained, because it also reads pictures. Training needs a text model.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "**The model that comes by itself cannot be trained**, because it also reads pictures." }] },
+        { "text": "A small model can call a right answer “a part”, and a proposal can follow an order that is hidden in a text. Read before you use it.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "A small model can call a right answer \"a part\", and a proposal can follow an order that is hidden in a text. Read before you use it." }] },
+        { "text": "Examples and trained versions are not in a backup.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "Examples and trained versions are not in a backup." }] },
+        { "text": "The new parts were tested by programs. Nobody has yet used them by hand from start to end.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "Nobody has yet used the new parts by hand from start to end" }] },
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "Do you come from 0.18.1 or older? Then read what to know before you update to 0.19.0 as well. It stands below.", "evidence": [{ "file": "docs/RELEASE-0.20.0.md", "says": "From 0.18.1 or older: read also \"If you update\" in the notes of 0.19.0" }] }
+      ] }
+    ],
     "v0.19.1": [
       { "title": "What is new", "changes": [
         { "text": "PerfLimiter’s AI Assistant can use the models of DENBOX AI, if you connect it. Otherwise it is 0.19.0.", "evidence": [{ "file": "docs/RELEASE-0.19.1.md", "says": "**New: PerfLimiter's AI Assistant can use the models of DENBOX AI, if you connect it.** Otherwise it is 0.19.0." }] },
@@ -185,20 +202,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.19.1", "text": "Update now: 0.19.1 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
+  "fix": { "by": "v0.20.0", "text": "Update now: 0.20.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
   "replaced": {
-    "v0.17.1": { "by": "v0.19.1", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
-    "v0.17.0": { "by": "v0.19.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.19.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.19.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.20.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.20.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.20.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.20.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.19.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.20.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.19.1/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.20.0/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.19.1",
+      "by": "v0.20.0",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -206,7 +223,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.19.1",
+      "by": "v0.20.0",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

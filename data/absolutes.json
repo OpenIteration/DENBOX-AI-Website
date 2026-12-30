@@ -1,7 +1,7 @@
 {
   "about": "Every sentence on the pages, and in data/claims.json, with a word like never, can't, only, always or every, and what it rests on: evidence (words in the source of the described version), claim (a statement of data/claims.json with its own evidence) or ground (see GROUNDS in tools/lib/absolutes.mjs). tools/check.mjs refuses a sentence that is missing here. tools/claims.mjs looks the evidence up in the source.",
   "sentences": [
-    {"file": "content/help.md", "text": "PerfLimiter finds it only then.", "evidence": [{"file": "docs/RELEASE-0.19.1.md", "says": "PerfLimiter finds it only then."}]},
+    {"file": "content/help.md", "text": "PerfLimiter finds it only then.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "PerfLimiter finds it only then."}]},
     {"file": "claim windows-new", "text": "Both were seen only in a window on GitHub’s Windows Server 2025, without a model and without a graphics card.", "evidence": [{ "in": "windows", "file": "docs/RELEASE-0.2.0.md", "says": "In the real window there, documents were made from two files and a budget was saved as an Excel file, and a 3D scene was opened, saved and opened again. No model took part in that, and that machine has no graphics card: **how fast 3D is on a PC is not known.**" }]},
     {"file": "content/home.md", "text": "None of the models it recommends is known to manage this yet.", "evidence": [{"file": "docs/MODEL_COMPATIBILITY.md", "says": "failed (25 of 25 rounds"}]},
     {"file": "content/home.md", "text": "Nobody else receives them, unless you choose a cloud model, connect another AI program, or ask for something on the web.", "evidence": [{"file": "docs/DATA_PATHS.md", "says": "There is no telemetry, no crash upload, no update check and no account of DENBOX."}]},
@@ -252,6 +252,12 @@
     {"file": "claim make-something", "text": "One kind of project only: a gathering with a price per person.", "evidence": [{"file": "docs/KNOWN_ISSUES.md", "says": "One kind of project only: a gathering with a price per person."}]},
     {"file": "claim make-something", "text": "Nobody has used it for a day’s work yet, and the saved files were not opened in Office, Keynote or LibreOffice.", "evidence": [{"file": "docs/RELEASE-0.19.0.md", "says": "Nobody has yet used the new parts for a day's work. Saved files were not opened in Office, Keynote or LibreOffice."}]},
     {"file": "claim scene", "text": "Nobody has used it for a day’s work yet, with VoiceOver or on other Macs.", "evidence": [{"file": "docs/KNOWN_ISSUES.md", "says": "Nobody has yet used it for a day's work, with VoiceOver, or on other Macs."}]},
-    {"file": "claim scene", "text": "A legal case and a temporary chat can’t hold a scene.", "evidence": [{"file": "docs/RELEASE-0.19.0.md", "says": "A legal case and a temporary chat cannot hold a scene."}]}
+    {"file": "claim scene", "text": "A legal case and a temporary chat can’t hold a scene.", "evidence": [{"file": "docs/RELEASE-0.19.0.md", "says": "A legal case and a temporary chat cannot hold a scene."}]},
+    {"file": "content/help.md", "text": "An older version of the app can’t use what you trained.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "an older version cannot use what Model Lab trained"}]},
+    {"file": "content/privacy.md", "text": "Only you put examples in.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "Collect examples that you add yourself"}]},
+    {"file": "content/privacy.md", "text": "Nothing is trained or uploaded by itself.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "Nothing is collected, trained or uploaded by itself."}]},
+    {"file": "claim team", "text": "Nobody has used it by hand from start to end yet.", "evidence": [{"file": "docs/KNOWN_ISSUES.md", "says": "Tried by programs, not yet by hand from start to end."}]},
+    {"file": "claim model-lab", "text": "The model that comes by itself cannot be trained: only text models on the built-in MLX engine can.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "**The model that comes by itself cannot be trained**, because it also reads pictures."}]},
+    {"file": "claim model-lab", "text": "Training was tried only with very small models made for the test.", "evidence": [{"file": "docs/RELEASE-0.20.0.md", "says": "only with very small models made for the test"}]}
   ]
 }
