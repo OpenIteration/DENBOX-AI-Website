@@ -2,6 +2,18 @@
   "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
     {
+      "tag": "v0.21.0",
+      "commit": "c992a2a391a6ebdfa61de5c7ac34a34120fd8d61",
+      "sha256": "2fdb1936529c9bf0deffef11831a47a8ea3afce916e3903202e2a17825d76df8",
+      "size": 255247360,
+      "signed": false,
+      "notarized": false,
+      "chip": "Apple silicon (M1 or later)",
+      "minimumMacOS": "14",
+      "testedOn": "This file: GitHub’s Mac with macOS 15.8.3 (Apple M1, virtual). Its program files also: M4 Max with 48 GB of memory, macOS 27",
+      "reviewed": "2026-12-30"
+    },
+    {
       "tag": "v0.20.0",
       "commit": "b1675e882dfc974b1f42c12e0211a173f64b96cc",
       "sha256": "15071bc7eba604895dd3509efc9c5a063ecfb90ea42aae3bde7152bc7ab7f601",
