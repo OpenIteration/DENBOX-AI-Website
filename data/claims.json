@@ -3,14 +3,14 @@
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
     "tag": "v0.22.0",
-    "commit": "e8d8ac4cd0b22c4207118cd0eec64cc60e3f00b0",
+    "commit": "497a7a3ff795c9688bdf4e18e5d96a788aabe11b",
     "checked": "2026-12-30"
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
-    "tag": "v0.2.0",
-    "commit": "4892f386dd37aba8424f300446f3f5c40871927b",
-    "checked": "2026-12-28"
+    "tag": "v0.3.0",
+    "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
+    "checked": "2026-12-31"
   },
   "states": {
     "available": "In the public download v{mac} for the Mac, described in its documentation and covered by a test or a recorded check. The download as a whole is a developer preview.",
@@ -698,7 +698,7 @@
         { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "so on a PC with about 12 GB of memory or more" },
         { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "It was not tried in the programs of Windows 11, or in large windows." },
         { "in": "windows", "file": "docs/COMPCONTROL.md", "says": "It typed three words into Notepad twice, and nothing was saved." },
-        { "in": "windows", "file": "tests/host/Desk.cs" }
+        { "in": "windows", "file": "tests/host/Desk.cs", "says": "calc.exe" }
       ]
     },
     "windows-lacks": {
