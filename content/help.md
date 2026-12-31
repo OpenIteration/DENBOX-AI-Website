@@ -197,6 +197,7 @@ Write it as a message, such as “How is the weather in San Mateo?”. DENBOX AI
 
 - **It answers without looking?** Write “look it up”. That means the question before.
 - **It finds no prices, shops or news?** It knows the weather, Wikipedia, Crossref and pages whose address you give it. You can add a search service in **Preferences**, then **Privacy**. [What goes where](page:privacy#what-goes-online-and-when)
+- **Nothing should be looked up?** Write “do not go online”. The app can miss an unusual way of saying it. The sure way is **Never** in **Preferences**, then **Privacy**.
 - **There is no connection?** It says so, and goes on when the connection is back.
 
 ### How do I use flight mode?
@@ -305,13 +306,15 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 ### I still have an older version
 
-::also 0.18.1 0.17.1 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
+::also 0.23.0 0.18.1 0.17.1 0.17.0 0.16.4 0.16.3 0.16.2 0.16.1 0.16.0 0.15 license licence gpl old outdated security problem vulnerability notice advisory update replace which version
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.18.1?** 0.23.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+**You have 0.23.0?** 0.23.1 corrects faults of privacy when a message is looked up on the web. Please [update](#how-do-i-update-the-app). Until then, open **Preferences**, then **Privacy**, and choose **Never** for looking things up. [What was wrong, and what can still be missed](page:versions#published-versions)
 
-**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.23.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.18.1?** 0.23.1 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.23.1 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 

@@ -1,6 +1,18 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\", \"testedOn\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
+    {
+      "tag": "v0.23.1",
+      "commit": "",
+      "sha256": "",
+      "size": null,
+      "signed": false,
+      "notarized": false,
+      "chip": "Apple silicon (M1 or later)",
+      "minimumMacOS": "14",
+      "testedOn": "",
+      "reviewed": ""
+    },
     {
       "tag": "v0.23.0",
       "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",

@@ -1,6 +1,25 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.23.1": [
+      { "title": "What is corrected", "changes": [
+        { "text": "These are faults of privacy in 0.23.0, when an ordinary message is looked up on the web. They matter most if you chose “Always” for looking things up. With “Ask first”, the default, you saw the words before the first search of a message.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "They matter most if Preferences → Privacy has **Always** for looking things up. With **Ask first**, the default, you saw the words before the first search of a message." }] },
+        { "text": "Words from a file in a chat could go into a web search without the question that is asked for private things. Now everything of yours in the whole chat counts, however long ago.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "words from a file in the same chat could go into a web search without the question that is asked for private things." }, { "file": "docs/RELEASE-0.23.1.md", "says": "Now everything of yours in the whole chat counts, however long ago" }, { "file": "SECURITY.md", "says": "Words from it could go out with a search without the question that is asked for private things" }] },
+        { "text": "An access key or a password in a message could go into a search. Now such a search is not made if the app recognizes the key or the password.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "A key or a password in a message could go into a search. Now a search with a known kind of key, a long random word, or something that you clearly call a password, a PIN, a key or a recovery phrase is not made" }, { "file": "SECURITY.md", "says": "you wrote or pasted one into a message that was looked up. It could go out with the search" }] },
+        { "text": "The app did not understand several ways of saying “Do not go online”. Now it knows more of them, and asks if a message may mean it.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "Several ways of saying this were not understood, in English and in German" }, { "file": "SECURITY.md", "says": "More wordings are understood now, and where a message may only speak of the internet, DENBOX AI asks before it looks." }, { "file": "docs/RELEASE-0.23.1.md", "says": "DENBOX asks before it looks, also with **Always**." }] }
+      ] },
+      { "title": "What can still be missed", "changes": [
+        { "text": "A password that nothing clearly calls one, a short random password, usual words, short dates, and a word that the model translated or wrote in another way.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "a password or a PIN that nothing clearly calls one, also in another language or an unusual wording, a short random password, usual words, short dates, and a word that the model translated, spelled or wrote in another way." }, { "file": "SECURITY.md", "says": "A password or a PIN that nothing clearly calls one, also in another language or an unusual wording, a short random password" }] },
+        { "text": "An unusual order to stay offline. In a check with 48 new sentences, 11 such orders were still missed, for example “No surfing, please”.", "evidence": [{ "file": "docs/KNOWN_ISSUES.md", "says": "In a check with 48 new sentences 11 such orders were still missed, for example “No surfing, please”." }] },
+        { "text": "The sure way is “Never”. Open Preferences, then Privacy, and choose it for looking things up.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "the sure way is **Never** in Preferences → Privacy" }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "Did you choose “Always”, with private things in such a chat? Then words from them may have reached the search service, Wikipedia or Crossref. What was sent can’t be called back. If an access key or a password was in such a message, make a new one where it came from.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "words from them may have reached the search service, Wikipedia or Crossref. What was sent cannot be called back. If an access key or a password was in such a message, make a new one where it came from." }] },
+        { "text": "With “Always”, the app now asks more often in some chats.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "With **Always**, DENBOX now asks at other moments, and in some chats more often" }] },
+        { "text": "The corrections were tested by programs on one Mac, with made-up chats, a made-up search and a played model.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "by programs on one Mac, with made-up chats, a made-up search and a played model." }] },
+        { "text": "Otherwise it is 0.23.0. Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.23.1.md", "says": "Otherwise it is 0.23.0. Your chats, files, models and settings stay as they are." }, { "file": "docs/RELEASE-0.23.1.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] }
+      ] }
+    ],
     "v0.23.0": [
       { "title": "What is new", "changes": [
         { "text": "The message box is the one place to begin. Ask for something current, a task in an app or a form, and DENBOX does it inside your message and asks first.", "evidence": [{ "file": "docs/RELEASE-0.23.0.md", "says": "It looks something up, watches a page, works in an app or fills in a form inside your message, and asks first." }] },
@@ -254,20 +273,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.23.0", "text": "Update now: 0.23.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
+  "fix": { "by": "v0.23.1", "text": "Update now: 0.23.1 corrects faults of privacy in 0.23.0. It also corrects faults of earlier versions and includes the security corrections of 0.18.1." },
   "replaced": {
-    "v0.17.1": { "by": "v0.23.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
-    "v0.17.0": { "by": "v0.23.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.23.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.23.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.23.1", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.23.1", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.23.1", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.23.1", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.23.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.23.1", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.23.0/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.23.1/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.23.0",
+      "by": "v0.23.1",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -275,7 +294,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.23.0",
+      "by": "v0.23.1",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

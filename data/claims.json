@@ -2,8 +2,8 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.23.0",
-    "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
+    "tag": "v0.23.1",
+    "commit": "1fac392637132702b77fa895afdc032dba587aa7",
     "checked": "2026-12-30"
   },
   "windows": {
@@ -165,11 +165,11 @@
       "text": "Ask for something current, such as “How is the weather in San Mateo?”. DENBOX asks whether it may look, and answers with its sources and the time. It can also watch a page for a while and tell you when something changes.",
       "limit": "The weather comes from Open-Meteo. For the rest it has Wikipedia, Crossref and addresses that you give it, unless you add a search service. These do not know shops, opening hours, prices and news. A small model can misunderstand a message or a page.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "\"How is the weather in San Mateo?\" gets real figures, from [Open-Meteo](https://open-meteo.com/)." },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "answers with numbered sources and the time" },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "looks again until then" },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "These do not know shops, opening hours, prices and news." },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "A small model can misunderstand a message or a page." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "\"How is the weather in San Mateo?\" gets real figures, from [Open-Meteo](https://open-meteo.com/)." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "answers with numbered sources and the time" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "looks again until then" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "These do not know shops, opening hours, prices and news." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "A small model can misunderstand a message or a page." },
         { "file": "tests/test_turn.py" }
       ]
     },
@@ -178,9 +178,9 @@
       "text": "DENBOX can fill in a form on a website for you. It drafts the answers in your message, with where each one comes from. The site sees nothing before you agree, and the form is sent once, after a last look.",
       "limit": "Passwords, cards and paying stay yours, and DENBOX cannot buy anything. It was tried with made-up forms only. No real form was sent.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "a draft in the message, with where each answer comes from. The site sees nothing before you agree, and it is sent once, after a last look. Passwords, cards and paying stay yours." },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "**DENBOX cannot buy anything.**" },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "No real form was sent and nothing was bought." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "a draft in the message, with where each answer comes from. The site sees nothing before you agree, and it is sent once, after a last look. Passwords, cards and paying stay yours." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "**DENBOX cannot buy anything.**" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "No real form was sent and nothing was bought." },
         { "file": "tests/test_webforms.py" }
       ]
     },
@@ -189,7 +189,7 @@
       "text": "Give one file a better name, and DENBOX names the others the same way, as copies. Your originals are only read.",
       "limit": "If your example fits more than one rule, it asks you one question. Scans without text are not read yet.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "Give one file a better name, and DENBOX names the others the same way, as copies." },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "Give one file a better name, and DENBOX names the others the same way, as copies." },
         { "file": "docs/DO_THE_REST.md", "says": "the files you chose are only read" },
         { "file": "docs/DO_THE_REST.md", "says": "If your example fits more than one rule, DENBOX shows the file that tells them apart" },
         { "file": "docs/DO_THE_REST.md", "says": "Scans without text are not read yet." },
@@ -201,8 +201,8 @@
       "text": "The Secure Folder keeps details for forms and receipts, encrypted. It is off until you switch it on, and opens with Touch ID or your password.",
       "limit": "Card numbers and codes never go in. Opening it with a finger was not tried yet.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "**Secure Folder** (Preferences → Privacy), off until you switch it on: details for forms and receipts, encrypted, opened with Touch ID or your password. Card numbers and codes never go in" },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "Touch ID was not tried by a finger" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "**Secure Folder** (Preferences → Privacy), off until you switch it on: details for forms and receipts, encrypted, opened with Touch ID or your password. Card numbers and codes never go in" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "Touch ID was not tried by a finger" },
         { "file": "tests/test_folder.py" }
       ]
     },
@@ -498,7 +498,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -517,7 +517,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -525,8 +525,8 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.23.0.md", "says": "DENBOX AI does not look for new versions by itself" },
-        { "file": "docs/RELEASE-0.23.0.md", "says": "Replacing the app does not touch your data" }
+        { "file": "docs/RELEASE-0.23.1.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.23.1.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
