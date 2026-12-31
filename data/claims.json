@@ -8,8 +8,8 @@
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
-    "tag": "v0.3.0",
-    "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
+    "tag": "v0.4.0",
+    "commit": "e65118697fc444056a8081f281893e6b116b6ed7",
     "checked": "2026-12-31"
   },
   "states": {
@@ -687,11 +687,11 @@
       "text": "There is an early preview for Windows, for PCs with Windows 11 and a 64 bit processor of Intel or AMD. It does much less than the Mac app.",
       "limit": "Tested only on GitHub’s Windows Server 2025, and on no real PC. It is not made for ARM processors.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "This is still an early preview for people who like to try things" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Windows 11, 64 bit. Not Windows 11 in S mode" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Intel or AMD, 64 bit. Not made for ARM (Snapdragon)" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "## What it cannot do yet" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "This is still an early preview for people who like to try things" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Windows 11, 64 bit. Not Windows 11 in S mode" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Intel or AMD, 64 bit. Not made for ARM (Snapdragon)" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "## What it cannot do yet" }
       ]
     },
     "windows-unsigned": {
@@ -699,8 +699,8 @@
       "text": "The files for Windows are not signed. Windows warns before running them.",
       "limit": "Smart App Control blocks them. On a PC where it is on, the app can’t run.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**It is not signed. Windows warns before running it.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Smart App Control blocks it.** With Smart App Control on, it cannot run on your PC." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It is not signed. Windows warns before running it.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Smart App Control blocks it.** With Smart App Control on, it cannot run on your PC." }
       ]
     },
     "windows-terms": {
@@ -708,8 +708,8 @@
       "text": "To install, use or pass on the Windows version, you have to accept terms for code of Microsoft inside it.",
       "limit": "The installer shows the terms first. The ZIP has them as a file.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "To install, use or pass on DENBOX AI you have to accept" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "The installer shows them first; the ZIP has them as `TERMS.txt`." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "To install, use or pass on DENBOX AI you have to accept" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "The installer shows them first; the ZIP has them as `TERMS.txt`." },
         { "in": "windows", "file": "installer/TERMS.txt", "says": "BY INSTALLING OR USING DENBOX AI, OR BY PASSING IT ON, YOU AGREE TO THESE TERMS." }
       ]
     },
@@ -718,8 +718,8 @@
       "text": "The Windows version also includes “Make something” and the 3D workspace of the Mac app.",
       "limit": "Both were seen only in a window on GitHub’s Windows Server 2025, without a model and without a graphics card. How fast 3D is on a PC is not known.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **3D workspace**: a scene with a time axis that belongs to its chat" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "In the real window there, documents were made from two files and a budget was saved as an Excel file, and a 3D scene was opened, saved and opened again. No model took part in that." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **3D workspace**: a scene with a time axis that belongs to its chat" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "In the real window there, documents were made from two files and a budget was saved as an Excel file, and a 3D scene was opened, saved and opened again. No model took part in that." }
       ]
     },
     "windows-does": {
@@ -727,24 +727,36 @@
       "text": "On Windows you can chat with one of three small AI models that run on your PC, add files to a message, and ask about your own documents.",
       "limit": "On Windows, nobody has seen a real model answer from your documents. All three models can be wrong and sound sure of themselves.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Chat with a small AI model that runs on your own PC." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "DENBOX AI takes the one of its three models that suits your PC and downloads it, 0.6 to 2.5 GB from huggingface.co" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Files in a message:** PDF, Word, Excel, PowerPoint, text, and the text in pictures." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Knowledge:** answers from your own documents, with file and page below them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "and a real model answering from Knowledge" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**All three can be wrong and sound sure of themselves**" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Chat with a small AI model that runs on your own PC." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "DENBOX AI takes the one of its three models that suits your PC and downloads it, 0.6 to 2.5 GB from huggingface.co" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Files in a message:** PDF, Word, Excel, PowerPoint, text, and the text in pictures." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Knowledge:** answers from your own documents, with file and page below them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "and a real model answering from Knowledge" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**All three can be wrong and sound sure of themselves**" }
       ]
     },
     "windows-control": {
       "state": "preview",
-      "text": "New on Windows: with Computer use, a model on your PC can work in one window of another program, after you agree to the steps.",
+      "text": "On Windows, write a small task for another program, and a model on your PC works in one window of it after you agree to the steps.",
       "limit": "It was tried only in the calculator and Notepad of GitHub’s Windows Server 2025. A model has to pass a test first, and as a rule only the largest one does, which needs a PC with about 12 GB of memory. It can still get a step wrong, so read the steps.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Computer use** (new): choose a window, write a small task, and press Start." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "so on a PC with about 12 GB of memory or more" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "It was not tried in the programs of Windows 11, or in large windows." },
-        { "in": "windows", "file": "docs/COMPCONTROL.md", "says": "It typed three words into Notepad twice, and nothing was saved." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **A task in another program:** write “Multiply 24 by 7 in Calculator”. The panel opens in your message" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "so on a PC with about 12 GB of memory or more" },
+        { "in": "windows", "file": "docs/COMPCONTROL.md", "says": "the calculator showed 168 and 12" },
         { "in": "windows", "file": "tests/host/Desk.cs", "says": "calc.exe" }
+      ]
+    },
+    "windows-agent": {
+      "state": "preview",
+      "text": "New on Windows: ask about the weather or a page you name, and it is looked up after your yes, with the source below. It can also fill in a form and make named copies of files.",
+      "limit": "On GitHub’s Windows Server 2025, a real model gave the real weather and read one real page. A page can take minutes. Forms were tried with made-up pages only. It cannot pay, and it knows no shops, prices or news without a search service of your own.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "DENBOX AI asks first, shows what goes out and to whom, and then answers with its sources and the time." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Better names for files** (new)" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It cannot pay.** Tried with made-up pages only." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "So no shops, prices, scores or news by itself." },
+        { "in": "windows", "file": "docs/CHAT_AGENT.md", "says": "asked first and gave the figures of Open-Meteo" },
+        { "in": "windows", "file": "docs/CHAT_AGENT.md", "says": "So a page can take minutes on a slow processor." }
       ]
     },
     "windows-lacks": {
@@ -752,12 +764,12 @@
       "text": "The Windows version has no legal cases, cloud models, voice, video, picture making, coding agent, plugins or scheduled tasks.",
       "limit": "The release page has the whole list.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Legal cases.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Cloud models.** Answers come from this PC only" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Voice**, recordings and videos." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Pictures:** neither understand nor make them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Code:** no workspace, no terminal, no coding agent." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Plugins** and other connections, browsing, scheduled tasks." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Legal cases.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Cloud models.** Answers come from this PC only" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Voice**, recordings and videos." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Pictures:** neither understand nor make them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Code:** no workspace, no terminal, no coding agent." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Plugins** and other connections, scheduled tasks." }
       ]
     },
     "windows-needs": {
@@ -765,11 +777,11 @@
       "text": "On Windows, 8 GB of memory should be enough for the two smaller models. The app and a model need 3 to 6 GB of free disk space.",
       "limit": "Nobody tried a PC with 8 GB. Two parts of Microsoft have to be there: WebView2 and the Visual C++ Redistributable. The app says so if one is missing.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "So 8 GB should be enough for the first two." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "We have not tried a PC with 8 GB" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "3 to 6 GB free: about 0.1 GB for the app" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Microsoft Edge WebView2, which most PCs have. If not, DENBOX AI says so" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "If it is missing or too old, DENBOX AI says so" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "So 8 GB should be enough for the first two." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "We have not tried a PC with 8 GB" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "3 to 6 GB free: about 0.1 GB for the app" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Microsoft Edge WebView2, which most PCs have. If not, DENBOX AI says so" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "If it is missing or too old, DENBOX AI says so" }
       ]
     },
     "windows-data": {
@@ -778,8 +790,8 @@
       "limit": "The chats are not encrypted. The window is drawn by Microsoft Edge WebView2, which can send diagnostic data to Microsoft. DENBOX AI can’t switch that off.",
       "evidence": [
         { "in": "windows", "file": "README.md", "says": "Your chats are kept on your PC, and the answers of the app's own model are made there." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Your chats are not encrypted. Whoever can use your Windows account can read them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "which can send diagnostic data to Microsoft. DENBOX AI cannot switch that off." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Your chats are not encrypted. Whoever can use your Windows account can read them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "which can send diagnostic data to Microsoft. DENBOX AI cannot switch that off." }
       ]
     },
     "windows-updates": {
@@ -787,8 +799,8 @@
       "text": "The Windows version does not look for new versions by itself. A new version goes over the old one, and your chats stay.",
       "limit": "An update on a real PC has not been seen yet.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "A new version goes over the old one. Your chats and the model stay. DENBOX AI does not look for new versions by itself." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Not tried on an ordinary PC" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "A new version goes over the old one. Your chats and the model stay. DENBOX AI does not look for new versions by itself." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Not tried on an ordinary PC" }
       ]
     }
   }
