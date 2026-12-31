@@ -21,13 +21,13 @@ Computer use, if you choose it | **Accessibility** and **Screen Recording** | Bo
 | --- | --- | --- |
 | Accessibility. Only for computer use, a preview | Pressing buttons and typing in other apps, during a task you started | The app can’t work in other apps |
 | Screen Recording. Only for computer use, a preview | Seeing the window of the one app it is working in | It works from the names of the buttons, without a picture |
-| Microphone and Speech Recognition, if you press **Dictate** for a task in an app | Writing down a task you speak, on your Mac | You can type |
+| Microphone and Speech Recognition, if you press **Speak** while DENBOX names your files | Writing down what you say about the names, on your Mac | You can type |
 | Keychain | Saving passwords for connections you add, the key of a search service, and the key of the Secure Folder | They can’t be saved |
 | Touch ID or your password | Opening the Secure Folder, if you switched it on | The folder stays closed |
 
 The first two are needed only for computer use. They are given to a small helper called **DENBOX Control**, not to the whole app. The microphone belongs to a helper called **DENBOX Microphone**.
 
-The current download has no speech engine for voice chat. **Dictate** uses the speech recognition of macOS on your Mac.
+The current download has no speech engine for voice chat. **Speak** uses the speech recognition of macOS on your Mac.
 
 ## What the app never asks for
 
