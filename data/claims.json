@@ -2,14 +2,14 @@
   "about": "Every product statement this website may make. A page can only show a statement that is listed here. tools/claims.mjs checks each 'says' text word for word against the tagged source of the app. Evidence with \"in\": \"windows\" stands in the source of the Windows app, at the tag and commit under \"windows\".",
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
-    "tag": "v0.22.0",
-    "commit": "497a7a3ff795c9688bdf4e18e5d96a788aabe11b",
+    "tag": "v0.23.0",
+    "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
     "checked": "2026-12-30"
   },
   "windows": {
     "repository": "OpenIteration/DENBOX-AI-for-Windows",
-    "tag": "v0.3.0",
-    "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
+    "tag": "v0.4.0",
+    "commit": "8c11ef879696c906c7f9fb9cf5078a4b05f5e179",
     "checked": "2026-12-31"
   },
   "states": {
@@ -160,14 +160,60 @@
         { "file": "tests/test_linked_export.py" }
       ]
     },
+    "look-up": {
+      "state": "preview",
+      "text": "Ask for something current, such as “How is the weather in San Mateo?”. DENBOX asks whether it may look, and answers with its sources and the time. It can also watch a page for a while and tell you when something changes.",
+      "limit": "The weather comes from Open-Meteo. For the rest it has Wikipedia, Crossref and addresses that you give it, unless you add a search service. These do not know shops, opening hours, prices and news. A small model can misunderstand a message or a page.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.23.0.md", "says": "\"How is the weather in San Mateo?\" gets real figures, from [Open-Meteo](https://open-meteo.com/)." },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "answers with numbered sources and the time" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "looks again until then" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "These do not know shops, opening hours, prices and news." },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "A small model can misunderstand a message or a page." },
+        { "file": "tests/test_turn.py" }
+      ]
+    },
+    "web-forms": {
+      "state": "preview",
+      "text": "DENBOX can fill in a form on a website for you. It drafts the answers in your message, with where each one comes from. The site sees nothing before you agree, and the form is sent once, after a last look.",
+      "limit": "Passwords, cards and paying stay yours, and DENBOX cannot buy anything. It was tried with made-up forms only. No real form was sent.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.23.0.md", "says": "a draft in the message, with where each answer comes from. The site sees nothing before you agree, and it is sent once, after a last look. Passwords, cards and paying stay yours." },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "**DENBOX cannot buy anything.**" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "No real form was sent and nothing was bought." },
+        { "file": "tests/test_webforms.py" }
+      ]
+    },
+    "do-the-rest": {
+      "state": "preview",
+      "text": "Give one file a better name, and DENBOX names the others the same way, as copies. Your originals are only read.",
+      "limit": "If your example fits more than one rule, it asks you one question. Scans without text are not read yet.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.23.0.md", "says": "Give one file a better name, and DENBOX names the others the same way, as copies." },
+        { "file": "docs/DO_THE_REST.md", "says": "the files you chose are only read" },
+        { "file": "docs/DO_THE_REST.md", "says": "If your example fits more than one rule, DENBOX shows the file that tells them apart" },
+        { "file": "docs/DO_THE_REST.md", "says": "Scans without text are not read yet." },
+        { "file": "tests/test_rest.py" }
+      ]
+    },
+    "secure-folder": {
+      "state": "preview",
+      "text": "The Secure Folder keeps details for forms and receipts, encrypted. It is off until you switch it on, and opens with Touch ID or your password.",
+      "limit": "Card numbers and codes never go in. Opening it with a finger was not tried yet.",
+      "evidence": [
+        { "file": "docs/RELEASE-0.23.0.md", "says": "**Secure Folder** (Preferences → Privacy), off until you switch it on: details for forms and receipts, encrypted, opened with Touch ID or your password. Card numbers and codes never go in" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "Touch ID was not tried by a finger" },
+        { "file": "tests/test_folder.py" }
+      ]
+    },
     "flight-mode": {
       "state": "preview",
       "text": "Flight mode keeps DENBOX AI off the internet with one switch. Chats with a model on your Mac and your files go on. It stays as you left it after a restart.",
       "limit": "It is a switch for DENBOX AI, not for your Mac: other apps, macOS and iCloud go online as before. It was tested with made-up servers on one Mac.",
       "evidence": [
-        { "file": "docs/RELEASE-0.22.0.md", "says": "The plane below the message box turns off every way in which DENBOX AI goes online. Chats with a model on this Mac, files, Knowledge and voice go on. It stays as you left it after a restart, also after a power cut." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "**Flight mode is a switch for DENBOX AI, not for your Mac.** Other apps, macOS and iCloud go online as before." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "Flight mode was tested against made-up servers on one Mac; no real network was switched off." },
+        { "file": "docs/FLIGHT.md", "says": "It stays as it is when the app or the Mac restarts, also after a power cut." },
+        { "file": "docs/FLIGHT.md", "says": "**It is a switch for DENBOX AI, not for this Mac.** Other apps, macOS, iCloud and the browser go online as before." },
+        { "file": "tests/test_flightways.py", "says": "servers on this Mac stand in for the internet, and nothing outside is contacted." },
         { "file": "flight.py" },
         { "file": "tests/test_flightways.py" }
       ]
@@ -265,13 +311,13 @@
     "computer-use": {
       "state": "preview",
       "text": "For a task you choose, the app can use buttons and text fields in other Mac apps. It asks before it presses or types, and you can pause or stop it.",
-      "limit": "You can allow showing, hiding, sorting and selecting in an app, and typing into empty fields, for the rest of a task. Tried on a made-up test app and a few Apple apps only. In the panel, you see a plan first, and one yes covers its plain steps. A button with a name the app does not know counts as plain there. None of the models the app recommends is known to manage longer tasks: Qwen3-VL 4B failed our test in all 25 rounds. In the panel it did the small tasks of our test. The common password apps, terminals, browsers and finance apps are blocked, and System Settings too, but the app does not know every such app. When you press Stop, a click that has already begun can still go out.",
+      "limit": "You can allow showing, hiding, sorting and selecting in an app, and typing into empty fields, for the rest of a task. Tried on a made-up test app and a few Apple apps only. For a small task written in the message box, you see a plan first, and one yes covers its plain steps. A button with a name the app does not know counts as plain there. None of the models the app recommends is known to manage longer tasks: Qwen3-VL 4B failed our test in all 25 rounds. It did the small tasks of our test for one window. The common password apps, terminals, browsers and finance apps are blocked, and System Settings too, but the app does not know every such app. When you press Stop, a click that has already begun can still go out.",
       "evidence": [
         { "file": "README.md", "says": "optional computer use that asks before steps that change something" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A click in the picture of a window that has already begun when you press the Stop button can still go out." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "You see the plan first. One yes covers the plain steps in it, once each, and the result is read from the window." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "A button with a name it does not know, such as \"Convert\", counts as a plain step." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "Computer use was tried with one real small model (Qwen3-VL 4B) in Calculator, TextEdit and a made-up app, not in large or crowded windows." },
+        { "file": "docs/COMPCONTROL.md", "says": "DENBOX reads the window and shows its steps. One yes covers the plain steps in that list, in their order and once each." },
+        { "file": "control.py", "says": "weigh(d['label'], d['kind'] == 'tick box', app=True) != 'grave'" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "It was tried in Calculator, TextEdit and a made-up app only." },
         { "file": "control.py", "says": "Allow showing, hiding, sorting and selecting in this app for the rest of this task" },
         { "file": "control.py", "says": "The owner approves each app before the agent reads or uses it" },
         { "file": "docs/COMPUTER_AGENT.md", "says": "On real sites and apps only a few safe paths were tried" },
@@ -452,7 +498,7 @@
       "text": "You need a Mac with Apple silicon (M1 or later) and macOS 14 or later.",
       "limit": "Tested only on an M4 Max with 48 GB of memory and macOS 27. An automatic check also started the published app on macOS 15 without a model, and asked its engine for GGUF models a few easy questions.",
       "evidence": [
-        { "file": "docs/RELEASE-0.22.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "You need a Mac with Apple silicon (M1 or later), macOS 14 or later" },
         { "file": "docs/INSTALL.md", "says": "Only an M4 Max with 48 GB on macOS 27 has been tested" },
         { "asset": "BUILD_VERIFICATION.md", "says": "on macOS 15." },
         { "asset": "BUILD_VERIFICATION.md", "says": "The engine for GGUF models in this image, with a real small model on the machine of this run" },
@@ -471,7 +517,7 @@
       "state": "available",
       "text": "The download has no Apple Developer ID signature and is not notarized. Apple has not checked it.",
       "evidence": [
-        { "file": "docs/RELEASE-0.22.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "**not notarized by Apple**: Apple has not checked it" },
         { "asset": "BUILD_VERIFICATION.md", "says": "| Developer ID signature | no | | Notarized and stapled | no |" }
       ]
     },
@@ -479,8 +525,8 @@
       "state": "available",
       "text": "The app does not update itself. To update, download a newer version and replace the app. Your data stays.",
       "evidence": [
-        { "file": "docs/RELEASE-0.22.0.md", "says": "DENBOX AI does not look for new versions by itself" },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "Replacing the app does not touch your data" }
+        { "file": "docs/RELEASE-0.23.0.md", "says": "DENBOX AI does not look for new versions by itself" },
+        { "file": "docs/RELEASE-0.23.0.md", "says": "Replacing the app does not touch your data" }
       ]
     },
     "no-media-engines": {
@@ -641,11 +687,11 @@
       "text": "There is an early preview for Windows, for PCs with Windows 11 and a 64 bit processor of Intel or AMD. It does much less than the Mac app.",
       "limit": "Tested only on GitHub’s Windows Server 2025, and on no real PC. It is not made for ARM processors.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "This is still an early preview for people who like to try things" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Windows 11, 64 bit. Not Windows 11 in S mode" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Intel or AMD, 64 bit. Not made for ARM (Snapdragon)" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "## What it cannot do yet" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "This is still an early preview for people who like to try things" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Windows 11, 64 bit. Not Windows 11 in S mode" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Intel or AMD, 64 bit. Not made for ARM (Snapdragon)" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It was tested only on GitHub's Windows Server 2025, and on no real PC.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "## What it cannot do yet" }
       ]
     },
     "windows-unsigned": {
@@ -653,8 +699,8 @@
       "text": "The files for Windows are not signed. Windows warns before running them.",
       "limit": "Smart App Control blocks them. On a PC where it is on, the app can’t run.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**It is not signed. Windows warns before running it.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Smart App Control blocks it.** With Smart App Control on, it cannot run on your PC." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It is not signed. Windows warns before running it.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Smart App Control blocks it.** With Smart App Control on, it cannot run on your PC." }
       ]
     },
     "windows-terms": {
@@ -662,8 +708,8 @@
       "text": "To install, use or pass on the Windows version, you have to accept terms for code of Microsoft inside it.",
       "limit": "The installer shows the terms first. The ZIP has them as a file.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "To install, use or pass on DENBOX AI you have to accept" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "The installer shows them first; the ZIP has them as `TERMS.txt`." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "To install, use or pass on DENBOX AI you have to accept" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "The installer shows them first; the ZIP has them as `TERMS.txt`." },
         { "in": "windows", "file": "installer/TERMS.txt", "says": "BY INSTALLING OR USING DENBOX AI, OR BY PASSING IT ON, YOU AGREE TO THESE TERMS." }
       ]
     },
@@ -672,8 +718,8 @@
       "text": "The Windows version also includes “Make something” and the 3D workspace of the Mac app.",
       "limit": "Both were seen only in a window on GitHub’s Windows Server 2025, without a model and without a graphics card. How fast 3D is on a PC is not known.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **3D workspace**: a scene with a time axis that belongs to its chat" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "In the real window there, documents were made from two files and a budget was saved as an Excel file, and a 3D scene was opened, saved and opened again. No model took part in that." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **3D workspace**: a scene with a time axis that belongs to its chat" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "In the real window there, documents were made from two files and a budget was saved as an Excel file, and a 3D scene was opened, saved and opened again. No model took part in that." }
       ]
     },
     "windows-does": {
@@ -681,24 +727,36 @@
       "text": "On Windows you can chat with one of three small AI models that run on your PC, add files to a message, and ask about your own documents.",
       "limit": "On Windows, nobody has seen a real model answer from your documents. All three models can be wrong and sound sure of themselves.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Chat with a small AI model that runs on your own PC." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "DENBOX AI takes the one of its three models that suits your PC and downloads it, 0.6 to 2.5 GB from huggingface.co" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Files in a message:** PDF, Word, Excel, PowerPoint, text, and the text in pictures." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**Knowledge:** answers from your own documents, with file and page below them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "and a real model answering from Knowledge" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "**All three can be wrong and sound sure of themselves**" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Chat with a small AI model that runs on your own PC." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "DENBOX AI takes the one of its three models that suits your PC and downloads it, 0.6 to 2.5 GB from huggingface.co" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Files in a message:** PDF, Word, Excel, PowerPoint, text, and the text in pictures." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**Knowledge:** answers from your own documents, with file and page below them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "and a real model answering from Knowledge" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**All three can be wrong and sound sure of themselves**" }
       ]
     },
     "windows-control": {
       "state": "preview",
-      "text": "New on Windows: with Computer use, a model on your PC can work in one window of another program, after you agree to the steps.",
+      "text": "On Windows, write a small task for another program, and a model on your PC works in one window of it after you agree to the steps.",
       "limit": "It was tried only in the calculator and Notepad of GitHub’s Windows Server 2025. A model has to pass a test first, and as a rule only the largest one does, which needs a PC with about 12 GB of memory. It can still get a step wrong, so read the steps.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Computer use** (new): choose a window, write a small task, and press Start." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "so on a PC with about 12 GB of memory or more" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "It was not tried in the programs of Windows 11, or in large windows." },
-        { "in": "windows", "file": "docs/COMPCONTROL.md", "says": "It typed three words into Notepad twice, and nothing was saved." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **A task in another program:** write “Multiply 24 by 7 in Calculator”. The panel opens in your message" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "so on a PC with about 12 GB of memory or more" },
+        { "in": "windows", "file": "docs/COMPCONTROL.md", "says": "the calculator showed 168 and 12" },
         { "in": "windows", "file": "tests/host/Desk.cs", "says": "calc.exe" }
+      ]
+    },
+    "windows-agent": {
+      "state": "preview",
+      "text": "New on Windows: ask about the weather or a page you name, and it is looked up after your yes, with the source below. It can also fill in a form and make named copies of files.",
+      "limit": "On GitHub’s Windows Server 2025, a real model gave the real weather and read one real page. A page can take minutes. Forms were tried with made-up pages only. It cannot pay, and it knows no shops, prices or news without a search service of your own.",
+      "evidence": [
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "DENBOX AI asks first, shows what goes out and to whom, and then answers with its sources and the time." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Better names for files** (new)" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "**It cannot pay.** Tried with made-up pages only." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "So no shops, prices, scores or news by itself." },
+        { "in": "windows", "file": "docs/CHAT_AGENT.md", "says": "asked first and gave the figures of Open-Meteo" },
+        { "in": "windows", "file": "docs/CHAT_AGENT.md", "says": "So a page can take minutes on a slow processor." }
       ]
     },
     "windows-lacks": {
@@ -706,12 +764,12 @@
       "text": "The Windows version has no legal cases, cloud models, voice, video, picture making, coding agent, plugins or scheduled tasks.",
       "limit": "The release page has the whole list.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Legal cases.**" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Cloud models.** Answers come from this PC only" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Voice**, recordings and videos." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Pictures:** neither understand nor make them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Code:** no workspace, no terminal, no coding agent." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "- **Plugins** and other connections, browsing, scheduled tasks." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Legal cases.**" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Cloud models.** Answers come from this PC only" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Voice**, recordings and videos." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Pictures:** neither understand nor make them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Code:** no workspace, no terminal, no coding agent." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "- **Plugins** and other connections, scheduled tasks." }
       ]
     },
     "windows-needs": {
@@ -719,11 +777,11 @@
       "text": "On Windows, 8 GB of memory should be enough for the two smaller models. The app and a model need 3 to 6 GB of free disk space.",
       "limit": "Nobody tried a PC with 8 GB. Two parts of Microsoft have to be there: WebView2 and the Visual C++ Redistributable. The app says so if one is missing.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "So 8 GB should be enough for the first two." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "We have not tried a PC with 8 GB" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "3 to 6 GB free: about 0.1 GB for the app" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Microsoft Edge WebView2, which most PCs have. If not, DENBOX AI says so" },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "If it is missing or too old, DENBOX AI says so" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "So 8 GB should be enough for the first two." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "We have not tried a PC with 8 GB" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "3 to 6 GB free: about 0.1 GB for the app" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Microsoft Edge WebView2, which most PCs have. If not, DENBOX AI says so" },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "If it is missing or too old, DENBOX AI says so" }
       ]
     },
     "windows-data": {
@@ -732,8 +790,8 @@
       "limit": "The chats are not encrypted. The window is drawn by Microsoft Edge WebView2, which can send diagnostic data to Microsoft. DENBOX AI can’t switch that off.",
       "evidence": [
         { "in": "windows", "file": "README.md", "says": "Your chats are kept on your PC, and the answers of the app's own model are made there." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Your chats are not encrypted. Whoever can use your Windows account can read them." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "which can send diagnostic data to Microsoft. DENBOX AI cannot switch that off." }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Your chats are not encrypted. Whoever can use your Windows account can read them." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "which can send diagnostic data to Microsoft. DENBOX AI cannot switch that off." }
       ]
     },
     "windows-updates": {
@@ -741,8 +799,8 @@
       "text": "The Windows version does not look for new versions by itself. A new version goes over the old one, and your chats stay.",
       "limit": "An update on a real PC has not been seen yet.",
       "evidence": [
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "A new version goes over the old one. Your chats and the model stay. DENBOX AI does not look for new versions by itself." },
-        { "in": "windows", "file": "docs/RELEASE-0.3.0.md", "says": "Not tried on an ordinary PC" }
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "A new version goes over the old one. Your chats and the model stay. DENBOX AI does not look for new versions by itself." },
+        { "in": "windows", "file": "docs/RELEASE-0.4.0.md", "says": "Not tried on an ordinary PC" }
       ]
     }
   }

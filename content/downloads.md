@@ -91,7 +91,7 @@ Is a part of Microsoft missing, WebView2 or the Visual C++ Redistributable? The 
 
 ## What you get on Windows
 
-::claims windows-does windows-control windows-new windows-lacks windows-needs windows-data windows-updates
+::claims windows-does windows-agent windows-control windows-new windows-lacks windows-needs windows-data windows-updates
 
 [The release page](https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v{windows}) has the whole list of what it can do and what it can’t do yet, the known faults, and how to remove the app. Keep your own copy of what you need.
 

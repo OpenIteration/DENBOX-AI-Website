@@ -39,6 +39,12 @@ Examples and trained versions are kept in the same folder on your Mac. Only you 
 
 They are not in a backup. To keep a set, open it and choose **Save as a file…**. If you remove your chats and settings from this Mac, Model Lab goes with them.
 
+## Secure Folder
+
+It keeps details for forms, such as your name and address, and receipts. It is off until you switch it on in **Preferences**, then **Privacy**. The file is encrypted, its key is in the Keychain, and it opens with Touch ID or your password. It is in no backup and no export, and no search finds it.
+
+Card numbers and codes never go in. The app also leaves them out of a message before it is saved, if it knows them as such. It doesn’t know all of them, so don’t write any into a chat. [What it holds, and what it does not](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/docs/SECURE_FOLDER.md)
+
 ## Flight mode
 
 One switch keeps DENBOX AI off the internet: the plane below the message box, or **Preferences**, then **Privacy**. Cloud models, downloads, web searches and connections that use the internet are refused, and ended if they were running. Chats with a model on your Mac, your files and Knowledge go on. The switch stays as you left it after a restart.
@@ -62,6 +68,8 @@ DENBOX AI keeps a list of runs: which model answered when, for whom and how it e
 | Send a message while the app has no model | Hugging Face | A request for the files of one model. The line above the message box names it before you send. Nothing of your message goes there |
 | Open the list of models, search it, or download a model | Hugging Face | Your search words, or a request for the model’s files |
 | Ask for a web search | Wikipedia and Crossref | The words you search for |
+| Say yes when a message needs something current | Open-Meteo for the weather. For the rest Wikipedia, Crossref, a search service that you added, or the page you name | The name of the place, the search words, or the address. The question shows them before you agree |
+| Say yes to filling in a form | That website | The answers in the draft, and what its pages load. Many sites send each letter while it is typed |
 | Say yes to a task that DENBOX does alone | Wikipedia, Crossref, a search service that you added, and the websites whose pages it reads | [The search words and page addresses of the task](#a-task-that-denbox-does-alone) |
 | Approve a web page | That website | The address of the page |
 | Schedule a web search | Wikipedia and Crossref | The words, each time it runs |
@@ -162,7 +170,10 @@ What stands above is about the Mac app. The [early preview for Windows](page:dow
 
 - Your chats are kept on your PC, in the folder `%LOCALAPPDATA%\DENBOX AI`. They are not encrypted. Whoever can use your Windows account can read them.
 - The app goes to huggingface.co to get a model, and when you open the catalog of models. Hugging Face then sees your internet address.
-- For a task with Computer use, it reads the one window that you choose, until the task ends. Only a model of the app on your PC gets that text.
+- If you ask for something current, it shows what goes out and to whom: the name of a place to Open-Meteo for the weather, or the address of a page. They are sent only after your yes, unless you allowed such lookups for good. Pages are opened in a separate window that is signed in nowhere.
+- Flight mode switches the internet of the app off.
+- The Secure Folder, for your name and address in forms, is off until you switch it on. Windows encrypts it for your account.
+- For a task in another program, it reads the one window that you choose, until the task ends. Only a model of the app on your PC gets that text.
 - There are no cloud models in it. If you connect Ollama or LM Studio, that program gets your question and may pass it on.
 - Its window is drawn by Microsoft Edge WebView2, a part of Windows. It can send diagnostic data to Microsoft, and DENBOX AI can’t switch that off. How much is set in Windows, under Privacy & security, Diagnostics & feedback.
 
