@@ -1,7 +1,7 @@
 ---
 title: Privacy in the app
 description: What DENBOX AI keeps on your Mac, what goes online and when, and which permissions it needs.
-claims: windows-data local-api terminal model-lab make-something scene local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
+claims: windows-data flight-mode local-api terminal model-lab make-something scene local-chat network first-message cloud alone not-encrypted keychain diagnostics remove-data legal knowledge no-full-disk
 toc: yes
 ---
 # Privacy in the app
@@ -38,6 +38,12 @@ A backup holds both, and it is not encrypted. “Export chats” leaves projects
 Examples and trained versions are kept in the same folder on your Mac. Only you put examples in. Nothing is trained or uploaded by itself. Temporary chats, legal cases, and chats with files or documents are refused. If you delete a set, its examples and their copies go. A version that was trained with them keeps what it learned until you delete it too.
 
 They are not in a backup. To keep a set, open it and choose **Save as a file…**. If you remove your chats and settings from this Mac, Model Lab goes with them.
+
+## Flight mode
+
+One switch keeps DENBOX AI off the internet: the plane below the message box, or **Preferences**, then **Privacy**. Cloud models, downloads, web searches and connections that use the internet are refused, and ended if they were running. Chats with a model on your Mac, your files and Knowledge go on. The switch stays as you left it after a restart.
+
+It is a switch for DENBOX AI, not for your Mac. Other apps, macOS and iCloud go online as before. [What it covers, and what it does not](https://github.com/OpenIteration/DENBOX-AI/blob/v{mac}/docs/FLIGHT.md)
 
 ## Other programs and the terminal
 
@@ -156,6 +162,7 @@ What stands above is about the Mac app. The [early preview for Windows](page:dow
 
 - Your chats are kept on your PC, in the folder `%LOCALAPPDATA%\DENBOX AI`. They are not encrypted. Whoever can use your Windows account can read them.
 - The app goes to huggingface.co to get a model, and when you open the catalog of models. Hugging Face then sees your internet address.
+- For a task with Computer use, it reads the one window that you choose, until the task ends. Only a model of the app on your PC gets that text.
 - There are no cloud models in it. If you connect Ollama or LM Studio, that program gets your question and may pass it on.
 - Its window is drawn by Microsoft Edge WebView2, a part of Windows. It can send diagnostic data to Microsoft, and DENBOX AI can’t switch that off. How much is set in Windows, under Privacy & security, Diagnostics & feedback.
 

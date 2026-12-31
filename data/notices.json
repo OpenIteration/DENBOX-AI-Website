@@ -1,6 +1,23 @@
 {
   "about": "news: what a version brought, in our own words, for the Versions page, in one or more parts. Without an entry the page repeats the part \"What is new\" of the release notes. A replaced version needs an entry. tools/claims.mjs looks up each sentence of the described version in its source. replaced: versions that this website never offers again, with their successor. Most have security problems, and why names the public notices. With \"contains\", why says what the version contains. published is the day it came out. The download of such a version is no longer public, so the Versions page takes the day and the words from here and not from GitHub. With \"public\", its release page may still be there: the Versions page links to it as long as GitHub shows it, and the version has no button here. fix: the one line for everybody who does not have the newest version yet.",
   "news": {
+    "v0.22.0": [
+      { "title": "What is new", "changes": [
+        { "text": "Computer use has a panel beside the message box. Write a small task for one app, see the app and the model, and press Start. You see the plan first, and one yes covers its plain steps.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "One yes covers the plain steps in it, once each, and the result is read from the window." }] },
+        { "text": "The small model Qwen3-VL 4B can do such tasks in this panel. What a window shows is not sent to a cloud model.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "what a window shows is not sent to a cloud model. The small Qwen3-VL 4B can do it too." }] },
+        { "text": "Flight mode: one switch turns off every way in which DENBOX AI goes online. Chats with a model on your Mac, your files and Knowledge go on. It stays as you left it after a restart.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "Chats with a model on this Mac, files, Knowledge and voice go on. It stays as you left it after a restart, also after a power cut." }] },
+        { "text": "“Ready without internet?” looks at what is on your Mac for a time without a connection.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "looks at what is on this Mac for a time without a connection" }] },
+        { "text": "Presets can be made in Preferences, and not only in the terminal.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "**Presets in Preferences.** Until now they could be made in the terminal only." }] }
+      ] },
+      { "title": "What to know before you update", "changes": [
+        { "text": "Read a plan before you say yes. The app knows risky steps by the names of the buttons. One with a name it does not know, such as “Convert”, counts as a plain step.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "A button with a name it does not know, such as \"Convert\", counts as a plain step." }] },
+        { "text": "The panel was tried in Calculator, TextEdit and a made-up app only. A small model can misread a window or give up.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "A small model can misread a window or give up. It was tried in Calculator, TextEdit and a made-up app only." }] },
+        { "text": "Speaking a task and hearing the result were not tried with a real voice.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "\"Dictate\" and hearing the result were not tried with a real voice." }] },
+        { "text": "Flight mode is a switch for DENBOX AI, not for your Mac. Other apps, macOS and iCloud go online as before.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "**Flight mode is a switch for DENBOX AI, not for your Mac.** Other apps, macOS and iCloud go online as before." }] },
+        { "text": "Your chats, files, models and settings stay. A backup is still wise.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "Replacing the app does not touch your data. A backup beforehand is still wise." }] },
+        { "text": "Do you come from 0.18.1 or older? Then read what to know before you update to 0.19.0 as well. It stands below.", "evidence": [{ "file": "docs/RELEASE-0.22.0.md", "says": "From 0.18.1 or older: read also \"If you update\" in the notes of 0.19.0" }] }
+      ] }
+    ],
     "v0.21.0": [
       { "title": "What is new", "changes": [
         { "text": "Local API: programs that know the forms of OpenAI, Anthropic or Ollama can ask the models on this Mac. It is off until you press Start, and each program needs a key.", "evidence": [{ "file": "docs/RELEASE-0.21.0.md", "says": "It is off until you press Start, it listens on this Mac only, and each program needs a key that you make and can take back." }] },
@@ -218,20 +235,20 @@
       ] }
     ]
   },
-  "fix": { "by": "v0.21.0", "text": "Update now: 0.21.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
+  "fix": { "by": "v0.22.0", "text": "Update now: 0.22.0 corrects faults of earlier versions and includes the security corrections of 0.18.1." },
   "replaced": {
-    "v0.17.1": { "by": "v0.21.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
-    "v0.17.0": { "by": "v0.21.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
-    "v0.16.4": { "by": "v0.21.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
-    "v0.16.3": { "by": "v0.21.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
+    "v0.17.1": { "by": "v0.22.0", "public": true, "published": "2026-12-24T19:37:23.000Z", "why": [] },
+    "v0.17.0": { "by": "v0.22.0", "public": true, "published": "2026-12-24T13:20:20.000Z", "why": [] },
+    "v0.16.4": { "by": "v0.22.0", "published": "2026-12-24T04:05:56.000Z", "why": [] },
+    "v0.16.3": { "by": "v0.22.0", "published": "2026-12-23T20:59:36.000Z", "why": [] },
     "v0.16.2": {
-      "by": "v0.21.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
+      "by": "v0.22.0", "published": "2026-12-23T19:16:47.000Z", "contains": true,
       "why": [
-        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.21.0/docs/RELEASE-0.16.3.md" }
+        { "text": "parts made by others whose licenses our notes named wrongly or not at all", "url": "https://github.com/OpenIteration/DENBOX-AI/blob/v0.22.0/docs/RELEASE-0.16.3.md" }
       ]
     },
     "v0.16.1": {
-      "by": "v0.21.0",
+      "by": "v0.22.0",
       "published": "2026-12-23T12:49:14.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },
@@ -239,7 +256,7 @@
       ]
     },
     "v0.16.0": {
-      "by": "v0.21.0",
+      "by": "v0.22.0",
       "published": "2026-12-17T06:14:44.000Z", "why": [
         { "text": "a command of the agent could get out of its limits", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-78xj-7g7q-fmgr" },
         { "text": "a dropped web page file could take the place of the window", "url": "https://github.com/OpenIteration/DENBOX-AI/security/advisories/GHSA-6pm7-cf39-cfpf" },

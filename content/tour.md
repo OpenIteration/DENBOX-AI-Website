@@ -67,7 +67,7 @@ Every answer also needs free memory: about 4 GB with the smallest recommended mo
 
 Mirela wants a note about the crane in the team’s planner, an app on her Mac. She lets DENBOX AI type it.
 
-The example shows what the app asks and when. None of the models it recommends is known to manage such a task. [What we tried](page:models#which-model-each-task-needs)
+The example shows what the app asks and when. None of the models it recommends is known to manage such a long task. [What we tried](page:models#which-model-each-task-needs)
 
 1. Below the message box she opens the menu **Let the agent work in Mac apps or on the web** and chooses **Task in Mac apps**. This counts for one message only. A normal message never starts such a task.
 2. She writes: “Put a note in Quay Planner: the crane comes on 9 February, the quay is closed to cars until noon.”
@@ -93,7 +93,7 @@ She wanted a note, not a message to the whole team. She presses **Decline**. The
 
 **How to end everything.** Press **Stop**. While such a task runs, Control-Option-Command-period also works from any app. The app begins no further step, but a click that has already begun can still go out. On French, Belgian, Turkish Q and Dvorak keyboards the shortcut doesn’t work this way, so use the button there. With **Pause** you can work in the app yourself and then press **Continue**.
 
-**Being asked less often.** You can allow showing, hiding, sorting and selecting for the rest of a task at once. For sending, buying, deleting and the like the app always asks, and also for a button whose name it doesn’t understand. It goes by the names of the buttons and doesn’t notice a false one. So allow only websites and apps you trust. The common password apps, terminals and browsers are off limits.
+**Being asked less often.** You can allow showing, hiding, sorting and selecting for the rest of a task at once. For sending, buying, deleting and the like the app always asks. It asks about a button whose name it doesn’t understand, unless that button is in a plan you agreed to. It goes by the names of the buttons and doesn’t notice a false one. So allow only websites and apps you trust. The common password apps, terminals and browsers are off limits.
 
 :::note
 **This part is a preview.** It has been tried in a few apps only, and it needs a macOS permission. Leave it off if you don’t want to use it. Everything else keeps working. [Which permissions the app asks for](page:permissions)

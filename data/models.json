@@ -1,7 +1,7 @@
 {
   "format": 1,
   "version": "2026-12-23",
-  "app": "c992a2a391a6ebdfa61de5c7ac34a34120fd8d61",
+  "app": "e8d8ac4cd0b22c4207118cd0eec64cc60e3f00b0",
   "about": "Public models with their numbers, for the model pages and the memory estimate. \"unknown\" means that nobody could verify it. A 0 means that there is none. Sizes are in bytes. Compared with the model pages by tools/models.mjs.",
   "kinds": {
     "about": "Kinds of MLX models and what the described version does with them. works: the main kinds it runs, not all of them. gone: every kind that it stopped running. name: the word on the pages. types: the model_type in a config.json, without the ending _text. tools/check.mjs refuses empty lists and an entry below that does not fit them. The texts take the names from here: {works} and {gone}.",
@@ -124,7 +124,7 @@
       "denbox": {
         "first": true,
         "state": "tested",
-        "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. The app suggests it for Macs with 16 GB or more.",
+        "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. In the panel for computer use, it did all twelve small tasks of our test. The app suggests it for Macs with 16 GB or more.",
         "test": {
           "app": "0.17.0 in development",
           "mac": "M4 Max, 48 GB",
@@ -134,6 +134,7 @@
         "evidence": [
           { "file": "docs/MODEL_COMPATIBILITY.md", "says": "| Qwen3-VL-4B-Instruct-4bit | `commit 2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b` | mlx 0.32.5, mlx-vlm 0.8.1, transformers 5.25.1 | vision | tools-1 (1 question) | passed" },
           { "file": "docs/CHANGELOG.md", "says": "did not pass our test for tasks in Mac apps and on the web (0 of 25 rounds)" },
+          { "file": "docs/MODEL_COMPATIBILITY.md", "says": "With this the same model did twelve of twelve whole tasks on made-up windows, each time it was tried." },
           { "file": "docs/CUSTOMER_INSTALL_TESTS.md", "says": "Real window, real Hugging Face download of the recommended compact model (Qwen3-VL-4B-Instruct-4bit, 3.1 GB)" },
           { "file": "docs/TEST_MATRIX.md", "says": "The one FAIL was the test's own name pattern" },
           { "file": "tests/fresh.html", "says": "the picture model reads the attached picture" },
