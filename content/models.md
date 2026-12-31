@@ -44,7 +44,7 @@ Most tasks work with any model on your Mac. Some need one that can also read pic
 | Get answers from your documents, with the page | Any model on your Mac. The app refuses cloud models here |
 | Ask about a picture | A model on your Mac that reads text and pictures |
 | Let the app work in a project folder | A model on your Mac that passed the app’s test for tools |
-| Do a small task in one Mac app, in the panel **Computer use** | Qwen3-VL 4B. We tried it in Calculator, TextEdit and a made-up app |
+| Do a small task in one Mac app, written in the message box | Qwen3-VL 4B. We tried it in Calculator, TextEdit and a made-up app |
 | Let the app work in other Mac apps or on the web | One that passed the test for such tasks. So far we can’t recommend any |
 | Let DENBOX do a task alone | A model that the app runs itself on your Mac and that passed the app’s test for tools |
 
@@ -53,7 +53,7 @@ Under **Preferences**, then **Models**, the app shows next to each model what it
 **Don’t expect long tasks in other Mac apps, or any on the web, from the recommended models.** The app starts such a task only with a model that passed a test for them. There are two tests, both with made-up windows:
 
 - For working freely, Qwen3-VL 4B failed our test for such tasks in all 25 rounds. Most of the time it wrote about the step instead of doing it.
-- For the panel Computer use, where a plan comes first and each step is one checked command, it did twelve of twelve small tasks each time we tried. How it does in large, crowded windows of real apps is not known.
+- For small tasks from the message box, where a plan comes first and each step is one checked command, it did twelve of twelve small tasks each time we tried. How it does in large, crowded windows of real apps is not known.
 
 The other two models are not known to pass either test.
 

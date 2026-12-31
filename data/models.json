@@ -124,7 +124,7 @@
       "denbox": {
         "first": true,
         "state": "tested",
-        "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. In the panel for computer use, it did all twelve small tasks of our test. The app suggests it for Macs with 16 GB or more.",
+        "text": "Passed our short tests for text, pictures, data and tools with a development version of 0.17.0. But it failed our test for tasks in other Mac apps and on the web in all 25 rounds. With small tasks for one app, it did all twelve of our test. The app suggests it for Macs with 16 GB or more.",
         "test": {
           "app": "0.17.0 in development",
           "mac": "M4 Max, 48 GB",

@@ -72,12 +72,12 @@ test('people who still have 0.16.0 or 0.16.1 are told so, with every public noti
   for (const [v, next] of [['0.16.0', 'What was new'], ['0.16.1', 'What was corrected']]) { const e = entry(v), i = e.indexOf('Don’t use this version any more'); assert.ok(i > 0 && i < e.indexOf(next), v); for (const u of of(`v${v}`)) assert.ok(e.includes(u), `${v}: ${u}`); }
   assert.match(entry('0.16.2'), /<h4>What was corrected<\/h4><ul><li>/); assert.doesNotMatch(entry(NEWEST.slice(1)), /Don’t use this version|Please use 0/);
 });
-const LINE = 'Update now: 0.22.0 corrects faults of earlier versions and includes the security corrections of 0.18.1.', THREE = '0.16.4 fixed three security problems: with backups, with pull and push, and with Browse tasks.';
+const LINE = 'Update now: 0.23.0 corrects faults of earlier versions and includes the security corrections of 0.18.1.', THREE = '0.16.4 fixed three security problems: with backups, with pull and push, and with Browse tasks.';
 test('one line tells everybody with an older version to update', () => {
   const files = build(), entry = (v) => files[NOTES].split('<article class="release">').find((a) => a.startsWith(`<h3 id="v${v.replaceAll('.', '-')}">${v}<`)), two = entry('0.16.2'), three = entry('0.16.3'), four = entry('0.16.4'), last = entry('0.17.0'), newest = entry('0.17.1');
   assert.equal(given.notices.fix.text, LINE);
   for (const f of ['downloads/index.html', 'project/index.html']) assert.ok(files[f].includes(`<div class="note"><p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`), f);
-  for (const e of [two, three, four, last, newest]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(four.includes(`<li>${THREE}</li>`)); assert.ok(files['help/index.html'].includes('You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?</strong> 0.22.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please <a'));
+  for (const e of [two, three, four, last, newest]) assert.ok(e.includes(`Don’t use this version any more.</strong> ${LINE} `)); assert.ok(four.includes(`<li>${THREE}</li>`)); assert.ok(files['help/index.html'].includes('You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?</strong> 0.23.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please <a'));
   // 0.18.1 was not taken back. It is older, so its entry says to update, and nothing more. The newest version says it directly under its own heading.
   const told = `<p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`, older = entry('0.18.1'), now = entry(NEWEST.slice(1));
   assert.equal(given.notices.fix.by, NEWEST); assert.ok(older.includes(told)); assert.doesNotMatch(older, /Don’t use this version/);

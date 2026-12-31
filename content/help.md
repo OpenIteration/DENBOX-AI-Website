@@ -189,6 +189,16 @@ Press **Open 3D workspace** on the page of a new chat, or look in the options of
 - **The picture is grainy or slow?** **High quality** needs longer on a busy or slower Mac. Choose **Auto** or **Lightweight**.
 - **A suggestion is wrong?** A small model can miss what you meant. Nothing changes until you choose it.
 
+### How do I ask for the weather or something current?
+
+::also weather look up search web current now today temperature forecast live internet
+
+Write it as a message, such as “How is the weather in San Mateo?”. DENBOX AI asks whether it may look, and shows what goes out and to whom. Choose **Look it up**. The answer names its sources and the time.
+
+- **It answers without looking?** Write “look it up”. That means the question before.
+- **It finds no prices, shops or news?** It knows the weather, Wikipedia, Crossref and pages whose address you give it. You can add a search service in **Preferences**, then **Privacy**. [What goes where](page:privacy#what-goes-online-and-when)
+- **There is no connection?** It says so, and goes on when the connection is back.
+
 ### How do I use flight mode?
 
 ::also flight mode airplane offline internet off switch wifi no connection
@@ -211,7 +221,7 @@ There is also a command for the terminal, `denbox`. [How to set it up](https://g
 
 Computer use needs two permissions for **DENBOX Control**. Open **Preferences**, then **Setup**, to see whether they are on. After an update from 0.16 macOS asks for both once more. If they are on and nothing happens, [remove the entry and allow it again](page:permissions#a-switch-is-on-but-nothing-happens). Some apps are off limits on purpose, among them the common password apps, terminals and browsers.
 
-It can also be the model. None of those the app recommends is known to manage longer tasks in other Mac apps, or tasks on the web. Small tasks in the panel **Computer use** are the exception: Qwen3-VL 4B did those of our test. [What we tried](page:models#which-model-each-task-needs)
+It can also be the model. None of those the app recommends is known to manage longer tasks in other Mac apps, or tasks on the web. Small tasks in one app, written in the message box, are the exception: Qwen3-VL 4B did those of our test. [What we tried](page:models#which-model-each-task-needs)
 
 ### I said no to a permission and want to change that
 
@@ -299,9 +309,9 @@ macOS will probably block the new copy again, because Apple has not checked it e
 
 You find your version in **Preferences**, then **About**. If it is 0.16.0 or 0.16.1, please don’t go on using it. Both have security problems that were corrected in 0.16.2. We know of nobody who used them against anyone. But the app sends no reports, so we wouldn’t see it.
 
-**You have 0.18.1?** 0.22.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
+**You have 0.18.1?** 0.23.0 corrects faults in it, for example in downloads of models, in the sources of Knowledge and in the record of tasks. Please [update](#how-do-i-update-the-app). If you use a cloud model, choose it again once.
 
-**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.22.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
+**You have 0.17.1, 0.17.0, 0.16.4, 0.16.3 or 0.16.2?** 0.23.0 corrects faults of earlier versions, and it includes the security corrections of 0.18.1. Please [update](#how-do-i-update-the-app). Then go through the questions below that are for your version. Skip those that you answer with no.
 
 **Did you pass on a copy of an older version?** Then please pass on the newest version instead. 0.16.0 to 0.16.4 contain parts made by others whose licenses have conditions of their own for that. [What was wrong](page:versions#published-versions)
 
