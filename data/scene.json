@@ -2,7 +2,7 @@
  "about": "The 3D engine in assets/scene, copied from the repository of the app by tools/scene.mjs. Do not edit it here. \"committed\" says whether the commit holds exactly these files.",
  "repository": "OpenIteration/DENBOX-AI",
  "folder": "scene",
- "commit": "497a7a3ff795c9688bdf4e18e5d96a788aabe11b",
+ "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
  "committed": true,
  "files": {
   "anim.mjs": {

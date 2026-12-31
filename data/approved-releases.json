@@ -76,6 +76,16 @@
   ],
   "windows": [
     {
+      "tag": "v0.4.0",
+      "commit": "8c11ef879696c906c7f9fb9cf5078a4b05f5e179",
+      "files": {
+        "setup": { "sha256": "be679bd7fa7f3560632e65960bc6b1fa254685f41b75a1df39768919afab3854", "size": 20320423 },
+        "zip": { "sha256": "e8e2a09dc9dfc517cf7aeb33f8245a1790a130412dcc8661053fa85a6fe7ef09", "size": 31533112 }
+      },
+      "signed": false,
+      "reviewed": "2026-12-31"
+    },
+    {
       "tag": "v0.3.0",
       "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
       "files": {
