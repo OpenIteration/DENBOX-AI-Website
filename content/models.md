@@ -52,8 +52,8 @@ Under **Preferences**, then **Models**, the app shows next to each model what it
 
 **Don’t expect long tasks in other Mac apps, or any on the web, from the recommended models.** The app starts such a task only with a model that passed a test for them. There are two tests, both with made-up windows:
 
-- **For working freely**, Qwen3-VL 4B failed our test for such tasks in all 25 rounds. Most of the time it wrote about the step instead of doing it.
-- **For the panel Computer use**, where a plan comes first and each step is one checked command, it did twelve of twelve small tasks each time we tried. How it does in large, crowded windows of real apps is not known.
+- For working freely, Qwen3-VL 4B failed our test for such tasks in all 25 rounds. Most of the time it wrote about the step instead of doing it.
+- For the panel Computer use, where a plan comes first and each step is one checked command, it did twelve of twelve small tasks each time we tried. How it does in large, crowded windows of real apps is not known.
 
 The other two models are not known to pass either test.
 
