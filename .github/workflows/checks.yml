@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: OpenIteration/DENBOX-AI
-          ref: c992a2a391a6ebdfa61de5c7ac34a34120fd8d61
+          ref: 497a7a3ff795c9688bdf4e18e5d96a788aabe11b
           path: build/app
           persist-credentials: false
 
@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: OpenIteration/DENBOX-AI-for-Windows
-          ref: 4892f386dd37aba8424f300446f3f5c40871927b
+          ref: 2ef57c7b205bf39541123f0be8df9b3b40019b38
           path: build/windows
           persist-credentials: false
 

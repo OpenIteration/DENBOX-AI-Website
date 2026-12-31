@@ -21,12 +21,12 @@ Computer use, if you choose it | **Accessibility** and **Screen Recording** | Bo
 | --- | --- | --- |
 | Accessibility. Only for computer use, a preview | Pressing buttons and typing in other apps, during a task you started | The app can’t work in other apps |
 | Screen Recording. Only for computer use, a preview | Seeing the window of the one app it is working in | It works from the names of the buttons, without a picture |
-| Microphone. Not needed in the current download | Live voice chat | Voice chat stays off. You can type |
+| Microphone and Speech Recognition, if you press **Dictate** in the panel for computer use | Writing down a task you speak, on your Mac | You can type |
 | Keychain | Saving passwords for connections you add, and the key of a search service | They can’t be saved |
 
 The first two are needed only for computer use. They are given to a small helper called **DENBOX Control**, not to the whole app. The microphone belongs to a helper called **DENBOX Microphone**.
 
-The current download has no speech engine, so you don’t need the microphone permission for it.
+The current download has no speech engine for voice chat. **Dictate** uses the speech recognition of macOS on your Mac.
 
 ## What the app never asks for
 
@@ -38,14 +38,14 @@ If a message in the name of DENBOX AI asks for one of these, say no and [tell us
 
 ## A permission is not a free pass
 
-Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. None of the models the app recommends is known to manage such tasks yet. [What we tried](page:models#which-model-each-task-needs)
+Even with the permissions switched on, computer use starts only when you choose it for a message. It asks before it presses or types. In the panel you see a plan first, and one yes covers its plain steps. None of the models the app recommends is known to manage longer tasks yet. [What we tried](page:models#which-model-each-task-needs)
 
 Switch **DENBOX Control** off in System Settings while you don’t use tasks in Mac apps. It is made to work for DENBOX AI only, but without a developer signature nobody can promise that.
 
 ### You decide
 
 - You approve each app before it is read or used.
-- Things like sending, buying, deleting or signing in are asked about every single time. The app knows the words for this in 34 languages. It also asks every time about a button whose name it doesn’t understand.
+- Things like sending, buying, deleting or signing in are asked about every single time. The app knows the words for this in 34 languages. It asks about a button whose name it doesn’t understand too, unless that button is in a plan you agreed to. So read the plan first.
 - You can allow showing, hiding, sorting and selecting, and typing into empty fields, for the rest of a task, so that the app asks less often.
 
 ### What it leaves alone

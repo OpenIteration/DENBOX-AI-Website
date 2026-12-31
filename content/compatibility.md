@@ -87,6 +87,7 @@ There is an early preview for Windows. It is an app of its own and does much les
 | Windows | Windows 11, 64 bit. Not in S mode |
 | Processor | Intel or AMD, 64 bit. Not made for ARM (Snapdragon) |
 | Memory | 8 GB should be enough for the two smaller of its three models. Not tried |
+| For Computer use | As a rule the largest of its models, so about 12 GB of memory |
 | Free disk space | 3 to 6 GB, with a model |
 | Smart App Control | It blocks the app, because the files are not signed. Leave it on |
 | Tested on | GitHub’s Windows Server 2025, and no real PC |

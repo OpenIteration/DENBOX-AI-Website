@@ -76,7 +76,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { claims, models } = inputs();
   const read = (f) => execFileSync('git', ['-C', process.argv[2], 'show', `${claims.source.commit}:${f}`], { encoding: 'utf8' }), folder = mkdtempSync(path.join(tmpdir(), 'fit-'));
   // models.py runs these files from its own folder.
-  for (const f of ['doctor.py', 'backends.py', 'servers.py', 'tested.py', 'llamacpp.py']) writeFileSync(path.join(folder, f), read(f));
+  for (const f of ['flight.py', 'doctor.py', 'backends.py', 'servers.py', 'tested.py', 'llamacpp.py']) writeFileSync(path.join(folder, f), read(f));
   let result; try { result = compare(read('models.py'), models.models, folder); } finally { rmSync(folder, { recursive: true }); }
   const { bad, compared } = result;
   console.log(bad.length ? bad.slice(0, 40).join('\n') : `OK: ${compared} figures are the same as in the app at ${claims.source.tag}`);

@@ -1,8 +1,48 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI-for-Windows",
-  "verifiedAt": "2026-12-30T21:07:45.923Z",
+  "verifiedAt": "2026-12-31T02:36:00.667Z",
   "releases": [
+    {
+      "tag_name": "v0.3.0",
+      "name": "DENBOX AI for Windows v0.3.0 (preview, not signed)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2026-12-31T01:51:19.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/tag/v0.3.0",
+      "assets": [
+        {
+          "name": "DENBOX-AI-0.3.0-Windows-x64-Setup.exe",
+          "size": 20074792,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.3.0/DENBOX-AI-0.3.0-Windows-x64-Setup.exe",
+          "digest": "sha256:cb8770d4abb184a300741bda7742d54437891450a04e9d04fe949aa152114cc6"
+        },
+        {
+          "name": "DENBOX-AI-0.3.0-Windows-x64.zip",
+          "size": 31194810,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.3.0/DENBOX-AI-0.3.0-Windows-x64.zip",
+          "digest": "sha256:26ed05e0305783f5fc889664e185396dd82ae25be11e6fb7f0f9414529e5b249"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 202,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.3.0/SHA256SUMS.txt",
+          "digest": "sha256:86d9759c15e1c459e30ed87077768f78c7770bdbffffa5497e0d01ef24740dc4"
+        }
+      ],
+      "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
+      "checksums": {
+        "DENBOX-AI-0.3.0-Windows-x64-Setup.exe": "cb8770d4abb184a300741bda7742d54437891450a04e9d04fe949aa152114cc6",
+        "DENBOX-AI-0.3.0-Windows-x64.zip": "26ed05e0305783f5fc889664e185396dd82ae25be11e6fb7f0f9414529e5b249"
+      },
+      "served": {
+        "DENBOX-AI-0.3.0-Windows-x64-Setup.exe": 20074792,
+        "DENBOX-AI-0.3.0-Windows-x64.zip": 31194810
+      }
+    },
     {
       "tag_name": "v0.2.0",
       "name": "DENBOX AI for Windows v0.2.0 (preview, not signed)",
@@ -32,16 +72,7 @@
           "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI-for-Windows/releases/download/v0.2.0/SHA256SUMS.txt",
           "digest": "sha256:294636b81fb2f50171fd32d79d33896ba49050eaa15a6ba6b082d4579b80bac9"
         }
-      ],
-      "commit": "4892f386dd37aba8424f300446f3f5c40871927b",
-      "checksums": {
-        "DENBOX-AI-0.2.0-Windows-x64-Setup.exe": "811bd79a5910490982147e942a0d6ff2a25790cf308b2716d346a7fe9ee454a7",
-        "DENBOX-AI-0.2.0-Windows-x64.zip": "ff19157bbb3fc28ef72b024a86e77581075ef11f05823cfdfcb7ce71577a9a00"
-      },
-      "served": {
-        "DENBOX-AI-0.2.0-Windows-x64-Setup.exe": 20004672,
-        "DENBOX-AI-0.2.0-Windows-x64.zip": 31103611
-      }
+      ]
     },
     {
       "tag_name": "v0.1.0",

@@ -15,7 +15,7 @@ const TIERS = [
 // The light in each seam: strength, then for its two bright places where they start and how fast they travel (turns the other way if negative), and last what is always there.
 const SEAMS = [[0.95, 4.2, 0.17, 1.4, -0.13, 0.16], [0.24, 2.0, -0.17, 5.0, 0.23, 0.04], [0.42, 4.2, 0.15, 1.1, -0.19, 0.04], [0.40, 0.9, -0.12, 3.0, 0.20, 0.05], [1.05, 1.0, 0.09, 3.4, -0.14, 0.28]];
 const HALO = 5.30, NET = 2.06, NET_TOP = 4.7, PULSE = 1.4;
-const WORDS = ['LOCAL CHAT', 'ON YOUR MAC', 'DOCUMENTS', 'MODELS', 'APPLE SILICON', 'YOU DECIDE', 'OPEN SOURCE', 'PRIVATE', '0.21.0'];
+const WORDS = ['LOCAL CHAT', 'ON YOUR MAC', 'DOCUMENTS', 'MODELS', 'APPLE SILICON', 'YOU DECIDE', 'OPEN SOURCE', 'PRIVATE', '0.22.0'];
 
 const SEAM = `uniform vec4 uTier[6]; uniform vec4 uSeam[5]; uniform vec4 uPulse;
 float wave(float r){ float d=(r-uPulse.x)/.55; return uPulse.y*exp(-d*d); }

@@ -60,7 +60,7 @@ Source: Public, [MIT License](https://github.com/OpenIteration/DENBOX-AI/blob/v{
 
 - **Choose a model that fits.** The app looks at your Mac and picks one. You see its size before anything is downloaded, and you can choose another one. [How to choose a model](page:models)
 - **Find a passage in your documents.** The answer names the file and the page, so you can check it yourself. [See an example](page:tour#find-a-passage-in-your-documents)
-- **Let it do something, with your approval.** The app can press buttons in other apps for you. It asks before it presses or types, and you can say no. None of the models it recommends is known to manage this yet. [See how approval works](page:tour#approve-an-action-on-your-mac)
+- **Let it do something, with your approval.** The app can press buttons in other apps for you. It asks before it presses or types, and you can say no. None of the models it recommends is known to manage longer tasks yet. [See how approval works](page:tour#approve-an-action-on-your-mac)
 
 Two examples to try in your browser: [Moonrise](page:moonrise), where one fact changes and three documents follow, and [a desk lamp in 3D](page:scene).
 
@@ -73,7 +73,7 @@ DENBOX AI is a developer preview. The features above and below are in the Mac ve
 ::states
 
 :::more What works, and where its limits are
-::claims local-api terminal team model-lab make-something scene alone attachments coding-agent backup gguf plan-signed
+::claims flight-mode local-api terminal team model-lab make-something scene alone attachments coding-agent backup gguf plan-signed
 :::
 
 ## What stays private
