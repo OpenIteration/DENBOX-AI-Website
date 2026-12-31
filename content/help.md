@@ -395,6 +395,12 @@ Passwords and tokens stay in the Keychain. [How to remove them](page:privacy#rem
 
 Yes, an early preview for Windows 11 on PCs with an Intel or AMD processor. It was tested on no real PC and does much less than the Mac app. [Read the warnings and get the files](page:downloads#dl-windows)
 
+### I have version 0.4.0 for Windows
+
+::also windows update upgrade newer version privacy always never look up search password temporary chat
+
+Please [update to {windows}](page:downloads#dl-windows). It corrects faults of privacy when something is looked up, and in temporary chats. Until then, open **Preferences**, then **Privacy**, and choose **Never** for looking things up. [What was wrong, and what to do](page:versions#windows)
+
 ### Windows warns about the app or blocks it
 
 ::also windows protected your pc smartscreen unknown publisher smart app control blocked unsigned signature run anyway virus

@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: OpenIteration/DENBOX-AI-for-Windows
-          ref: 8c11ef879696c906c7f9fb9cf5078a4b05f5e179
+          ref: b545c7476d0b3eaeea09ba47bbf53a82d0279745
           path: build/windows
           persist-credentials: false
 

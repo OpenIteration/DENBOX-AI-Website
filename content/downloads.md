@@ -62,6 +62,10 @@ The app is open? Then [set up a model and get your first answer](page:start).
 
 ::download windows
 
+### Already have the Windows app?
+
+**Please update from 0.4.0.** Version {windows} corrects faults of privacy when something is looked up, and in temporary chats. A new version goes over the old one, and your chats and the model stay. [What was wrong, and what can still be missed](page:versions#windows)
+
 ## Check the file on Windows
 
 This shows whether your copy is the same file that was published. It doesn’t show who made it.
