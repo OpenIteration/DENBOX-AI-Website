@@ -65,9 +65,12 @@ for (const [engine, type, launch] of engines(playwright)) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, colorScheme }), page = await context.newPage(), got = [];
     page.on('response', (r) => got.push(r)); await page.goto(base, { waitUntil: 'load' });
     // The 3D world and the living mascot come after the page has loaded. test/weight.mjs counts them.
-    let bytes = 0; for (const r of got) if (!HIS.has(r.url().split('/').at(-1)) && !r.url().includes('/assets/world/')) bytes += (await r.body().catch(() => '')).length;
+    // Only what the page asked for before it was ready: on a fast line a file of the scenes can arrive while the bodies are read.
+    const early = new Set(await page.evaluate(() => { const ready = performance.getEntriesByType('navigation')[0].loadEventStart; return [location.href, ...performance.getEntriesByType('resource').filter((e) => e.startTime < ready).map((e) => e.name)]; }));
+    const first = got.filter((r) => early.has(r.url())), after = got.filter((r) => !early.has(r.url())).map((r) => r.url().split('/').at(-1));
+    let bytes = 0; for (const r of first) if (!HIS.has(r.url().split('/').at(-1)) && !r.url().includes('/assets/world/')) bytes += (await r.body().catch(() => '')).length;
     is(bytes > 20_000 && bytes < 250_000, `${engine} ${width}@${scale} ${colorScheme}: first view of the home page under 250 kB`, `${bytes}`);
-    console.log(`  ${engine} ${width}@${scale} ${colorScheme}: ${Math.round(bytes / 1000)} kB, ${got.length} files, uncompressed`);
+    console.log(`  ${engine} ${width}@${scale} ${colorScheme}: ${Math.round(bytes / 1000)} kB, ${first.length} files, uncompressed${after.length ? `; after it was ready: ${after.join(', ')}` : ''}`);
     await context.close();
   }
   { // Touch targets on a phone, and text at 200%
