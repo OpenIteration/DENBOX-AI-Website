@@ -170,7 +170,7 @@ What stands above is about the Mac app. The [early preview for Windows](page:dow
 
 - Your chats are kept on your PC, in the folder `%LOCALAPPDATA%\DENBOX AI`. They are not encrypted. Whoever can use your Windows account can read them.
 - The app goes to huggingface.co to get a model, and when you open the catalog of models. Hugging Face then sees your internet address.
-- If you ask for something current, it shows what goes out and to whom: the name of a place to Open-Meteo for the weather, or the address of a page. They are sent only after your yes, unless you allowed such lookups for good. Pages are opened in a separate window that is signed in nowhere.
+- If you ask for something current, it shows what goes out and to whom: the name of a place to Open-Meteo for the weather, search words to Wikipedia and Crossref, or the address of a page. They are sent only after your yes, unless you allowed such lookups for good. The app asks again about words from your files and earlier messages, and it can miss some. The sure way is **Never** in **Preferences**, then **Privacy**. [What 0.4.1 corrects](page:versions#windows). Pages are opened in a separate window that is signed in nowhere.
 - Flight mode switches the internet of the app off.
 - The Secure Folder, for your name and address in forms, is off until you switch it on. Windows encrypts it for your account.
 - For a task in another program, it reads the one window that you choose, until the task ends. Only a model of the app on your PC gets that text.
