@@ -3,7 +3,7 @@
   "source": {
     "repository": "OpenIteration/DENBOX-AI",
     "tag": "v0.23.0",
-    "commit": "2f2b88b294a56f601e0517a569eee625cb79010a",
+    "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
     "checked": "2026-12-30"
   },
   "windows": {
@@ -211,9 +211,9 @@
       "text": "Flight mode keeps DENBOX AI off the internet with one switch. Chats with a model on your Mac and your files go on. It stays as you left it after a restart.",
       "limit": "It is a switch for DENBOX AI, not for your Mac: other apps, macOS and iCloud go online as before. It was tested with made-up servers on one Mac.",
       "evidence": [
-        { "file": "docs/RELEASE-0.22.0.md", "says": "The plane below the message box turns off every way in which DENBOX AI goes online. Chats with a model on this Mac, files, Knowledge and voice go on. It stays as you left it after a restart, also after a power cut." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "**Flight mode is a switch for DENBOX AI, not for your Mac.** Other apps, macOS and iCloud go online as before." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "Flight mode was tested against made-up servers on one Mac; no real network was switched off." },
+        { "file": "docs/FLIGHT.md", "says": "It stays as it is when the app or the Mac restarts, also after a power cut." },
+        { "file": "docs/FLIGHT.md", "says": "**It is a switch for DENBOX AI, not for this Mac.** Other apps, macOS, iCloud and the browser go online as before." },
+        { "file": "tests/test_flightways.py", "says": "servers on this Mac stand in for the internet, and nothing outside is contacted." },
         { "file": "flight.py" },
         { "file": "tests/test_flightways.py" }
       ]
@@ -315,9 +315,9 @@
       "evidence": [
         { "file": "README.md", "says": "optional computer use that asks before steps that change something" },
         { "file": "docs/KNOWN_ISSUES.md", "says": "A click in the picture of a window that has already begun when you press the Stop button can still go out." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "You see the plan first. One yes covers the plain steps in it, once each, and the result is read from the window." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "A button with a name it does not know, such as \"Convert\", counts as a plain step." },
-        { "file": "docs/RELEASE-0.22.0.md", "says": "Computer use was tried with one real small model (Qwen3-VL 4B) in Calculator, TextEdit and a made-up app, not in large or crowded windows." },
+        { "file": "docs/COMPCONTROL.md", "says": "DENBOX reads the window and shows its steps. One yes covers the plain steps in that list, in their order and once each." },
+        { "file": "control.py", "says": "weigh(d['label'], d['kind'] == 'tick box', app=True) != 'grave'" },
+        { "file": "docs/KNOWN_ISSUES.md", "says": "It was tried in Calculator, TextEdit and a made-up app only." },
         { "file": "control.py", "says": "Allow showing, hiding, sorting and selecting in this app for the rest of this task" },
         { "file": "control.py", "says": "The owner approves each app before the agent reads or uses it" },
         { "file": "docs/COMPUTER_AGENT.md", "says": "On real sites and apps only a few safe paths were tried" },

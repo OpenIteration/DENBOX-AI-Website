@@ -82,7 +82,7 @@ test('one line tells everybody with an older version to update', () => {
   const told = `<p><strong>${LINE}</strong></p><p class="alone"><a href="${given.site.base}help/#how-do-i-update-the-app">How to update</a></p>`, older = entry('0.18.1'), now = entry(NEWEST.slice(1));
   assert.equal(given.notices.fix.by, NEWEST); assert.ok(older.includes(told)); assert.doesNotMatch(older, /Don’t use this version/);
   assert.match(now.slice(0, now.indexOf(told)), /^<h3 [^>]*>[^<]*<\/h3><p class="fine">(?:[^<]|<a |<\/a>)*<\/p>$/, 'nothing stands before it but the day');
-  assert.equal(files[NOTES].split(told).length - 1, [NEWEST, 'v0.21.0', 'v0.20.0', 'v0.19.1', 'v0.19.0', 'v0.18.1'].length); for (const e of [two, three, four, last, newest]) assert.ok(!e.includes(told));
+  assert.equal(files[NOTES].split(told).length - 1, [NEWEST, 'v0.22.0', 'v0.21.0', 'v0.20.0', 'v0.19.1', 'v0.19.0', 'v0.18.1'].length); for (const e of [two, three, four, last, newest]) assert.ok(!e.includes(told));
   // Nobody is told that an older version is safe.
   for (const [f, html] of Object.entries(files).filter(([n]) => n.endsWith('.html'))) { for (const m of html.matchAll(/0\.22\.0 corrects/g)) assert.ok(/^0\.22\.0 corrects faults (?:of earlier versions|in it)\b/.test(html.slice(m.index)), f); assert.doesNotMatch(html, /0\.22\.0 (fixes|corrects) (all|every)/, f); for (const m of html.matchAll(/0\.18\.1 corrects/g)) assert.ok(/^0\.18\.1 corrects faults of (earlier versions|0\.17\.1 and earlier)\b/.test(html.slice(m.index)), f); assert.doesNotMatch(html, /0\.18\.1 (fixes|corrects) (all|every)/, f); if (f !== NOTES) assert.ok(!html.includes(THREE), f); assert.doesNotMatch(html, /as safe as 0\.16|not about your safety: 0/, f); }
 });
