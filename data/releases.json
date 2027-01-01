@@ -1,8 +1,86 @@
 {
   "schema": 1,
   "repository": "OpenIteration/DENBOX-AI",
-  "verifiedAt": "2026-12-31T19:42:41.880Z",
+  "verifiedAt": "2027-01-01T00:29:36.178Z",
   "releases": [
+    {
+      "tag_name": "v0.23.1",
+      "name": "DENBOX AI v0.23.1 — Developer Preview (Unsigned / Not Notarized)",
+      "draft": false,
+      "prerelease": true,
+      "published_at": "2027-01-01T00:21:07.000Z",
+      "html_url": "https://github.com/OpenIteration/DENBOX-AI/releases/tag/v0.23.1",
+      "assets": [
+        {
+          "name": "BUILD_VERIFICATION.md",
+          "size": 5081,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/BUILD_VERIFICATION.md",
+          "digest": "sha256:19edd05c166cc7b6cb53b5d230fb2cd244764cd46505c480aac1d89c310d35ee"
+        },
+        {
+          "name": "DENBOX-AI-v0.23.1-macOS-arm64-Developer-Preview.dmg",
+          "size": 255997440,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/DENBOX-AI-v0.23.1-macOS-arm64-Developer-Preview.dmg",
+          "digest": "sha256:9629f813d3e9a3b70d514d6884a05f2adb8be1b15f17ed593c3e6d860008c5f0"
+        },
+        {
+          "name": "DENBOX-AI-v0.23.1-SBOM.cdx.json",
+          "size": 370566,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/DENBOX-AI-v0.23.1-SBOM.cdx.json",
+          "digest": "sha256:e759f96931137cd4209e1f16ff2b5a3796990fdb7713fb7f50d5e735f581ad4e"
+        },
+        {
+          "name": "libiconv-1.18.tar.gz",
+          "size": 5822590,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/libiconv-1.18.tar.gz",
+          "digest": "sha256:3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8"
+        },
+        {
+          "name": "lxml-6.2.1.tar.gz",
+          "size": 4483231,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/lxml-6.2.1.tar.gz",
+          "digest": "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+        },
+        {
+          "name": "RELEASE_NOTES.md",
+          "size": 9793,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/RELEASE_NOTES.md",
+          "digest": "sha256:3e4b7d74e185b352221f633881cc769be415b88159eb40e8aeace615957abebb"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 387,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/SHA256SUMS.txt",
+          "digest": "sha256:7d45f75d78ad2e9c7551df9eefaf514b7c3eb21dec8dcaf3a641af0edf6e0f0b"
+        },
+        {
+          "name": "THIRD_PARTY_NOTICES.md",
+          "size": 9702,
+          "state": "uploaded",
+          "browser_download_url": "https://github.com/OpenIteration/DENBOX-AI/releases/download/v0.23.1/THIRD_PARTY_NOTICES.md",
+          "digest": "sha256:a3a794415d7245816d3c9a03d3ce5e1316299a29c14bbc7dd2a616e847e533b2"
+        }
+      ],
+      "notes": {
+        "changes": "",
+        "limits": "- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.23.1/docs/KNOWN_ISSUES.md\n\n**How the corrections were tested:** by programs on one Mac, with made-up chats, a made-up search and a played model.\n\n**How 0.23.0 was tested:** by programs, on one Mac and on the computers of GitHub, with made-up shops, forms and apps, and with one real small model (Qwen3-VL 4B). One question and some questions about the weather were looked up on the real web. The whole app was started without a visible window and answered messages with that model. No real form was sent and nothing was bought. Touch ID was not tried by a finger, and dictation not with a real voice. Nobody has yet used the new parts by hand from start to end, and VoiceOver was not listened to."
+      },
+      "commit": "c9e009dac1d7d49aedce048c2d7fdfbe54d034b0",
+      "checksums": {
+        "DENBOX-AI-v0.23.1-macOS-arm64-Developer-Preview.dmg": "9629f813d3e9a3b70d514d6884a05f2adb8be1b15f17ed593c3e6d860008c5f0",
+        "DENBOX-AI-v0.23.1-SBOM.cdx.json": "e759f96931137cd4209e1f16ff2b5a3796990fdb7713fb7f50d5e735f581ad4e",
+        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
+        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
+      },
+      "servedSize": 255997440
+    },
     {
       "tag_name": "v0.23.0",
       "name": "DENBOX AI v0.23.0 — Developer Preview (Unsigned / Not Notarized)",
@@ -71,15 +149,7 @@
       "notes": {
         "changes": "",
         "limits": "- Not signed and not notarized. DENBOX AI does not look for new versions by itself.\n- Everything else we know: https://github.com/OpenIteration/DENBOX-AI/blob/v0.23.0/docs/KNOWN_ISSUES.md\n\n**How it was tested:** by programs, on one Mac and on the computers of GitHub, with made-up shops, forms and apps, and with one real small model (Qwen3-VL 4B). One question and some questions about the weather were looked up on the real web. The whole app was started without a visible window and answered messages with that model. No real form was sent and nothing was bought. Touch ID was not tried by a finger, and dictation not with a real voice. Nobody has yet used the new parts by hand from start to end, and VoiceOver was not listened to."
-      },
-      "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
-      "checksums": {
-        "DENBOX-AI-v0.23.0-macOS-arm64-Developer-Preview.dmg": "b26840de42f9a579f6ecd3ff6adfe0bd05289777754cedf6f7d80e8d2fc518f8",
-        "DENBOX-AI-v0.23.0-SBOM.cdx.json": "e759f96931137cd4209e1f16ff2b5a3796990fdb7713fb7f50d5e735f581ad4e",
-        "libiconv-1.18.tar.gz": "3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8",
-        "lxml-6.2.1.tar.gz": "6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6"
-      },
-      "servedSize": 255954432
+      }
     },
     {
       "tag_name": "v0.22.0",

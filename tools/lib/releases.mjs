@@ -123,7 +123,7 @@ export function offer(rel, approved) {
 }
 
 /** What is still empty or impossible in the list of reviewed releases. A new version is prepared before its image is built, and its numbers come last. */
-export const missingNumbers = (approved) => approved.flatMap((a) => [[HEX40.test(a.commit ?? '') && !/^0+$/.test(a.commit), 'commit'], [HEX64.test(a.sha256 ?? ''), 'sha256'], [Number.isSafeInteger(a.size) && a.size > 1e6, 'size'], [/^\d{4}-\d{2}-\d{2}$/.test(a.reviewed ?? ''), 'reviewed']]
+export const missingNumbers = (approved) => approved.flatMap((a) => [[HEX40.test(a.commit ?? '') && !/^0+$/.test(a.commit), 'commit'], [HEX64.test(a.sha256 ?? ''), 'sha256'], [Number.isSafeInteger(a.size) && a.size > 1e6, 'size'], [/^\d{4}-\d{2}-\d{2}$/.test(a.reviewed ?? ''), 'reviewed'], [!!a.testedOn?.trim(), 'testedOn']]
   .filter(([ok]) => !ok).map(([, k]) => `data/approved-releases.json: ${a.tag}: ${k} is empty or wrong`));
 /** The pages must describe the version they offer, and no sentence may stand without its source. */
 export function judgeNumbers({ approved, claims, notices, engine }) {

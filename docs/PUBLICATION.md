@@ -28,6 +28,7 @@ Add a line for each one. The rollback target is the commit that was live before.
 | 30 December 2026 | `73d2b44` | Website for DENBOX AI 0.21.0 (pull request 25) | 52842522460 | `d19d195` |
 | 31 December 2026 | `f055a98` | Website for DENBOX AI 0.22.0 and Windows 0.3.0 (pull request 26) | 52892086390 | `73d2b44` |
 | 31 December 2026 | `e837c99` | Website for DENBOX AI 0.23.0 and Windows 0.4.0 (pull request 27) | 52968438016 | `f055a98` |
+| 31 December 2026 | `e297d44` | DENBOX AI for Windows 0.4.1 (pull request 28) | 53030036404 | `e837c99` |
 
 Going back from `e300427` to `a9865fe` takes the download off the website: that version doesn’t know 0.17.1. Before all of these, `0f428f9` (pull request 11, run 51523295032) was live. It is the version that says the downloads are paused and offers none.
 

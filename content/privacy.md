@@ -81,6 +81,8 @@ DENBOX AI keeps a list of runs: which model answered when, for whom and how it e
 | Agree to send a message to a cloud model | Hugging Face and the provider you picked | What the app shows you before, see below |
 | Connect Ollama or LM Studio, and let one of its models answer | That program, at the address you entered | The same text as for a cloud model. The settings of that program decide what it keeps or passes on, also when it runs on this Mac. If the address is not on this Mac, the app shows you the text each time and asks |
 
+**Private words in a search.** The app asks before words from your files and earlier messages go into a search for a message. It makes no search with an access key or a password that it recognizes. It can miss some: a password that nothing clearly calls one, usual words, or a word that the model translated. It can also miss an unusual way of saying “do not go online”. The sure way is **Never** in **Preferences**, then **Privacy**. [What 0.23.1 corrects](page:versions#published-versions)
+
 If you cancel the download of the first model, the app doesn’t start one by itself again. A download that has begun goes on after a lost connection or a restart, until you pause or cancel it.
 
 Each of these services sees your internet address, as every website does. If you saved a Hugging Face access token, it goes along when you download a model or open the list of cloud models. Commands you type in the app’s terminal can contact anything you tell them to.

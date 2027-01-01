@@ -1,6 +1,18 @@
 {
-  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
+  "about": "Releases that were checked one by one for this website, not taken over automatically. A release that is not listed here never gets a download button, however new it is. Signature and notarization are written down by hand from the release's own BUILD_VERIFICATION.md. The versions before v0.18.1 were taken off this list on purpose (data/notices.json). \"commit\", \"sha256\", \"size\", \"testedOn\" and \"reviewed\" of a new version stay empty until its image is built and checked; tools/check.mjs refuses to pass until they are filled in. Then tools/enter.mjs writes the commit to the other places that need it. \"windows\" is the same list for OpenIteration/DENBOX-AI-for-Windows, with both files of a version. Its commit also stands in data/claims.json and in the workflow of the checks, and a test compares them.",
   "releases": [
+    {
+      "tag": "v0.23.1",
+      "commit": "c9e009dac1d7d49aedce048c2d7fdfbe54d034b0",
+      "sha256": "9629f813d3e9a3b70d514d6884a05f2adb8be1b15f17ed593c3e6d860008c5f0",
+      "size": 255997440,
+      "signed": false,
+      "notarized": false,
+      "chip": "Apple silicon (M1 or later)",
+      "minimumMacOS": "14",
+      "testedOn": "This file: GitHub’s Mac with macOS 15.8.3 (Apple M1, virtual). Its program files also: M4 Max with 48 GB of memory, macOS 27",
+      "reviewed": "2026-12-31"
+    },
     {
       "tag": "v0.23.0",
       "commit": "889b9b1f8b176ea70bf33e8ff3841884130bfe7d",
@@ -91,8 +103,14 @@
       "tag": "v0.4.1",
       "commit": "b545c7476d0b3eaeea09ba47bbf53a82d0279745",
       "files": {
-        "setup": { "sha256": "90f87b481bf6d1c552c92cab493db30c24904193fc2e3f385d4073f1f96eda97", "size": 20332115 },
-        "zip": { "sha256": "547fbda557b7fde69c66ebd39a0ce0ab78f98a03c88eb05dd64e2ca4e448fcb2", "size": 31549647 }
+        "setup": {
+          "sha256": "90f87b481bf6d1c552c92cab493db30c24904193fc2e3f385d4073f1f96eda97",
+          "size": 20332115
+        },
+        "zip": {
+          "sha256": "547fbda557b7fde69c66ebd39a0ce0ab78f98a03c88eb05dd64e2ca4e448fcb2",
+          "size": 31549647
+        }
       },
       "signed": false,
       "reviewed": "2026-12-31"
@@ -101,8 +119,14 @@
       "tag": "v0.4.0",
       "commit": "8c11ef879696c906c7f9fb9cf5078a4b05f5e179",
       "files": {
-        "setup": { "sha256": "be679bd7fa7f3560632e65960bc6b1fa254685f41b75a1df39768919afab3854", "size": 20320423 },
-        "zip": { "sha256": "e8e2a09dc9dfc517cf7aeb33f8245a1790a130412dcc8661053fa85a6fe7ef09", "size": 31533112 }
+        "setup": {
+          "sha256": "be679bd7fa7f3560632e65960bc6b1fa254685f41b75a1df39768919afab3854",
+          "size": 20320423
+        },
+        "zip": {
+          "sha256": "e8e2a09dc9dfc517cf7aeb33f8245a1790a130412dcc8661053fa85a6fe7ef09",
+          "size": 31533112
+        }
       },
       "signed": false,
       "reviewed": "2026-12-31"
@@ -111,8 +135,14 @@
       "tag": "v0.3.0",
       "commit": "2ef57c7b205bf39541123f0be8df9b3b40019b38",
       "files": {
-        "setup": { "sha256": "cb8770d4abb184a300741bda7742d54437891450a04e9d04fe949aa152114cc6", "size": 20074792 },
-        "zip": { "sha256": "26ed05e0305783f5fc889664e185396dd82ae25be11e6fb7f0f9414529e5b249", "size": 31194810 }
+        "setup": {
+          "sha256": "cb8770d4abb184a300741bda7742d54437891450a04e9d04fe949aa152114cc6",
+          "size": 20074792
+        },
+        "zip": {
+          "sha256": "26ed05e0305783f5fc889664e185396dd82ae25be11e6fb7f0f9414529e5b249",
+          "size": 31194810
+        }
       },
       "signed": false,
       "reviewed": "2026-12-31"
@@ -121,8 +151,14 @@
       "tag": "v0.2.0",
       "commit": "4892f386dd37aba8424f300446f3f5c40871927b",
       "files": {
-        "setup": { "sha256": "811bd79a5910490982147e942a0d6ff2a25790cf308b2716d346a7fe9ee454a7", "size": 20004672 },
-        "zip": { "sha256": "ff19157bbb3fc28ef72b024a86e77581075ef11f05823cfdfcb7ce71577a9a00", "size": 31103611 }
+        "setup": {
+          "sha256": "811bd79a5910490982147e942a0d6ff2a25790cf308b2716d346a7fe9ee454a7",
+          "size": 20004672
+        },
+        "zip": {
+          "sha256": "ff19157bbb3fc28ef72b024a86e77581075ef11f05823cfdfcb7ce71577a9a00",
+          "size": 31103611
+        }
       },
       "signed": false,
       "reviewed": "2026-12-28"
@@ -131,8 +167,14 @@
       "tag": "v0.1.0",
       "commit": "7450b8f6b0051e1b7583808129e726a6691c38f2",
       "files": {
-        "setup": { "sha256": "71857f68fa9458e386820e6afb286175a8582dce677bc98e46038304bc787049", "size": 19370456 },
-        "zip": { "sha256": "f0174fcf9aa856e9dd19ca2cb79ac56125d3e3b1baf31733f2eb16d93f5fd80b", "size": 30429106 }
+        "setup": {
+          "sha256": "71857f68fa9458e386820e6afb286175a8582dce677bc98e46038304bc787049",
+          "size": 19370456
+        },
+        "zip": {
+          "sha256": "f0174fcf9aa856e9dd19ca2cb79ac56125d3e3b1baf31733f2eb16d93f5fd80b",
+          "size": 30429106
+        }
       },
       "signed": false,
       "reviewed": "2026-12-25"

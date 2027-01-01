@@ -60,6 +60,8 @@ The app is open? Then [set up a model and get your first answer](page:start).
 
 ::outdated
 
+[What was wrong in 0.23.0, and what can still be missed](page:versions#published-versions)
+
 ::download windows
 
 ### Already have the Windows app?
